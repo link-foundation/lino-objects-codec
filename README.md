@@ -508,9 +508,9 @@ it by default. Pass `undefinedValues: 'json'` to `encode` or `encodeLine` for th
 and Links Notation has the same content without copying the tree first.
 
 ```javascript
-const report = { kept: 'fixture', optional: undefined, items: [undefined] };
+const report = { kept: "fixture", optional: undefined, items: [undefined] };
 
-decode({ notation: encode({ obj: report, undefinedValues: 'json' }) });
+decode({ notation: encode({ obj: report, undefinedValues: "json" }) });
 // { kept: 'fixture', items: [null] }
 ```
 
