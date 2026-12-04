@@ -2,11 +2,15 @@
   "name": "lino-objects-codec-release-tools",
   "private": true,
   "type": "module",
-  "engines": {
-    "node": ">=26.13.1"
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": ">=26.14.0",
+      "onFail": "error"
+    }
   },
   "devDependencies": {
-    "command-stream": "3.0.0",
+    "command-stream": "3.0.1",
     "lino-arguments": "0.4.1",
     "npm": "12.2.3"
   },

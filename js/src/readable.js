@@ -90,6 +90,19 @@ import { decodeUtf8Base64 } from './base64.js';
 export const DEFAULT_INDENT = '  ';
 
 /**
+ * Accepted values of the `undefinedValues` encode setting.
+ *
+ * - `'preserve'` (the default) writes `undefined` bare, so it reads back as
+ *   `undefined` and an `undefined` property keeps its key.
+ * - `'json'` follows `JSON.stringify`: an object property whose value is
+ *   `undefined` is omitted, and an `undefined` array element (or a hole) is
+ *   written as `null`, so every array keeps its length and positions. A root
+ *   value of `undefined` is written as `null`, because a document always holds
+ *   a value.
+ */
+export const UNDEFINED_VALUES = Object.freeze(['preserve', 'json']);
+
+/**
  * Marker of a base64 payload. Written by `encodeCompact` and by versions up to
  * 0.6.0 of the readable form, which is why it is still read.
  */
@@ -153,16 +166,71 @@ export class CircularReferenceError extends TypeError {
 }
 
 /**
+ * Check the `undefinedValues` encode setting and return whether it asks for
+ * JSON handling of `undefined`.
+ * @param {string} [undefinedValues='preserve'] - One of {@link UNDEFINED_VALUES}
+ * @returns {boolean} True for `'json'`, false for `'preserve'`
+ * @throws {RangeError} If the setting is not one of {@link UNDEFINED_VALUES}
+ */
+function jsonUndefinedMode(undefinedValues = 'preserve') {
+  if (!UNDEFINED_VALUES.includes(undefinedValues)) {
+    throw new RangeError(
+      `undefinedValues must be one of ${UNDEFINED_VALUES.map((v) => `'${v}'`).join(', ')}`
+    );
+  }
+  return undefinedValues === 'json';
+}
+
+/**
+ * Apply JSON handling of `undefined` to one value: `undefined` becomes `null`.
+ * Used for array elements and for the root value.
+ * @param {*} value - The value to write
+ * @param {boolean} json - Whether JSON handling of `undefined` is on
+ * @returns {*} The value to write
+ */
+function jsonValue(value, json) {
+  return json && value === undefined ? null : value;
+}
+
+/**
+ * The items of an array as they are written: holes and, in JSON mode,
+ * `undefined` elements become `null`, exactly as `JSON.stringify` writes them.
+ * @param {Array} value - The array being written
+ * @param {boolean} json - Whether JSON handling of `undefined` is on
+ * @returns {Array} The items to write, one per position
+ */
+function writableItems(value, json) {
+  return json ? Array.from(value, (item) => jsonValue(item, true)) : value;
+}
+
+/**
+ * The `[key, value]` pairs of an object as they are written. In JSON mode a
+ * property whose value is `undefined` is omitted, as `JSON.stringify` does.
+ * @param {object} value - The object being written
+ * @param {boolean} json - Whether JSON handling of `undefined` is on
+ * @returns {Array<[string, *]>} The entries to write
+ */
+function writableEntries(value, json) {
+  const entries = Object.entries(value);
+  return json ? entries.filter(([, child]) => child !== undefined) : entries;
+}
+
+/**
  * Encode a value into the readable, indented Links Notation form.
  * @param {*} value - The value to encode
  * @param {string} [indent] - Indentation string used per nesting level
+ * @param {object} [options] - Readable encoding options
+ * @param {'preserve'|'json'} [options.undefinedValues='preserve'] - How to
+ *   write `undefined`; see {@link UNDEFINED_VALUES}
  * @returns {string} The readable Links Notation document
  * @throws {CircularReferenceError} If the value refers back to itself
  * @throws {TypeError} If the value holds a type this format cannot write
+ * @throws {RangeError} If `undefinedValues` is not a supported setting
  */
-export function encode(value, indent = DEFAULT_INDENT) {
+export function encode(value, indent = DEFAULT_INDENT, options = {}) {
+  const json = jsonUndefinedMode(options.undefinedValues);
   const out = [];
-  writeValue(value, indent, 0, out, new Set());
+  writeValue(jsonValue(value, json), indent, 0, out, new Set(), json);
   return out.join('');
 }
 
@@ -172,13 +240,18 @@ export function encode(value, indent = DEFAULT_INDENT) {
  * The result never contains a newline, so one value is one line of an
  * append-only log. See the module documentation for the shape.
  * @param {*} value - The value to encode
+ * @param {object} [options] - Readable encoding options
+ * @param {'preserve'|'json'} [options.undefinedValues='preserve'] - How to
+ *   write `undefined`; see {@link UNDEFINED_VALUES}
  * @returns {string} The readable Links Notation document, on one line
  * @throws {CircularReferenceError} If the value refers back to itself
  * @throws {TypeError} If the value holds a type this format cannot write
+ * @throws {RangeError} If `undefinedValues` is not a supported setting
  */
-export function encodeLine(value) {
+export function encodeLine(value, options = {}) {
+  const json = jsonUndefinedMode(options.undefinedValues);
   const out = [];
-  writeLineValue(value, out, new Set());
+  writeLineValue(jsonValue(value, json), out, new Set(), json);
   return out.join('');
 }
 
@@ -249,11 +322,20 @@ export function decode(text, { rejectDuplicateKeys = false, maxDepth } = {}) {
 
 // === Encoding ===
 
-function writeValue(value, indent, level, out, path) {
+/**
+ * Write a value in the indented form.
+ * @param {*} value - The value to write
+ * @param {string} indent - Indentation string used per nesting level
+ * @param {number} level - Current nesting level
+ * @param {string[]} out - Output chunks, appended in place
+ * @param {Set<object>} path - Containers currently being written
+ * @param {boolean} [json=false] - Whether JSON handling of `undefined` is on
+ */
+function writeValue(value, indent, level, out, path, json = false) {
   if (Array.isArray(value)) {
     enterPath(value, path);
-    writeRows(value, indent, level, out, (item) =>
-      writeValue(item, indent, level + 1, out, path)
+    writeRows(writableItems(value, json), indent, level, out, (item) =>
+      writeValue(item, indent, level + 1, out, path, json)
     );
     path.delete(value);
     return;
@@ -261,7 +343,7 @@ function writeValue(value, indent, level, out, path) {
 
   if (isPlainContainer(value)) {
     enterPath(value, path);
-    const entries = Object.entries(value);
+    const entries = writableEntries(value, json);
     if (entries.length === 0) {
       // An empty object spans two lines; `()` on one line is an empty array.
       out.push('(\n');
@@ -273,7 +355,7 @@ function writeValue(value, indent, level, out, path) {
     writeRows(entries, indent, level, out, ([key, child]) => {
       out.push(formatKey(key, FORM_INDENTED));
       out.push(' ');
-      writeValue(child, indent, level + 1, out, path);
+      writeValue(child, indent, level + 1, out, path, json);
     });
     path.delete(value);
     return;
@@ -288,17 +370,19 @@ function writeValue(value, indent, level, out, path) {
  * @param {*} value - The value to write
  * @param {string[]} out - Output chunks, appended in place
  * @param {Set<object>} path - Containers currently being written
+ * @param {boolean} [json=false] - Whether JSON handling of `undefined` is on
  */
-function writeLineValue(value, out, path) {
+function writeLineValue(value, out, path, json = false) {
   if (Array.isArray(value)) {
     enterPath(value, path);
+    const items = writableItems(value, json);
     // `(null)` is a compact null; this array needs an explicit marker.
-    out.push(value.length === 1 && value[0] === null ? '(a: ' : '(');
-    value.forEach((item, index) => {
+    out.push(items.length === 1 && items[0] === null ? '(a: ' : '(');
+    items.forEach((item, index) => {
       if (index > 0) {
         out.push(' ');
       }
-      writeLineValue(item, out, path);
+      writeLineValue(item, out, path, json);
     });
     out.push(')');
     path.delete(value);
@@ -307,7 +391,7 @@ function writeLineValue(value, out, path) {
 
   if (isPlainContainer(value)) {
     enterPath(value, path);
-    const entries = Object.entries(value);
+    const entries = writableEntries(value, json);
     if (entries.length === 0) {
       // `()` is the empty array, so the empty object keeps its marker.
       out.push(`(${OBJECT_MARKER}:)`);
@@ -317,7 +401,7 @@ function writeLineValue(value, out, path) {
     out.push(`(${OBJECT_MARKER}:`);
     for (const [key, child] of entries) {
       out.push(` (${formatKey(key, FORM_LINE)} `);
-      writeLineValue(child, out, path);
+      writeLineValue(child, out, path, json);
       out.push(')');
     }
     out.push(')');

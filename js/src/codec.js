@@ -93,11 +93,15 @@ export class ObjectCodec {
    * @param {Object} options - Options
    * @param {*} options.obj - The JavaScript object to encode
    * @param {string} [options.indent] - Indentation string used per nesting level
+   * @param {'preserve'|'json'} [options.undefinedValues='preserve'] - How to
+   *   write `undefined`: `'preserve'` keeps it, `'json'` omits an `undefined`
+   *   object property and writes an `undefined` array element as `null`, like
+   *   `JSON.stringify`
    * @returns {string} String representation in readable Links Notation format
    */
   encode(options = {}) {
-    const { obj, indent = readable.DEFAULT_INDENT } = options;
-    return readable.encode(obj, indent);
+    const { obj, indent = readable.DEFAULT_INDENT, undefinedValues } = options;
+    return readable.encode(obj, indent, { undefinedValues });
   }
 
   /**
@@ -110,11 +114,13 @@ export class ObjectCodec {
    *
    * @param {Object} options - Options
    * @param {*} options.obj - The JavaScript object to encode
+   * @param {'preserve'|'json'} [options.undefinedValues='preserve'] - How to
+   *   write `undefined`; see {@link ObjectCodec#encode}
    * @returns {string} One line of readable Links Notation
    */
   encodeLine(options = {}) {
-    const { obj } = options;
-    return readable.encodeLine(obj);
+    const { obj, undefinedValues } = options;
+    return readable.encodeLine(obj, { undefinedValues });
   }
 
   /**
@@ -734,6 +740,10 @@ const _defaultCodec = new ObjectCodec();
  * @param {Object} options - Options
  * @param {*} options.obj - The JavaScript object to encode
  * @param {string} [options.indent] - Indentation string used per nesting level
+ * @param {'preserve'|'json'} [options.undefinedValues='preserve'] - How to
+ *   write `undefined`: `'preserve'` keeps it, `'json'` omits an `undefined`
+ *   object property and writes an `undefined` array element as `null`, like
+ *   `JSON.stringify`
  * @returns {string} String representation in readable Links Notation format
  */
 export function encode(options = {}) {
@@ -748,6 +758,8 @@ export function encode(options = {}) {
  *
  * @param {Object} options - Options
  * @param {*} options.obj - The JavaScript object to encode
+ * @param {'preserve'|'json'} [options.undefinedValues='preserve'] - How to
+ *   write `undefined`; see {@link encode}
  * @returns {string} One line of readable Links Notation
  */
 export function encodeLine(options = {}) {

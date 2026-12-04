@@ -27,6 +27,7 @@ These tools enable easy implementation of higher-level features like:
   - Collections: `Array`, `Object`
   - Special number values: `NaN`, `Infinity`, `-Infinity`
 - **Readable by Default**: `encode({ obj })` writes plain, indented text that can be read and reviewed
+- **JSON Handling of `undefined`**: `encode({ obj, undefinedValues: 'json' })` (and `encodeLine`) omits an `undefined` object property and writes an `undefined` array element as `null`, like `JSON.stringify`, without copying the input; the default keeps `undefined`
 - **One Record per Line**: `encodeLine({ obj })` writes the same document on one line and `decodeLine({ notation })` reads it back exactly, so an append-only log stays greppable, tailable and countable by `wc -l`
 - **Object Identity**: Shared references and circular references are preserved by the compact format (`encodeCompact`) via object ids
 - **Full Unicode**: Strings are always written as text — a newline stays a newline and a tab stays a tab, so every word stays greppable; only the characters a form cannot carry are percent-escaped, in a value marked individually as `(escaped "…")`
@@ -54,6 +55,12 @@ yarn add lino-objects-codec
 # pnpm
 pnpm add lino-objects-codec
 ```
+
+The package supports Node.js 22.0.0 and later (`engines.node` is `>=22.0.0`),
+and CI runs the full test suite and an `npm install --engine-strict` of the
+packed tarball on Node.js 22, 24 and 26. The newer Node.js and npm versions
+in `devEngines` apply only to working on this repository, not to installing
+the package.
 
 ## Quick Start
 
@@ -507,6 +514,10 @@ Encode a JavaScript object to Links Notation format with type markers.
 **Parameters:**
 
 - `options.obj` - The JavaScript object to encode
+- `options.indent` - Optional indentation string per nesting level (default two spaces)
+- `options.undefinedValues` - Optional; how to write `undefined` (default `'preserve'`):
+  - `'preserve'` writes `undefined` bare, so it reads back as `undefined` and an `undefined` property keeps its key
+  - `'json'` follows `JSON.stringify`: an `undefined` object property is omitted and an `undefined` array element (or a hole) is written as `null`, so arrays keep their positions; a root `undefined` is written as `null`
 
 **Returns:**
 
@@ -515,6 +526,21 @@ Encode a JavaScript object to Links Notation format with type markers.
 **Throws:**
 
 - `TypeError` - If the object type is not supported
+- `RangeError` - If `options.undefinedValues` is not `'preserve'` or `'json'`
+
+```javascript
+const report = { kept: 'fixture', optional: undefined, items: [undefined] };
+
+decode({ notation: encode({ obj: report, undefinedValues: 'json' }) });
+// { kept: 'fixture', items: [null] }, the same as JSON.parse(JSON.stringify(report))
+
+decode({ notation: encode({ obj: report }) });
+// { kept: 'fixture', optional: undefined, items: [undefined] }
+```
+
+The setting applies while the readable encoder writes each entry, so the input
+is neither copied nor changed. The compact format (`encodeCompact`) always
+preserves `undefined`.
 
 #### `decode({ notation: notation })`
 
@@ -541,6 +567,7 @@ Encode a JavaScript object into the readable format on one line.
 **Parameters:**
 
 - `options.obj` - The JavaScript object to encode
+- `options.undefinedValues` - Optional; `'preserve'` (default) or `'json'`, exactly as for `encode`
 
 **Returns:**
 
@@ -759,6 +786,10 @@ Find all matches above a threshold, sorted by score.
 ## Development
 
 ### Setup
+
+Contributors need the toolchain declared in `devEngines` in `package.json`
+(currently Node.js 26.14.0+ and npm 12.2.3+); npm 10.9 and later refuse to install
+dependencies with an older toolchain.
 
 ```bash
 # Clone the repository

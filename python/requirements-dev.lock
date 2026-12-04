@@ -777,9 +777,9 @@ license-expression==30.4.4 \
     --hash=sha256:421788fdcadb41f049d2dc934ce666626265aeccefddd25e162a26f23bcbf8a4 \
     --hash=sha256:73448f0aacd8d0808895bdc4b2c8e01a8d67646e4188f887375398c761f340fd
     # via cyclonedx-python-lib
-links-notation==0.31.8 \
-    --hash=sha256:33a52e5d9cdc39f92838be1b4b17d89e7454821703a880b5190c29e4664ad1e7 \
-    --hash=sha256:55a339638ccef6b95aba4dedc5e46ff7de0e4f69f0d4e0723fb04bf5dbd40ebd
+links-notation==0.32.0 \
+    --hash=sha256:37f8f28bbc428c1be59bf10c248fc8abc3a26986ce54c163b5bdabcd7a439f3f \
+    --hash=sha256:3a108dbcca088a52a0fe54d2e973ebe42e6f82d679c275dcbdc1bd654c887f86
     # via lino-objects-codec (python/pyproject.toml)
 markdown-it-py==4.2.0 \
     --hash=sha256:04a21681d6fbb623de53f6f364d352309d4094dd4194040a10fd51833e418d49 \

@@ -61,10 +61,12 @@ export const MANIFESTS = [
     id: "csharp",
     label: "C#",
     path: "csharp/src/Lino.Objects.Codec/Lino.Objects.Codec.csproj",
+    // NuGet id `links-notation` since 0.31.2; `Link.Foundation.Links.Notation`
+    // stopped at 0.31.1. The C# namespace is unchanged.
     extract: (text) =>
       match(
         text,
-        /<PackageReference\s+Include="Link\.Foundation\.Links\.Notation"\s+Version="([^"]+)"/,
+        /<PackageReference\s+Include="links-notation"\s+Version="([^"]+)"/,
       ),
   },
 ];

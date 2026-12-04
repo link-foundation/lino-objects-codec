@@ -119,6 +119,39 @@ class DependencyFreshnessTests(unittest.TestCase):
             <= {d.name for d in deps if d.ecosystem == "toolchain"}
         )
 
+    def test_dev_engines_are_the_toolchain_and_engines_is_the_consumer_floor(self):
+        # Issues #97 and #98: the published `engines` range is an intentionally
+        # old consumer floor, so only `devEngines` is held to the latest release.
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            for relative in [
+                "rust/Cargo.toml",
+                "python/pyproject.toml",
+                ".github/workflows/workflows.yml",
+                ".github/workflows/security.yml",
+            ]:
+                target = root / relative
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(ROOT / relative, target)
+            (root / "js").mkdir()
+            (root / "js/package.json").write_text(
+                '{"engines": {"node": ">=22.0.0"}, "devEngines": {'
+                '"runtime": {"name": "node", "version": ">=26.14.0"}, '
+                '"packageManager": [{"name": "npm", "version": ">=12.2.3"}]}}'
+            )
+            deps = [d for d in declarations(root) if d.manifest == "js/package.json"]
+            self.assertEqual(
+                [(d.ecosystem, d.name, d.version) for d in deps],
+                [("toolchain", "node", "26.14.0"), ("npm", "npm", "12.2.3")],
+            )
+
+    def test_published_engines_floor_is_not_a_freshness_target(self):
+        deps = [d for d in declarations(ROOT) if d.manifest == "js/package.json"]
+        toolchain = {(d.ecosystem, d.name) for d in deps if d.name in {"node", "npm"}}
+        self.assertEqual(toolchain, {("toolchain", "node"), ("npm", "npm")})
+        node = next(d for d in deps if d.name == "node")
+        self.assertNotEqual(node.version.split(".")[0], "22")
+
     def test_hook_tags_work_without_github_releases(self):
         latest.cache_clear()
         with patch(
