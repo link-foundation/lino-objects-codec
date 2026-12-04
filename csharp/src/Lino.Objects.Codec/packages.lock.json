@@ -2,11 +2,11 @@
   "version": 1,
   "dependencies": {
     "net11.0": {
-      "Link.Foundation.Links.Notation": {
+      "links-notation": {
         "type": "Direct",
-        "requested": "[0.31.1, )",
-        "resolved": "0.31.1",
-        "contentHash": "5vh6JZXWJ1/JFx+NuVsy11Q5gzBAv0b/ylzOjxuIEkr/xFKeoeHYMLvZF51aRpmtiKS+lc+YTkT8kAR1Jk/H1Q==",
+        "requested": "[0.32.0, )",
+        "resolved": "0.32.0",
+        "contentHash": "e3lpUhcNhRFRErx+Jcwry5895EDu7HsjwjNzbewJiOPCl2NA+ci2+BmtBS3XixfnM6C1JiIO2X4SjQJA43svsw==",
         "dependencies": {
           "Pegasus": "4.1.0",
           "Platform.Collections": "0.4.0"

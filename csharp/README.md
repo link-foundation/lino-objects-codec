@@ -432,4 +432,4 @@ This project is licensed under the Unlicense - see the [LICENSE](../LICENSE) fil
 
 ## Acknowledgments
 
-This project is built on top of the [Link.Foundation.Links.Notation](https://www.nuget.org/packages/Link.Foundation.Links.Notation/) library.
+This project is built on top of the [links-notation](https://www.nuget.org/packages/links-notation/) library (namespace `Link.Foundation.Links.Notation`).
