@@ -56,6 +56,12 @@ yarn add lino-objects-codec
 pnpm add lino-objects-codec
 ```
 
+The package supports Node.js 22.0.0 and later (`engines.node` is `>=22.0.0`),
+and CI runs the full test suite and an `npm install --engine-strict` of the
+packed tarball on Node.js 22, 24 and 26. The newer Node.js and npm versions
+in `devEngines` apply only to working on this repository, not to installing
+the package.
+
 ## Quick Start
 
 ```javascript
@@ -780,6 +786,10 @@ Find all matches above a threshold, sorted by score.
 ## Development
 
 ### Setup
+
+Contributors need the toolchain declared in `devEngines` in `package.json`
+(currently Node.js 26.14.0+ and npm 12.2.3+); npm 10.9 and later refuse to install
+dependencies with an older toolchain.
 
 ```bash
 # Clone the repository
