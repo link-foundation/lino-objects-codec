@@ -36,6 +36,7 @@ export {
   BASE64_MARKER,
   ESCAPED_MARKER,
   OBJECT_MARKER,
+  UNDEFINED_VALUES,
   CircularReferenceError,
   formatValueSingleLine,
   formatValueVerbatim,

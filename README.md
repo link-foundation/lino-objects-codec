@@ -499,6 +499,21 @@ the readable tree cannot express (shared and circular references):
 files keep decoding, and every language reads the compact documents the others
 write.
 
+### JSON handling of `undefined` (JavaScript)
+
+JavaScript is the one language here with `undefined`. The readable encoders keep
+it by default. Pass `undefinedValues: 'json'` to `encode` or `encodeLine` for the
+`JSON.stringify` shape instead: an `undefined` object property is omitted and an
+`undefined` array element is written as `null`, so a report written in both JSON
+and Links Notation has the same content without copying the tree first.
+
+```javascript
+const report = { kept: 'fixture', optional: undefined, items: [undefined] };
+
+decode({ notation: encode({ obj: report, undefinedValues: 'json' }) });
+// { kept: 'fixture', items: [null] }
+```
+
 ### Strict decoding for readable files
 
 Use the decode options when loading user-authored data such as a policy file.
