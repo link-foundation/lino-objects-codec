@@ -38,9 +38,25 @@
   "dependencies": {
     "links-notation": "^0.31.8"
   },
+  "files": [
+    "src/",
+    "examples/",
+    "CHANGELOG.md"
+  ],
   "engines": {
-    "node": ">=26.13.1",
-    "npm": ">=12.2.3"
+    "node": ">=22.0.0"
+  },
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": ">=26.14.0",
+      "onFail": "error"
+    },
+    "packageManager": {
+      "name": "npm",
+      "version": ">=12.2.3",
+      "onFail": "error"
+    }
   },
   "devDependencies": {
     "@changesets/cli": "^3.0.3",

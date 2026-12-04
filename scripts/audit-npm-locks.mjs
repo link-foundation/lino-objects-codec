@@ -12,7 +12,7 @@ const ADVISORIES = new Map([
   ['minimatch', 'https://github.com/advisories/GHSA-g3hv-75wg-m249'],
 ]);
 
-export const MANUAL_ACTION = `npm maintainers must publish a CLI with patched bundled glob/minimatch (${UPSTREAM}). A repository maintainer must then update npm in package.json, js/package.json, js/scripts/npm-version-helpers.mjs and package-lock.json, remove this temporary deferral, and re-run Security. No repository secret or permission can repair the published bundle.`;
+export const MANUAL_ACTION = `npm maintainers must publish a CLI with patched bundled glob/minimatch (${UPSTREAM}). A repository maintainer must then update npm in package.json, js/package.json devEngines (read by js/scripts/npm-version-helpers.mjs) and package-lock.json, remove this temporary deferral, and re-run Security. No repository secret or permission can repair the published bundle.`;
 
 /** Only the recorded advisories in the exact official npm bundle qualify. */
 export function isKnownNpmBundleReport(report, lock) {
