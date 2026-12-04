@@ -81,9 +81,9 @@ jobs:
           persist-credentials: false
 
       - name: Setup Node.js
-        uses: actions/setup-node@v7.1.0
+        uses: actions/setup-node@v7.2.0
         with:
-          node-version: '26.13.1'
+          node-version: '26.14.0'
           package-manager-cache: false
 
       - name: Install locked release tools and npm
@@ -132,9 +132,9 @@ jobs:
         run: bash scripts/simulate-fresh-merge.sh
 
       - name: Setup Node.js
-        uses: actions/setup-node@v7.1.0
+        uses: actions/setup-node@v7.2.0
         with:
-          node-version: '26.13.1'
+          node-version: '26.14.0'
           package-manager-cache: false
 
       - name: Install locked release tools and npm
@@ -170,9 +170,9 @@ jobs:
           persist-credentials: false
 
       - name: Setup Node.js
-        uses: actions/setup-node@v7.1.0
+        uses: actions/setup-node@v7.2.0
         with:
-          node-version: '26.13.1'
+          node-version: '26.14.0'
           package-manager-cache: false
 
       - name: Install locked release tools and npm
@@ -238,13 +238,13 @@ jobs:
           # The `stable` branch ref supplied this default; it is restated because
           # the action is hash-pinned to a master commit (issue #75: the stable
           # branch is rebuilt per release, so its old commits turn unreachable).
-          toolchain: '1.100.0'
+          toolchain: '1.100.1'
           components: rustfmt, clippy
 
       - name: Setup Node.js
-        uses: actions/setup-node@v7.1.0
+        uses: actions/setup-node@v7.2.0
         with:
-          node-version: '26.13.1'
+          node-version: '26.14.0'
           package-manager-cache: false
 
       - name: Install locked release tools and npm
@@ -322,7 +322,7 @@ jobs:
           # The `stable` branch ref supplied this default; it is restated because
           # the action is hash-pinned to a master commit (issue #75: the stable
           # branch is rebuilt per release, so its old commits turn unreachable).
-          toolchain: '1.100.0'
+          toolchain: '1.100.1'
 
       - name: Cache cargo dependencies
         uses: actions/cache@v6.1.0
@@ -391,7 +391,7 @@ jobs:
           # The `stable` branch ref supplied this default; it is restated because
           # the action is hash-pinned to a master commit (issue #75: the stable
           # branch is rebuilt per release, so its old commits turn unreachable).
-          toolchain: '1.100.0'
+          toolchain: '1.100.1'
 
       - name: Cache cargo dependencies
         uses: actions/cache@v6.1.0
@@ -453,12 +453,12 @@ jobs:
           # The `stable` branch ref supplied this default; it is restated because
           # the action is hash-pinned to a master commit (issue #75: the stable
           # branch is rebuilt per release, so its old commits turn unreachable).
-          toolchain: '1.100.0'
+          toolchain: '1.100.1'
 
       - name: Setup Node.js
-        uses: actions/setup-node@v7.1.0
+        uses: actions/setup-node@v7.2.0
         with:
-          node-version: '26.13.1'
+          node-version: '26.14.0'
           package-manager-cache: false
 
       - name: Install locked release tools and npm
@@ -723,12 +723,12 @@ jobs:
           # The `stable` branch ref supplied this default; it is restated because
           # the action is hash-pinned to a master commit (issue #75: the stable
           # branch is rebuilt per release, so its old commits turn unreachable).
-          toolchain: '1.100.0'
+          toolchain: '1.100.1'
 
       - name: Setup Node.js
-        uses: actions/setup-node@v7.1.0
+        uses: actions/setup-node@v7.2.0
         with:
-          node-version: '26.13.1'
+          node-version: '26.14.0'
           package-manager-cache: false
 
       - name: Install locked release tools and npm
@@ -893,9 +893,9 @@ jobs:
           persist-credentials: true
 
       - name: Setup Node.js
-        uses: actions/setup-node@v7.1.0
+        uses: actions/setup-node@v7.2.0
         with:
-          node-version: '26.13.1'
+          node-version: '26.14.0'
           package-manager-cache: false
 
       - name: Install locked release tools and npm
