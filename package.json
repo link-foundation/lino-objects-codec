@@ -10,7 +10,7 @@
     }
   },
   "devDependencies": {
-    "command-stream": "3.0.0",
+    "command-stream": "3.0.1",
     "lino-arguments": "0.4.1",
     "npm": "12.2.3"
   },
