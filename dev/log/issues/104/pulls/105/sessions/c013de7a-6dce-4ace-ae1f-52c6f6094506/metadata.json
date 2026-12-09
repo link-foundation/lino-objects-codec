@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 3,
+  "collectedAt": "2026-12-09T21:32:04.187Z",
+  "issueNumber": 104,
+  "prNumber": "105",
+  "branchName": "issue-104-bd20e81b5d96",
+  "tool": "claude",
+  "sessionId": "c013de7a-6dce-4ace-ae1f-52c6f6094506",
+  "rawCommand": "/home/box/.nvm/versions/node/v26.14.0/bin/node /home/box/.bun/install/global/node_modules/@link-assistant/hive-mind/src/solve.mjs https://github.com/link-foundation/lino-objects-codec/issues/104 --development-log --deep-analysis --update-all-dependencies --think medium --auto-merge --attach-logs --verbose --no-tool-check --disable-report-issue --language en",
+  "developmentLogDirectory": "./dev/log/issues/104/pulls/105",
+  "caseStudyDirectory": "./docs/case-studies/issue-104",
+  "artifacts": {
+    "solveLog": "./dev/log/issues/104/pulls/105/sessions/c013de7a-6dce-4ace-ae1f-52c6f6094506/solve.log",
+    "solveLogRange": {
+      "startByte": 0,
+      "endByte": 126141
+    },
+    "sessionFiles": [
+      "./dev/log/issues/104/pulls/105/sessions/c013de7a-6dce-4ace-ae1f-52c6f6094506/claude-c013de7a-6dce-4ace-ae1f-52c6f6094506.jsonl"
+    ]
+  }
+}
