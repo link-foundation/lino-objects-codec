@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-09
+
+### Fixed
+- `format_indented` and `format_indented_ordered` output now reads back unchanged with the plain links-notation parser: empty keys and values are written as the reference literal `~1{}` instead of an empty quote pair that swallowed the following lines, keys starting with `#` or `~<digits>{` are quoted, and values containing both quote characters use a spelling the parser cannot misread.
+
+### Changed
+- Update `links-notation` from 0.31.8 to 0.32.0, the latest release, so a project that also uses the current parser builds one version. The test suite passes unchanged.
+
 ## [1.1.0] - 2026-11-21
 
 ### Added
