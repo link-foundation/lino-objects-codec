@@ -395,9 +395,9 @@ jobs:
       - name: Setup Node.js
         # The post-publish registry readback is a shared Node helper, so the
         # release jobs need Node even though the package itself is Python.
-        uses: actions/setup-node@v7.1.0
+        uses: actions/setup-node@v7.2.0
         with:
-          node-version: '26.13.1'
+          node-version: '26.14.0'
           # Release jobs never restore a cache: a cache written by any PR run
           # would otherwise feed files into the job that publishes (zizmor
           # cache-poisoning). Release tools are installed from the committed lockfile below.
@@ -567,9 +567,9 @@ jobs:
 
       - name: Setup Node.js
         # The post-publish registry readback is a shared Node helper.
-        uses: actions/setup-node@v7.1.0
+        uses: actions/setup-node@v7.2.0
         with:
-          node-version: '26.13.1'
+          node-version: '26.14.0'
           # Release jobs never restore a cache: a cache written by any PR run
           # would otherwise feed files into the job that publishes (zizmor
           # cache-poisoning). Release tools are installed from the committed lockfile below.

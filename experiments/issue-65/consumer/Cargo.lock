@@ -22,9 +22,9 @@ checksum = "77ce24cb58228fbb8aa041425bb1050850ac19177686ea6e0f41a70416f56fdb"
 
 [[package]]
 name = "hashbrown"
-version = "0.17.1"
+version = "0.17.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ed5909b6e89a2db4456e54cd5f673791d7eca6732202bbf2a9cc504fe2f9b84a"
+checksum = "735eaa21a6a5ffb2e84362faaeb90c05ba8e19797ca30428478cb6ea3a4921bc"
 
 [[package]]
 name = "indexmap"
@@ -52,9 +52,9 @@ checksum = "3bd1574e617a9a6c1f8f8181bd7e841e1f20e4277607ef28945765188d6284d4"
 
 [[package]]
 name = "links-notation"
-version = "0.31.8"
+version = "0.32.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "813d02bd0432e83be5851f620f45423b1b6738b3bcdcd854a6702440ab8fcfbc"
+checksum = "467a23bb32e78fc97e51d2bd151435c5ae608d29209092d191b0ef7fd062f723"
 dependencies = [
  "links-notation-macro",
  "nom",
@@ -73,7 +73,7 @@ dependencies = [
 
 [[package]]
 name = "lino-objects-codec"
-version = "1.0.1"
+version = "1.1.0"
 dependencies = [
  "base64",
  "links-notation",

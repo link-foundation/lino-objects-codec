@@ -50,9 +50,9 @@ jobs:
       - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v7.1.0
+      - uses: actions/setup-node@v7.2.0
         with:
-          node-version: '26.13.1'
+          node-version: '26.14.0'
           package-manager-cache: false
 
       - name: Install locked release tools and npm
@@ -66,7 +66,7 @@ jobs:
           # The `stable` branch ref supplied this default; it is restated because
           # the action is hash-pinned to a master commit (issue #75: the stable
           # branch is rebuilt per release, so its old commits turn unreachable).
-          toolchain: '1.100.0'
+          toolchain: '1.100.1'
       - name: Check npm resolved versions
         run: |
           npm ci --prefix js

@@ -138,9 +138,9 @@ jobs:
         run: bash scripts/simulate-fresh-merge.sh
 
       - name: Setup Node.js
-        uses: actions/setup-node@v7.1.0
+        uses: actions/setup-node@v7.2.0
         with:
-          node-version: '26.13.1'
+          node-version: '26.14.0'
           package-manager-cache: false
 
       - name: Install locked release tools and npm
@@ -208,9 +208,9 @@ jobs:
         run: bash scripts/simulate-fresh-merge.sh
 
       - name: Setup Node.js
-        uses: actions/setup-node@v7.1.0
+        uses: actions/setup-node@v7.2.0
         with:
-          node-version: '26.13.1'
+          node-version: '26.14.0'
           package-manager-cache: false
 
       - name: Install locked release tools and npm
@@ -242,14 +242,17 @@ jobs:
         working-directory: ./js
         run: node --test scripts/*.test.mjs
 
-  # Test matrix: Node.js on multiple OS
+  # Test matrix. The toolchain in `devEngines` (Node 26 / npm 12) installs the
+  # tree, then the full suite runs on each consumer runtime: the published
+  # `engines.node` floor and the current release of every supported line
+  # (issues #97 and #98), plus macOS and Windows on the toolchain line.
   test:
     timeout-minutes: 30
     # Read-only check: a newer run supersedes this one.
     concurrency:
-      group: check-${{ github.workflow }}-${{ github.ref }}-test-${{ matrix.os }}
+      group: check-${{ github.workflow }}-${{ github.ref }}-test-${{ matrix.os }}-${{ matrix.node }}
       cancel-in-progress: true
-    name: Test (Node.js on ${{ matrix.os }})
+    name: Test (Node.js ${{ matrix.node }} on ${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     needs: [detect-changes, changeset-check]
     # Run if: push event, OR changeset-check succeeded, OR changeset-check was skipped (docs-only PR)
@@ -257,7 +260,15 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, macos-15, windows-2025]
+        os: [ubuntu-24.04]
+        # Keep the first entry equal to `engines.node` in js/package.json
+        # (js/scripts/consumer-engines.test.mjs checks this).
+        node: ['22.0.0', '22', '24', '26']
+        include:
+          - os: macos-15
+            node: '26'
+          - os: windows-2025
+            node: '26'
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -278,9 +289,9 @@ jobs:
         run: bash scripts/simulate-fresh-merge.sh
 
       - name: Setup Node.js
-        uses: actions/setup-node@v7.1.0
+        uses: actions/setup-node@v7.2.0
         with:
-          node-version: '26.13.1'
+          node-version: '26.14.0'
           package-manager-cache: false
 
       - name: Install locked release tools and npm
@@ -293,13 +304,101 @@ jobs:
         working-directory: ./js
         run: npm ci
 
+      # The consumer runtime only runs the installed tree, the way a consumer
+      # that installs with the development toolchain would (issue #98).
+      - name: Setup consumer Node.js ${{ matrix.node }}
+        uses: actions/setup-node@v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+          check-latest: true
+          package-manager-cache: false
+
       - name: Run tests
         working-directory: ./js
-        run: npm test
+        shell: bash
+        run: |
+          node --version
+          node --test tests/*.test.js
 
       - name: Run example
         working-directory: ./js
-        run: npm run example
+        run: node examples/basic_usage.js
+
+  # Release-side regression for issues #97 and #98: pack the real tarball,
+  # install it into an empty project with `--engine-strict` on every declared
+  # consumer line, then run an encode/decode smoke test against it.
+  consumer-install:
+    timeout-minutes: 15
+    # Read-only check: a newer run supersedes this one.
+    concurrency:
+      group: check-${{ github.workflow }}-${{ github.ref }}-consumer-install-${{ matrix.node }}
+      cancel-in-progress: true
+    name: Packed install (Node.js ${{ matrix.node }}, engine-strict)
+    runs-on: ubuntu-24.04
+    needs: [detect-changes, changeset-check]
+    if: ${{ !cancelled() && (github.event_name == 'push' || github.event_name == 'workflow_dispatch' || needs.changeset-check.result == 'success' || needs.changeset-check.result == 'skipped') }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # The published floor installs with its bundled npm 10. The npm 12
+          # release toolchain supports Node ^22.22.2 || ^24.15.0 || >=26, so
+          # the current release of each line also installs with npm 12.
+          - node: '22.0.0'
+            npm12: false
+          - node: '22'
+            npm12: true
+          - node: '24'
+            npm12: true
+          - node: '26'
+            npm12: true
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Simulate fresh merge with base branch (PR only)
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        shell: bash
+        run: bash scripts/simulate-fresh-merge.sh
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7.2.0
+        with:
+          node-version: '26.14.0'
+          package-manager-cache: false
+
+      # Not added to PATH: the consumer steps below use the consumer's npm.
+      - name: Install locked release tools and npm
+        run: npm ci --ignore-scripts
+
+      - name: Pack the package tarball
+        working-directory: ./js
+        run: |
+          mkdir -p "$RUNNER_TEMP/pack"
+          "$GITHUB_WORKSPACE/node_modules/.bin/npm" pack --ignore-scripts --pack-destination "$RUNNER_TEMP/pack"
+
+      - name: Setup consumer Node.js ${{ matrix.node }}
+        uses: actions/setup-node@v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+          check-latest: true
+          package-manager-cache: false
+
+      - name: Install the tarball with --engine-strict and run the smoke test
+        working-directory: ./js
+        env:
+          NPM12: ${{ matrix.npm12 }}
+        run: |
+          node --version
+          npms=(npm)
+          if [ "$NPM12" = true ]; then
+            npms+=("$GITHUB_WORKSPACE/node_modules/.bin/npm")
+          fi
+          node scripts/consumer-install-smoke.mjs "$RUNNER_TEMP"/pack/lino-objects-codec-*.tgz "${npms[@]}"
 
   # Release - only runs on main after tests pass (for push events)
   release:
@@ -312,10 +411,10 @@ jobs:
       cancel-in-progress: false
       queue: max
     name: Release
-    needs: [lint, test]
+    needs: [lint, test, consumer-install]
     # Use !cancelled() so this job still runs when changeset-check was skipped
     # This is needed because lint/test jobs have a transitive dependency on changeset-check
-    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && github.event_name == 'push' && needs.lint.result == 'success' && needs.test.result == 'success' }}
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && github.event_name == 'push' && needs.lint.result == 'success' && needs.test.result == 'success' && needs.consumer-install.result == 'success' }}
     runs-on: ubuntu-24.04
     # Permissions required for npm OIDC trusted publishing
     permissions:
@@ -331,9 +430,9 @@ jobs:
           persist-credentials: true
 
       - name: Setup Node.js
-        uses: actions/setup-node@v7.1.0
+        uses: actions/setup-node@v7.2.0
         with:
-          node-version: '26.13.1'
+          node-version: '26.14.0'
           package-manager-cache: false
 
       - name: Install locked release tools and npm
@@ -402,7 +501,7 @@ jobs:
       cancel-in-progress: false
       queue: max
     name: Instant Release
-    needs: [lint, test]
+    needs: [lint, test, consumer-install]
     # Note: !cancelled() is required to evaluate the condition when dependencies may be skipped
     if: >-
       ${{
@@ -410,7 +509,8 @@ jobs:
       github.event_name == 'workflow_dispatch' &&
       github.event.inputs.release_mode == 'instant' &&
       needs.lint.result == 'success' &&
-      needs.test.result == 'success'
+      needs.test.result == 'success' &&
+      needs.consumer-install.result == 'success'
       }}
     runs-on: ubuntu-24.04
     # Permissions required for npm OIDC trusted publishing
@@ -427,9 +527,9 @@ jobs:
           persist-credentials: true
 
       - name: Setup Node.js
-        uses: actions/setup-node@v7.1.0
+        uses: actions/setup-node@v7.2.0
         with:
-          node-version: '26.13.1'
+          node-version: '26.14.0'
           package-manager-cache: false
 
       - name: Install locked release tools and npm
@@ -502,9 +602,9 @@ jobs:
           persist-credentials: true
 
       - name: Setup Node.js
-        uses: actions/setup-node@v7.1.0
+        uses: actions/setup-node@v7.2.0
         with:
-          node-version: '26.13.1'
+          node-version: '26.14.0'
           package-manager-cache: false
 
       - name: Install locked release tools and npm

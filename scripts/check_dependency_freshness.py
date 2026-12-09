@@ -160,16 +160,23 @@ def declarations(root: Path = ROOT) -> list[Dependency]:
         for section in ["dependencies", "devDependencies", "optionalDependencies"]:
             for name, spec in data.get(section, {}).items():
                 result.append(Dependency("npm", name, floor(spec), relative))
-        for name, spec in data.get("engines", {}).items():
-            if name in {"node", "npm"}:
-                result.append(
-                    Dependency(
-                        "toolchain" if name == "node" else "npm",
-                        name,
-                        floor(spec),
-                        relative,
+        # `devEngines` holds the contributor and release toolchain, which must
+        # stay current. The published `engines` range is the consumer floor:
+        # it is intentionally old and is tested on each line in js.yml instead
+        # (issues #97 and #98), so it is not a freshness target.
+        dev_engines = data.get("devEngines", {})
+        for key, ecosystem in [("runtime", "toolchain"), ("packageManager", "npm")]:
+            entries = dev_engines.get(key, [])
+            for entry in entries if isinstance(entries, list) else [entries]:
+                if entry.get("name") in {"node", "npm"}:
+                    result.append(
+                        Dependency(
+                            ecosystem,
+                            entry["name"],
+                            floor(entry.get("version", "")),
+                            relative,
+                        )
                     )
-                )
     path = root / "python/pyproject.toml"
     text = path.read_text()
     used = set()

@@ -60,26 +60,35 @@ function shouldSkipVersionCheck() {
 }
 
 /**
- * Get the version diff from package.json
- * @returns {string} The version diff line if found, empty string otherwise
+ * Read the top-level `version` of package.json at a git revision.
+ *
+ * Only the package's own `version` field is compared: nested fields that are
+ * also named `version`, such as `devEngines.runtime.version`, are toolchain
+ * requirements rather than release versions.
+ * @param {string} revision - A git revision
+ * @returns {string|undefined} The version, or undefined if it is missing
+ */
+function readPackageVersion(revision) {
+  const text = exec(`git show ${revision}:./package.json`);
+  return text ? JSON.parse(text).version : undefined;
+}
+
+/**
+ * Describe a change to the top-level package.json version since the base
+ * @returns {string} The change if the version differs, empty string otherwise
  */
 function getVersionDiff() {
   const baseRef = process.env.GITHUB_BASE_REF || 'main';
-
-  // Get the diff for package.json, looking for added lines with "version"
-  const diffCommand = `git diff origin/${baseRef}...HEAD -- package.json`;
-  const diff = exec(diffCommand);
-
-  if (!diff) {
+  const mergeBase = exec(`git merge-base origin/${baseRef} HEAD`);
+  if (!mergeBase) {
     return '';
   }
 
-  // Look for added lines (starting with +) containing "version"
-  // Match pattern: +"version": "x.y.z"
-  const versionChangePattern = /^\+\s*"version"\s*:\s*"[^"]+"/m;
-  const match = diff.match(versionChangePattern);
-
-  return match ? match[0] : '';
+  const before = readPackageVersion(mergeBase);
+  const after = readPackageVersion('HEAD');
+  return before === after
+    ? ''
+    : `-  "version": ${JSON.stringify(before)}\n+  "version": ${JSON.stringify(after)}`;
 }
 
 /**

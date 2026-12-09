@@ -24,7 +24,7 @@ Universal serialization library to encode/decode objects to/from Links Notation 
 This library provides universal serialization and deserialization with built-in support for circular references and complex object graphs in:
 
 - **[Python](python/)** - Full implementation for Python 3.11+
-- **[JavaScript](js/)** - Full implementation for Node.js 26.13.1+
+- **[JavaScript](js/)** - Full implementation for Node.js 22+ (tested on Node.js 22, 24 and 26)
 - **[Rust](rust/)** - Full implementation for Rust 1.100+
 - **[C#](csharp/)** - Full implementation for .NET 11.0+
 
@@ -498,6 +498,21 @@ the readable tree cannot express (shared and circular references):
 `decode()` detects which of the two forms it is given, so previously written
 files keep decoding, and every language reads the compact documents the others
 write.
+
+### JSON handling of `undefined` (JavaScript)
+
+JavaScript is the one language here with `undefined`. The readable encoders keep
+it by default. Pass `undefinedValues: 'json'` to `encode` or `encodeLine` for the
+`JSON.stringify` shape instead: an `undefined` object property is omitted and an
+`undefined` array element is written as `null`, so a report written in both JSON
+and Links Notation has the same content without copying the tree first.
+
+```javascript
+const report = { kept: "fixture", optional: undefined, items: [undefined] };
+
+decode({ notation: encode({ obj: report, undefinedValues: "json" }) });
+// { kept: 'fixture', items: [null] }
+```
 
 ### Strict decoding for readable files
 

@@ -77,9 +77,9 @@ jobs:
           persist-credentials: false
 
       - name: Setup Node.js
-        uses: actions/setup-node@v7.1.0
+        uses: actions/setup-node@v7.2.0
         with:
-          node-version: '26.13.1'
+          node-version: '26.14.0'
           package-manager-cache: false
 
       - name: Install locked release tools and npm
@@ -147,9 +147,9 @@ jobs:
 
       # Node powers the shared CI helper scripts under csharp/scripts.
       - name: Setup Node.js
-        uses: actions/setup-node@v7.1.0
+        uses: actions/setup-node@v7.2.0
         with:
-          node-version: '26.13.1'
+          node-version: '26.14.0'
           package-manager-cache: false
 
       - name: Install locked release tools and npm
@@ -346,9 +346,9 @@ jobs:
         run: bash scripts/simulate-fresh-merge.sh
 
       - name: Setup Node.js
-        uses: actions/setup-node@v7.1.0
+        uses: actions/setup-node@v7.2.0
         with:
-          node-version: '26.13.1'
+          node-version: '26.14.0'
           package-manager-cache: false
 
       - name: Install locked release tools and npm
@@ -409,9 +409,9 @@ jobs:
           global-json-file: csharp/global.json
 
       - name: Setup Node.js
-        uses: actions/setup-node@v7.1.0
+        uses: actions/setup-node@v7.2.0
         with:
-          node-version: '26.13.1'
+          node-version: '26.14.0'
           package-manager-cache: false
 
       - name: Install locked release tools and npm
@@ -573,9 +573,9 @@ jobs:
           global-json-file: csharp/global.json
 
       - name: Setup Node.js
-        uses: actions/setup-node@v7.1.0
+        uses: actions/setup-node@v7.2.0
         with:
-          node-version: '26.13.1'
+          node-version: '26.14.0'
           package-manager-cache: false
 
       - name: Install locked release tools and npm
