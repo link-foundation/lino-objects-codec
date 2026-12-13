@@ -233,6 +233,7 @@ test('escapeReference writes references the Parser reads back unchanged', () => 
   assert.equal(escapeReference({ value: '\'"' }), '`\'"`');
   assert.equal(escapeReference({ value: '\'"`' }), '"\'""`"');
   assert.equal(escapeReference({ value: '\'`"' }), '~1{276022}');
+  assert.equal(escapeReference({ value: 'a\u0000b' }), '~1{610062}');
   for (const { value } of parserSafeCases) {
     const reference = escapeReference({ value });
     assert.deepEqual(plainParse(`(k ${reference})`), [['k', value]], reference);

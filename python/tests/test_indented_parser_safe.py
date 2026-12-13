@@ -60,3 +60,4 @@ def test_escape_reference_spellings() -> None:
     assert escape_reference("'\"") == "`'\"`"
     assert escape_reference("'\"`") == '"\'""`"'
     assert escape_reference("'`\"") == "~1{276022}"
+    assert escape_reference("a\x00b") == "~1{610062}"

@@ -15,6 +15,7 @@ import {
   Parser as LinoParser,
   decodeReferenceLiteral,
   encodeReferenceLiteral,
+  quoteReference as quoteNotationReference,
 } from 'links-notation';
 import { trace } from './debug.js';
 
@@ -35,24 +36,6 @@ const EMPTY_REFERENCE = encodeReferenceLiteral('');
  * (`~1{}`), so a string with this prefix must be quoted to keep its spelling.
  */
 const REFERENCE_LITERAL_PREFIX = /^~[0-9]+\{/;
-
-/**
- * Check whether a string can be written as a bare reference that the
- * links-notation Parser reads back unchanged.
- *
- * @private
- * @param {string} str - Reference text
- * @returns {boolean} True when the text must be quoted (or written as a literal)
- */
-function needsReferenceQuoting(str) {
-  return (
-    str === '' ||
-    /[\s()'":`]/.test(str) ||
-    // The Parser drops `#...` as a comment (link-foundation/links-notation#444).
-    str.startsWith('#') ||
-    REFERENCE_LITERAL_PREFIX.test(str)
-  );
-}
 
 /**
  * Wrap text in quotes the links-notation Parser reads back unchanged.
@@ -129,11 +112,12 @@ export function escapeReference(options = {}) {
 
   const str = String(value);
 
-  if (!needsReferenceQuoting(str)) {
-    return str;
+  // Keep the indented format's doubled quotes and verbatim line breaks/tabs.
+  if (/['"\r\n\t]/.test(str)) {
+    return quoteText(str);
   }
 
-  return quoteText(str);
+  return quoteNotationReference(str);
 }
 
 /**

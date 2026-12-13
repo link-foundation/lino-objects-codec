@@ -5,10 +5,9 @@ These utilities provide functions for formatting and parsing indented Links Nota
 Uses the links-notation library for parsing to ensure compatibility with the standard format.
 """
 
-import re
 from typing import Any
 
-from links_notation import Parser, encode_reference_literal
+from links_notation import Parser, encode_reference_literal, quote_reference
 
 from .debug import trace
 
@@ -19,19 +18,6 @@ _parser = Parser()
 # The links-notation reference literal for the empty string. A bare empty
 # quote pair at the end of a line can swallow the following lines.
 EMPTY_REFERENCE = encode_reference_literal("")
-
-# A bare reference starting with ``~<digits>{`` is a reference literal.
-_REFERENCE_LITERAL_PREFIX = re.compile(r"~[0-9]+\{")
-
-
-def _needs_reference_quoting(s: str) -> bool:
-    """Return True when the Parser would not read ``s`` back as a bare reference."""
-    return (
-        s == ""
-        or bool(re.search(r'[\s()\'":`]', s))
-        or s.startswith("#")
-        or _REFERENCE_LITERAL_PREFIX.match(s) is not None
-    )
 
 
 def _quote_text(s: str, prefer: str = "'") -> str:
@@ -79,10 +65,11 @@ def escape_reference(value: Any) -> str:
 
     s = str(value)
 
-    if not _needs_reference_quoting(s):
-        return s
+    # Keep the indented format's doubled quotes and verbatim line breaks/tabs.
+    if any(char in s for char in "'\"\r\n\t"):
+        return _quote_text(s)
 
-    return _quote_text(s)
+    return quote_reference(s)
 
 
 def unescape_reference(s: str | None) -> str | None:

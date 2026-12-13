@@ -84,6 +84,7 @@ public class IndentedParserSafeTests
         Assert.Equal("`'\"`", Format.EscapeReference("'\""));
         Assert.Equal("\"'\"\"`\"", Format.EscapeReference("'\"`"));
         Assert.Equal("~1{276022}", Format.EscapeReference("'`\""));
+        Assert.Equal("~1{610062}", Format.EscapeReference("a\0b"));
         foreach (var (name, value) in Cases("parser-safe.json"))
         {
             var escaped = Format.EscapeReference(value);

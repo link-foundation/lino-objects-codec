@@ -875,30 +875,6 @@ public static class Format
     private static readonly string EmptyReference = ReferenceLiteral.Encode("");
 
     /// <summary>
-    /// Whether the links-notation Parser would not read <paramref name="value"/> back as a bare reference.
-    /// </summary>
-    private static bool NeedsReferenceQuoting(string value) =>
-        value.Length == 0
-        || value.Any(c => char.IsWhiteSpace(c) || c is '(' or ')' or '\'' or '"' or ':' or '`')
-        || value.StartsWith('#')
-        || StartsWithReferenceLiteral(value);
-
-    /// <summary>Whether <paramref name="value"/> starts with <c>~&lt;digits&gt;{</c>, the reference-literal prefix.</summary>
-    private static bool StartsWithReferenceLiteral(string value)
-    {
-        if (!value.StartsWith('~'))
-        {
-            return false;
-        }
-        var index = 1;
-        while (index < value.Length && char.IsAsciiDigit(value[index]))
-        {
-            index++;
-        }
-        return index > 1 && index < value.Length && value[index] == '{';
-    }
-
-    /// <summary>
     /// Quote <paramref name="value"/> so the links-notation Parser reads it back unchanged.
     /// The empty string becomes the reference literal <c>~1{}</c>. Otherwise <paramref name="prefer"/>
     /// is used when the value does not contain it, then the other quote. When the value contains
@@ -946,8 +922,13 @@ public static class Format
     /// </summary>
     /// <param name="value">The value to escape</param>
     /// <returns>The escaped reference string</returns>
-    public static string EscapeReference(string value) =>
-        NeedsReferenceQuoting(value) ? QuoteText(value, '\'') : value;
+    public static string EscapeReference(string value)
+    {
+        // Keep the indented format's doubled quotes and verbatim line breaks/tabs.
+        return value.AsSpan().IndexOfAny("'\"\r\n\t") >= 0
+            ? QuoteText(value, '\'')
+            : Link<string>.QuoteReference(value);
+    }
 
     /// <summary>
     /// Unescape a reference from Links Notation format.
