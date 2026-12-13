@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.2] - 2026-12-13
+
+### Fixed
+
+- Ignore Links Notation comments when decoding readable documents, preserving quoted hashes and inline bare references such as `#release`. Quote indented object keys that begin with `#` when encoding.
+
+### Changed
+
+- Update the Links Notation parser dependency to 0.33.0.
+
+### Security
+
+- Update `serde_json` to 1.0.157 to resolve deserialization advisories.
+
 ## [1.1.1] - 2026-12-09
 
 ### Fixed
