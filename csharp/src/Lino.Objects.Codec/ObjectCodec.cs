@@ -925,9 +925,21 @@ public static class Format
     public static string EscapeReference(string value)
     {
         // Keep the indented format's doubled quotes and verbatim line breaks/tabs.
-        return value.AsSpan().IndexOfAny("'\"\r\n\t") >= 0
-            ? QuoteText(value, '\'')
-            : Link<string>.QuoteReference(value);
+        if (value.AsSpan().IndexOfAny("'\"\r\n\t") >= 0)
+        {
+            return QuoteText(value, '\'');
+        }
+
+        try
+        {
+            return Link<string>.QuoteReference(value);
+        }
+        catch (EncoderFallbackException)
+        {
+            // Preserve lone surrogates in memory and use encodable text only to decide quoting.
+            var encodable = Encoding.UTF8.GetString(Encoding.UTF8.GetBytes(value));
+            return Link<string>.NeedsQuoting(encodable) ? QuoteText(value, '\'') : value;
+        }
     }
 
     /// <summary>

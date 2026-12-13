@@ -61,3 +61,10 @@ def test_escape_reference_spellings() -> None:
     assert escape_reference("'\"`") == '"\'""`"'
     assert escape_reference("'`\"") == "~1{276022}"
     assert escape_reference("a\x00b") == "~1{610062}"
+
+
+def test_escape_reference_preserves_surrogates_in_memory() -> None:
+    for value, expected in (("\ud800", "\ud800"), ("#\udc00", "'#\udc00'")):
+        escaped = escape_reference(value)
+        assert escaped == expected
+        assert _parser.parse(f"(k {escaped})")[0].values[1].id == value

@@ -117,7 +117,14 @@ export function escapeReference(options = {}) {
     return quoteText(str);
   }
 
-  return quoteNotationReference(str);
+  const wellFormed = str.toWellFormed();
+  const escaped = quoteNotationReference(wellFormed);
+  if (wellFormed === str) {
+    return escaped;
+  }
+
+  // Use the sanitized text only to decide whether the original needs quotes.
+  return escaped === wellFormed ? str : quoteText(str);
 }
 
 /**

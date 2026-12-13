@@ -75,6 +75,18 @@ public class IndentedParserSafeTests
     }
 
     [Fact]
+    public void EscapeReferencePreservesLoneSurrogatesInMemory()
+    {
+        (string Value, string Expected)[] cases = [("\uD800", "\uD800"), ("#\uDC00", "'#\uDC00'")];
+        foreach (var (value, expected) in cases)
+        {
+            var escaped = Format.EscapeReference(value);
+            Assert.Equal(expected, escaped);
+            Assert.Equal(value, PlainParser.Parse($"(k {escaped})")[0].Values![1].Id);
+        }
+    }
+
+    [Fact]
     public void EscapeReferenceIsParserSafe()
     {
         Assert.Equal("~1{}", Format.EscapeReference(""));

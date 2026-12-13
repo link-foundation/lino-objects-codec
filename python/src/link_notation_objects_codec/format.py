@@ -69,7 +69,12 @@ def escape_reference(value: Any) -> str:
     if any(char in s for char in "'\"\r\n\t"):
         return _quote_text(s)
 
-    return quote_reference(s)
+    try:
+        return quote_reference(s)
+    except UnicodeEncodeError:
+        # Use encodable text only to decide quoting so the result preserves surrogates.
+        encodable = s.encode("utf-8", errors="replace").decode("utf-8")
+        return s if quote_reference(encodable) == encodable else _quote_text(s)
 
 
 def unescape_reference(s: str | None) -> str | None:
