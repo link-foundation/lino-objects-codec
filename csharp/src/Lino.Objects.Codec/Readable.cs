@@ -562,6 +562,7 @@ public static class Readable
             && key != Base64Marker
             && key != EscapedMarker
             && key != "json-number"
+            && !(form == Form.Indented && key[0] == '#')
             && !key.Any(c => char.IsWhiteSpace(c) || IsControl(c) || KeyNeedsQuotes.Contains(c));
 
         return plain ? key : FormatString(key, form);
@@ -596,6 +597,22 @@ public static class Readable
         public bool IsObject { get; init; }
     }
 
+    /// <summary>Apply the Links Notation comment rule at a hash outside a quoted reference.</summary>
+    private static bool OpensComment(string text, int position)
+    {
+        if (position > 0 && text[position - 1] is not (' ' or '\t' or '\r' or '\n'))
+        {
+            return false;
+        }
+        int before = position - 1;
+        while (before >= 0 && text[before] is ' ' or '\t')
+        {
+            before--;
+        }
+        return before < 0 || text[before] is '\r' or '\n'
+            || position + 1 == text.Length || text[position + 1] is ' ' or '\t' or '\r' or '\n' or '(' or ')' or ':';
+    }
+
     /// <summary>
     /// Split a document into tokens: parentheses, newlines and references.
     /// </summary>
@@ -620,6 +637,13 @@ public static class Readable
             else if (char.IsWhiteSpace(c))
             {
                 i++;
+            }
+            else if (c == '#' && OpensComment(chars, i))
+            {
+                while (i < chars.Length && chars[i] is not ('\r' or '\n'))
+                {
+                    i++;
+                }
             }
             else if (c == '(')
             {

@@ -140,7 +140,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v7.2.0
         with:
-          node-version: '26.14.0'
+          node-version: '26.15.0'
           package-manager-cache: false
 
       - name: Install locked release tools and npm
@@ -210,7 +210,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v7.2.0
         with:
-          node-version: '26.14.0'
+          node-version: '26.15.0'
           package-manager-cache: false
 
       - name: Install locked release tools and npm
@@ -291,7 +291,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v7.2.0
         with:
-          node-version: '26.14.0'
+          node-version: '26.15.0'
           package-manager-cache: false
 
       - name: Install locked release tools and npm
@@ -368,7 +368,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v7.2.0
         with:
-          node-version: '26.14.0'
+          node-version: '26.15.0'
           package-manager-cache: false
 
       # Not added to PATH: the consumer steps below use the consumer's npm.
@@ -432,7 +432,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v7.2.0
         with:
-          node-version: '26.14.0'
+          node-version: '26.15.0'
           package-manager-cache: false
 
       - name: Install locked release tools and npm
@@ -529,7 +529,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v7.2.0
         with:
-          node-version: '26.14.0'
+          node-version: '26.15.0'
           package-manager-cache: false
 
       - name: Install locked release tools and npm
@@ -604,7 +604,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v7.2.0
         with:
-          node-version: '26.14.0'
+          node-version: '26.15.0'
           package-manager-cache: false
 
       - name: Install locked release tools and npm

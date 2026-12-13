@@ -406,6 +406,7 @@ fn format_key(key: &str, form: Form) -> String {
         && key != BASE64_MARKER
         && key != ESCAPED_MARKER
         && key != "json-number"
+        && !(form == Form::Indented && key.starts_with('#'))
         && !key.chars().any(|c| {
             c.is_whitespace() || c.is_control() || matches!(c, '(' | ')' | '\'' | '"' | ':' | '`')
         });
@@ -443,6 +444,21 @@ enum Node {
     },
 }
 
+/// Apply the Links Notation comment rule at a hash outside a quoted reference.
+fn opens_comment(bytes: &[u8], position: usize) -> bool {
+    if position > 0 && !matches!(bytes[position - 1], b' ' | b'\t' | b'\r' | b'\n') {
+        return false;
+    }
+    let before = bytes[..position]
+        .iter()
+        .rfind(|&&byte| !matches!(byte, b' ' | b'\t'));
+    matches!(before, None | Some(b'\r' | b'\n'))
+        || matches!(
+            bytes.get(position + 1),
+            None | Some(b' ' | b'\t' | b'\r' | b'\n' | b'(' | b')' | b':')
+        )
+}
+
 fn tokenize(text: &str, max_depth: Option<usize>) -> Result<Vec<Token>, CodecError> {
     let mut tokens = Vec::new();
     let mut i = 0;
@@ -458,6 +474,10 @@ fn tokenize(text: &str, max_depth: Option<usize>) -> Result<Vec<Token>, CodecErr
             i += 1;
         } else if c.is_whitespace() {
             i += c.len_utf8();
+        } else if c == '#' && opens_comment(text.as_bytes(), i) {
+            while i < text.len() && !matches!(text.as_bytes()[i], b'\r' | b'\n') {
+                i += 1;
+            }
         } else if c == '(' {
             depth += 1;
             if let Some(limit) = max_depth

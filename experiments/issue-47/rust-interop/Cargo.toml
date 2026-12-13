@@ -8,4 +8,4 @@ publish = false
 # A throwaway driver that path-references the real crate, so the shipped
 # package gains no example and no dependency from this experiment.
 [dependencies]
-lino-objects-codec = { path = "../../../rust" }
+lino-objects-codec = { version = "1.1.1", path = "../../../rust" }

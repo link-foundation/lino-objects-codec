@@ -659,6 +659,7 @@ function formatKey(key, form) {
     key !== BASE64_MARKER &&
     key !== ESCAPED_MARKER &&
     key !== 'json-number' &&
+    !(form === FORM_INDENTED && key.startsWith('#')) &&
     !KEY_NEEDS_QUOTES.test(key);
 
   return plain ? key : formatString(key, form);
@@ -670,6 +671,28 @@ const TOKEN_OPEN = 'open';
 const TOKEN_CLOSE = 'close';
 const TOKEN_NEWLINE = 'newline';
 const TOKEN_REF = 'ref';
+
+/**
+ * Apply the Links Notation comment rule at a hash outside a quoted reference.
+ * @param {string} text - The document
+ * @param {number} position - Index of the hash
+ * @returns {boolean} Whether the hash opens a comment
+ */
+function opensComment(text, position) {
+  if (position > 0 && !' \t\r\n'.includes(text[position - 1])) {
+    return false;
+  }
+  let before = position - 1;
+  while (before >= 0 && ' \t'.includes(text[before])) {
+    before -= 1;
+  }
+  return (
+    before < 0 ||
+    '\r\n'.includes(text[before]) ||
+    position + 1 === text.length ||
+    ' \t\r\n():'.includes(text[position + 1])
+  );
+}
 
 /**
  * Split a document into tokens: parentheses, newlines and references.
@@ -695,6 +718,10 @@ function tokenize(text, maxDepth) {
       i += 1;
     } else if (/\s/.test(c)) {
       i += 1;
+    } else if (c === '#' && opensComment(chars, i)) {
+      while (i < chars.length && !'\r\n'.includes(chars[i])) {
+        i += 1;
+      }
     } else if (c === '(') {
       depth += 1;
       if (maxDepth !== undefined && depth > maxDepth) {
@@ -712,15 +739,7 @@ function tokenize(text, maxDepth) {
       i = next;
     } else {
       const start = i;
-      while (
-        i < chars.length &&
-        !/\s/.test(chars[i]) &&
-        chars[i] !== '(' &&
-        chars[i] !== ')' &&
-        !QUOTE_CHARS.includes(chars[i])
-      ) {
-        i += 1;
-      }
+      i = bareReferenceEnd(chars, start);
       tokens.push({
         kind: TOKEN_REF,
         value: chars.slice(start, i),
@@ -730,6 +749,26 @@ function tokenize(text, maxDepth) {
   }
 
   return tokens;
+}
+
+/**
+ * Find the end of a bare reference.
+ * @param {string} text - The document
+ * @param {number} start - Index of the first character
+ * @returns {number} Index after the reference
+ */
+function bareReferenceEnd(text, start) {
+  let end = start;
+  while (
+    end < text.length &&
+    !/\s/.test(text[end]) &&
+    text[end] !== '(' &&
+    text[end] !== ')' &&
+    !QUOTE_CHARS.includes(text[end])
+  ) {
+    end += 1;
+  }
+  return end;
 }
 
 /**

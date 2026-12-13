@@ -493,6 +493,7 @@ def _format_key(key: Any, form: str) -> str:
         and text != BASE64_MARKER
         and text != ESCAPED_MARKER
         and text != "json-number"
+        and not (form == _FORM_INDENTED and text.startswith("#"))
         and not _KEY_NEEDS_QUOTES.search(text)
     )
     return text if plain else _format_string(text, form)
@@ -540,6 +541,21 @@ class _Node:
         self.is_object = is_object
 
 
+def _opens_comment(text: str, position: int) -> bool:
+    """Apply the Links Notation comment rule at a hash outside a quoted reference."""
+    if position > 0 and text[position - 1] not in " \t\r\n":
+        return False
+    before = position - 1
+    while before >= 0 and text[before] in " \t":
+        before -= 1
+    return (
+        before < 0
+        or text[before] in "\r\n"
+        or position + 1 == len(text)
+        or text[position + 1] in " \t\r\n():"
+    )
+
+
 def _tokenize(text: str, max_depth: int | None) -> list[_Token]:
     """Split a document into parentheses, newlines and references."""
     tokens: list[_Token] = []
@@ -555,6 +571,9 @@ def _tokenize(text: str, max_depth: int | None) -> list[_Token]:
             i += 1
         elif char.isspace():
             i += 1
+        elif char == "#" and _opens_comment(text, i):
+            while i < length and text[i] not in "\r\n":
+                i += 1
         elif char == "(":
             depth += 1
             if max_depth is not None and depth > max_depth:
