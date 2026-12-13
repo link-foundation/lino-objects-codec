@@ -788,7 +788,7 @@ Find all matches above a threshold, sorted by score.
 ### Setup
 
 Contributors need the toolchain declared in `devEngines` in `package.json`
-(currently Node.js 26.14.0+ and npm 12.2.3+); npm 10.9 and later refuse to install
+(currently Node.js 26.15.0+ and npm 12.2.3+); npm 10.9 and later refuse to install
 dependencies with an older toolchain.
 
 ```bash

@@ -4,8 +4,8 @@
     "net11.0": {
       "links-notation": {
         "type": "Transitive",
-        "resolved": "0.32.0",
-        "contentHash": "e3lpUhcNhRFRErx+Jcwry5895EDu7HsjwjNzbewJiOPCl2NA+ci2+BmtBS3XixfnM6C1JiIO2X4SjQJA43svsw==",
+        "resolved": "0.33.0",
+        "contentHash": "pfneF6Ts+FQlpQ1ZW/68VzyuIxmCZSbdSb1QtrRX4lowcWntx8FWyqTfwNh2667T/ac/oGIZ+NYr3m3DB/qGcA==",
         "dependencies": {
           "Pegasus": "4.1.0",
           "Platform.Collections": "0.4.0"
@@ -64,7 +64,7 @@
       "lino.objects.codec": {
         "type": "Project",
         "dependencies": {
-          "links-notation": "[0.32.0, )"
+          "links-notation": "[0.33.0, )"
         }
       }
     }
