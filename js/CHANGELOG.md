@@ -1,5 +1,13 @@
 # lino-objects-codec
 
+## 1.3.1
+
+### Patch Changes
+
+- 8ca2b6f: Ignore Links Notation comments when decoding readable documents, preserving quoted hashes and inline bare references such as `#release`. Quote indented object keys that begin with `#` when encoding.
+
+  Update the Links Notation parser dependency to 0.33.0.
+
 ## 1.3.0
 
 ### Minor Changes
