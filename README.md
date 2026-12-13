@@ -444,6 +444,11 @@ object, bare-value lines make an array:
   an exponent (`1e18` as `1e+18`), because bare digits a reader cannot hold
   exactly read back as a string; it reads back as the same Number
 - An empty array is `()`; an empty object is `(` + newline + `)`
+- The readable decoder skips comment lines that start with `#` after
+  indentation and inline comments such as `enabled true # explanation`.
+  Quoted hashes and inline bare references such as `tag #release` are data.
+  Quote a bare key like `#release` at the start of a row in older documents
+  so it remains a key.
 - A string is written as text whatever it holds: a newline stays a newline and
   a tab stays a tab, so every word stays greppable
 - A string containing the quote delimiter is written between a run of at least

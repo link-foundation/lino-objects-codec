@@ -844,6 +844,17 @@
       },
       "text": "(\n  \"json-number\" \"1.200\"\n)",
       "line": "(o: (\"json-number\" \"1.200\"))"
+    },
+    {
+      "name": "hash_keys_are_quoted_at_the_start_of_a_row",
+      "value": {
+        "object": [
+          ["#release", { "str": "# kept" }],
+          ["#", { "bool": true }]
+        ]
+      },
+      "text": "(\n  \"#release\" \"# kept\"\n  \"#\" true\n)",
+      "line": "(o: (#release \"# kept\") (# true))"
     }
   ],
   "lineEncoding": "`line` is the single-line form: the same document written without any line break, one record per line. Line breaks no longer separate rows there, so an object names itself with the `o` link id (`(o: (key value) ...)`, `(o:)` when empty) and a bare link is always an array.",
@@ -899,6 +910,51 @@
     }
   ],
   "strictDecode": [
+    {
+      "name": "whole-line comment in a settings object",
+      "text": "(\n  # only mirror to Qwen\n  enabled true\n  label \"# kept\"\n)",
+      "depth": 8,
+      "value": {
+        "object": [
+          ["enabled", { "bool": true }],
+          ["label", { "str": "# kept" }]
+        ]
+      }
+    },
+    {
+      "name": "CRLF comments preserve rows and ignore quotes and parentheses",
+      "text": "#header\r\n( #((((\r\n\t# note\r\n\tversion #release # 'ignored\r\n\turl a#fragment #(ignored\r\n) #",
+      "depth": 1,
+      "value": {
+        "object": [
+          ["version", { "str": "#release" }],
+          ["url", { "str": "a#fragment" }]
+        ]
+      }
+    },
+    {
+      "name": "comment-looking text inside a multiline n-quote is literal",
+      "text": "\"\"\"line \"hi\" 'quoted'\n# kept\"\"\"\" # trailing comment (",
+      "depth": 0,
+      "value": { "str": "line \"hi\" 'quoted'\n# kept\"" }
+    },
+    {
+      "name": "single-line marked object with a trailing comment",
+      "text": "(o: (tag #release) (label `# kept`)) # trailing comment",
+      "depth": 2,
+      "value": {
+        "object": [
+          ["tag", { "str": "#release" }],
+          ["label", { "str": "# kept" }]
+        ]
+      }
+    },
+    {
+      "name": "actual duplicate keys are still rejected around comments",
+      "text": "(\n  enabled true # explanatory text\n  # note\n  enabled false\n)",
+      "depth": 1,
+      "error": "duplicate object key"
+    },
     {
       "name": "duplicate in marked object",
       "text": "(o: (profile publication) (profile documents))",
