@@ -23,6 +23,7 @@ print(f"Formatted: {formatted}")
 parsed = parser.parse(formatted)
 if parsed and parsed[0].values:
     recovered_b64 = parsed[0].values[1].id
+    assert recovered_b64 is not None
     print(f"Recovered base64: {recovered_b64}")
     decoded = base64.b64decode(recovered_b64).decode("utf-8")
     print(f"Decoded: {repr(decoded)}")

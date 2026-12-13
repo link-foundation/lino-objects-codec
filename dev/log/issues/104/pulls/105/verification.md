@@ -22,6 +22,7 @@ Registry snapshot taken on December 13, 2026. The [dependency inventory](depende
 - An isolated manifest depending on `npm` 12.2.3 with overrides for its glob, minimatch and tar dependencies still resolves the three embedded versions as `inBundle: true` after `npm install --ignore-scripts --package-lock-only --no-audit --allow-remote=all`.
 - Run `node --test scripts/audit-npm-locks.test.mjs` for enforcement coverage. `GITHUB_EVENT_NAME=pull_request node scripts/audit-npm-locks.mjs` audits both locks, permits the exact recorded npm bundle with warnings, and rejects new, unknown, application-level or critical findings. `GITHUB_EVENT_NAME=push node scripts/audit-npm-locks.mjs` exits 1 with the explicit upstream and repository maintainer actions. The default-branch security requirement is unfinished until npm publishes a patched stable CLI and this repository pins and verifies it.
 - The first runner-image update exposed an actionlint 1.7.12 false positive for `ubuntu-26.04` at line 184 of the [workflow log](https://github.com/link-foundation/lino-objects-codec/actions/runs/49171517949). `.github/actionlint.yaml` adds just the official label pending a release. [GitHub-hosted images](https://github.com/actions/runner-images#available-images) and [upstream report](https://github.com/rhysd/actionlint/issues/682#issuecomment-7681539325).
+- Running pre-commit across all Python files exposed five mypy diagnostics in the Links Notation and base64 experiments and the distribution-metadata test. The experiments now use typed child links and check the parsed ID before decoding. The metadata test checks that classifiers exist before inspecting them. Both experiments and `pre-commit run -c python/.pre-commit-config.yaml --all-files` pass.
 
 ## Migration review
 
@@ -31,6 +32,16 @@ Registry snapshot taken on December 13, 2026. The [dependency inventory](depende
 - `r-efi` 6.0.0 → 7.2.0 enters through `getrandom` 0.4.4 for UEFI. The 7.0 change replaces the reserved `MemoryAttributesTable` field with flags. The codec has no UEFI API calls, and `getrandom` selects the matching version for its own UEFI backend. [r-efi 7.0 release](https://github.com/r-efi/r-efi/releases/tag/v7.0.0).
 - The runtime upgrades use Ubuntu 26.04, macOS 26 and Windows Server 2025 x64 on GitHub Actions. The Linux and macOS matrix selection still covers the same architectures. Python's maintained tooling uses 3.15.3 and cross-platform tests use the latest patch of 3.15. The wheel is also tested on the 3.11 support floor. JavaScript still explicitly tests the Node 22.0.0 package floor and the latest patches of its supported CI lines. Rust uses Edition 2024, Rust 1.100.1 for CI and 1.100 as the published MSRV, and .NET stays on `net11.0` with SDK 11.0.101. [Runner support matrix](https://github.com/actions/runner-images#available-images).
 - The root npm overrides align the grammar and compatible Peggy dependencies for the private release-tool graph. The distributed JS package keeps its normal Links Notation dependency. The release-script tests exercise real command execution and CLI configuration. [Meta Language](https://github.com/link-foundation/meta-language/issues/197#issuecomment-7681515281), [lino-arguments](https://github.com/link-foundation/lino-arguments/issues/46#issuecomment-7681515587) and [lino-env](https://github.com/link-foundation/lino-env/issues/33#issuecomment-7681515893).
+
+## GitHub-hosted runner images
+
+| Hosted runner | Baseline label | Current label | Latest official image |
+| --- | --- | --- | --- |
+| Linux x64 | `ubuntu-24.04` | `ubuntu-26.04` | Ubuntu 26.04 |
+| macOS Arm64 | `macos-15` | `macos-26` | macOS 26 |
+| Windows x64 | `windows-2025` | `windows-2025` | Windows Server 2025 with VS 2026 |
+
+GitHub publishes and updates the images behind these labels. [GitHub-hosted image catalog](https://github.com/actions/runner-images#available-images).
 
 ## Registry differences retained by the resolvers
 
