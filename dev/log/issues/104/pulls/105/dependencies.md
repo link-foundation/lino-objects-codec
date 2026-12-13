@@ -106,10 +106,10 @@ See [verification notes](verification.md) for registry differences and migration
 | `cidr-regex` | bundled 6.0.0 | bundled 6.0.0 | 7.1.2 |
 | `cliui` | lock 9.0.1 | lock 9.0.1 | 9.0.1 |
 | `cmd-shim` | bundled 9.0.2 | bundled 9.0.2 | 9.0.2 |
-| `command-stream` | lock 3.0.1<br>pin 3.0.1 | lock 3.4.0<br>pin 3.4.0 | 3.4.0 |
+| `command-stream` | lock 3.0.1<br>pin 3.0.1 | lock 4.0.0<br>pin 4.0.0 | 4.0.0 |
 | `commander` | lock 14.0.3 | lock 14.0.3 | 15.1.0 |
 | `common-ancestor-path` | bundled 2.0.0 | bundled 2.0.0 | 2.0.0 |
-| `cross-spawn` | lock 7.1.2 | lock 7.1.2 | 8.0.0 |
+| `cross-spawn` | lock 7.1.2 | lock 7.1.2, 8.0.0 | 8.0.0 |
 | `cssesc` | bundled 3.0.0 | bundled 3.0.0 | 3.0.0 |
 | `debug` | bundled 4.4.3<br>lock 4.4.3 | bundled 4.4.3<br>lock 4.4.3 | 4.4.3 |
 | `deep-is` | lock 0.1.4 | lock 0.1.4 | 0.1.4 |
