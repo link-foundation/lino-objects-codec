@@ -21,7 +21,11 @@ export const BUNDLED = new Map([
     "glob",
     {
       version: "13.0.6",
-      advisories: ["GHSA-3g3m-2fjr-6pw4", "GHSA-qxr8-q827-836c"],
+      advisories: [
+        "GHSA-3g3m-2fjr-6pw4",
+        "GHSA-qxr8-q827-836c",
+        "GHSA-c6wh-w8c3-cv3g",
+      ],
     },
   ],
   [
@@ -56,6 +60,9 @@ export const BUNDLED = new Map([
         "GHSA-ph3c-p786-j4rp",
         "GHSA-xm6h-2993-3ch9",
         "GHSA-9hmx-4f52-v64x",
+        "GHSA-9239-v992-p74f",
+        "GHSA-5qxq-cgm8-6j7r",
+        "GHSA-343g-5v7x-x325",
       ],
     },
   ],
