@@ -58,7 +58,7 @@ jobs:
       group: check-${{ github.workflow }}-${{ github.ref }}-detect-changes
       cancel-in-progress: true
     name: Detect Changes
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     if: github.event_name != 'workflow_dispatch'
     outputs:
       py-changed: ${{ steps.changes.outputs.py-changed }}
@@ -94,7 +94,7 @@ jobs:
       group: check-${{ github.workflow }}-${{ github.ref }}-lint
       cancel-in-progress: true
     name: Lint and Format Check
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     needs: [detect-changes]
     # `!cancelled()` is required because detect-changes is skipped on
     # workflow_dispatch; it still propagates a real workflow cancellation.
@@ -186,13 +186,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04]
+        os: [ubuntu-26.04]
         python: ['3.11', '3.12', '3.13', '3.14', '3.15']
         include:
-          - os: macos-15
-            python: '3.14'
+          - os: macos-26
+            python: '3.15'
           - os: windows-2025
-            python: '3.14'
+            python: '3.15'
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -229,9 +229,9 @@ jobs:
         run: pytest tests/ -v --cov=src --cov-report=xml --cov-report=term
 
       # One upload per commit: the matrix legs produce identical coverage for a
-      # pure-Python package, and uploading all three only adds Codecov noise.
+      # pure-Python package, so use the latest interpreter on Linux.
       - name: Upload coverage to Codecov
-        if: matrix.os == 'ubuntu-24.04' && matrix.python == '3.14'
+        if: matrix.os == 'ubuntu-26.04' && matrix.python == '3.15'
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:
           files: ./python/coverage.xml
@@ -246,7 +246,7 @@ jobs:
       group: check-${{ github.workflow }}-${{ github.ref }}-build
       cancel-in-progress: true
     name: Build Package
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     needs: [lint, test]
     # Skipped together with lint and test when nothing relevant changed.
     if: >-
@@ -314,7 +314,7 @@ jobs:
       group: check-${{ github.workflow }}-${{ github.ref }}-changelog
       cancel-in-progress: true
     name: Changelog Fragment Check
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     if: github.event_name == 'pull_request'
     steps:
       - uses: actions/checkout@v7.0.1
@@ -375,7 +375,7 @@ jobs:
       github.ref == 'refs/heads/main' &&
       needs.build.result == 'success'
       }}
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     permissions:
       contents: write
       id-token: write
@@ -541,7 +541,7 @@ jobs:
       !inputs.publish_current &&
       needs.build.result == 'success'
       }}
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     permissions:
       contents: write
       id-token: write
@@ -691,7 +691,7 @@ jobs:
       inputs.publish_current &&
       needs.build.result == 'success'
       }}
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     permissions:
       contents: read
       id-token: write

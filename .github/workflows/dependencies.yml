@@ -26,7 +26,7 @@ concurrency:
 jobs:
   direct:
     name: Direct dependencies are current
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7.0.1
@@ -44,7 +44,7 @@ jobs:
 
   locks:
     name: Lockfiles have no pending compatible updates
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7.0.1
@@ -79,10 +79,11 @@ jobs:
             fi
           fi
       - name: Check every Cargo lockfile
+        shell: bash
         run: |
           while IFS= read -r lock; do
             manifest="${lock%Cargo.lock}Cargo.toml"
-            cargo update --manifest-path "$manifest" --dry-run 2>&1 | tee cargo-update.log
+            cargo update --manifest-path "$manifest" --dry-run --color never 2>&1 | tee cargo-update.log
             if grep -E '^[[:space:]]*(Updating .+ ->|Adding |Removing |Locking [1-9])' cargo-update.log; then
               if [ "$FRESHNESS_MODE" = report ]; then
                 echo "::warning title=Stale Cargo lockfile::$lock has pending updates; run cargo update."

@@ -225,6 +225,17 @@ test('both parsers still read legacy empty quote pairs', () => {
   });
 });
 
+test('escapeReference preserves lone surrogate code units in memory', () => {
+  for (const [value, expected] of [
+    ['\ud800', '\ud800'],
+    ['#\udc00', "'#\udc00'"],
+  ]) {
+    const escaped = escapeReference({ value });
+    assert.equal(escaped, expected);
+    assert.deepEqual(plainParse(`(k ${escaped})`), [['k', value]]);
+  }
+});
+
 test('escapeReference writes references the Parser reads back unchanged', () => {
   assert.equal(escapeReference({ value: '' }), '~1{}');
   assert.equal(escapeReference({ value: '#x' }), "'#x'");
@@ -233,6 +244,7 @@ test('escapeReference writes references the Parser reads back unchanged', () => 
   assert.equal(escapeReference({ value: '\'"' }), '`\'"`');
   assert.equal(escapeReference({ value: '\'"`' }), '"\'""`"');
   assert.equal(escapeReference({ value: '\'`"' }), '~1{276022}');
+  assert.equal(escapeReference({ value: 'a\u0000b' }), '~1{610062}');
   for (const { value } of parserSafeCases) {
     const reference = escapeReference({ value });
     assert.deepEqual(plainParse(`(k ${reference})`), [['k', value]], reference);

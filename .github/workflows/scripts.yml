@@ -25,7 +25,7 @@ permissions:
 jobs:
   test:
     name: Test Shared Scripts
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 10
     # Read-only checks, so superseded runs are safe to cancel.
     concurrency:

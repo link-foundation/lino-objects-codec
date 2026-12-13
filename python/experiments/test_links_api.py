@@ -33,16 +33,16 @@ if result2:
 
 print("\n=== Testing Link construction ===")
 try:
-    # Try creating a link with string values
-    link1 = Link(values=["type", "value"])
-    print(f"Link with string values: {link1}")
+    # Wrap string references as child links.
+    link1 = Link(values=[Link(link_id="type"), Link(link_id="value")])
+    print(f"Link with reference values: {link1}")
     print(f"  Formatted: {format_links([link1])}")
 except Exception as e:
-    print(f"Error with string values: {e}")
+    print(f"Error with reference values: {e}")
 
 try:
     # Try creating nested links
-    inner = Link(id="inner")
+    inner = Link(link_id="inner")
     outer = Link(values=[inner])
     print(f"Link with Link values: {outer}")
     print(f"  Formatted: {format_links([outer])}")

@@ -282,7 +282,7 @@ class ObjectCodec:
             return "\n".join(link.format() for link in all_links)
 
         # Single link output
-        return cast(str, main_link.format())
+        return main_link.format()
 
     def encode_obfuscated(self, obj: Any) -> str:
         """

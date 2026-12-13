@@ -59,7 +59,7 @@ jobs:
       group: check-${{ github.workflow }}-${{ github.ref }}-detect-changes
       cancel-in-progress: true
     name: Detect Changes
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     if: github.event_name != 'workflow_dispatch'
     outputs:
       mjs-changed: ${{ steps.changes.outputs.mjs-changed }}
@@ -92,7 +92,7 @@ jobs:
       group: check-${{ github.workflow }}-${{ github.ref }}-version-check
       cancel-in-progress: true
     name: Check for Manual Version Changes
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     if: github.event_name == 'pull_request'
     steps:
       - uses: actions/checkout@v7.0.1
@@ -116,7 +116,7 @@ jobs:
       group: check-${{ github.workflow }}-${{ github.ref }}-changeset-check
       cancel-in-progress: true
     name: Check for Changesets
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     needs: [detect-changes]
     if: github.event_name == 'pull_request' && needs.detect-changes.outputs.any-code-changed == 'true'
     steps:
@@ -174,7 +174,7 @@ jobs:
       group: check-${{ github.workflow }}-${{ github.ref }}-lint
       cancel-in-progress: true
     name: Lint and Format Check
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     needs: [detect-changes]
     if: >-
       ${{
@@ -260,12 +260,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04]
+        os: [ubuntu-26.04]
         # Keep the first entry equal to `engines.node` in js/package.json
         # (js/scripts/consumer-engines.test.mjs checks this).
         node: ['22.0.0', '22', '24', '26']
         include:
-          - os: macos-15
+          - os: macos-26
             node: '26'
           - os: windows-2025
             node: '26'
@@ -334,7 +334,7 @@ jobs:
       group: check-${{ github.workflow }}-${{ github.ref }}-consumer-install-${{ matrix.node }}
       cancel-in-progress: true
     name: Packed install (Node.js ${{ matrix.node }}, engine-strict)
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     needs: [detect-changes, changeset-check]
     if: ${{ !cancelled() && (github.event_name == 'push' || github.event_name == 'workflow_dispatch' || needs.changeset-check.result == 'success' || needs.changeset-check.result == 'skipped') }}
     strategy:
@@ -415,7 +415,7 @@ jobs:
     # Use !cancelled() so this job still runs when changeset-check was skipped
     # This is needed because lint/test jobs have a transitive dependency on changeset-check
     if: ${{ !cancelled() && github.ref == 'refs/heads/main' && github.event_name == 'push' && needs.lint.result == 'success' && needs.test.result == 'success' && needs.consumer-install.result == 'success' }}
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     # Permissions required for npm OIDC trusted publishing
     permissions:
       contents: write
@@ -512,7 +512,7 @@ jobs:
       needs.test.result == 'success' &&
       needs.consumer-install.result == 'success'
       }}
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     # Permissions required for npm OIDC trusted publishing
     permissions:
       contents: write
@@ -589,7 +589,7 @@ jobs:
       queue: max
     name: Create Changeset PR
     if: github.event_name == 'workflow_dispatch' && github.event.inputs.release_mode == 'changeset-pr'
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     permissions:
       contents: write
       pull-requests: write

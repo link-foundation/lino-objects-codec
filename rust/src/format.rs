@@ -1,7 +1,7 @@
 //! Formatting utilities for indented Links Notation and individual values.
 
 use super::{LiNo, parse_lino_to_links};
-use links_notation::encode_reference_literal;
+use links_notation::{encode_reference_literal, quote_reference};
 
 // Public access to the same quoting rules used by both readable encoders.
 pub use crate::readable::{format_value_single_line, format_value_verbatim, quote, unescape};
@@ -26,24 +26,6 @@ impl std::fmt::Display for FormatError {
 }
 
 impl std::error::Error for FormatError {}
-
-/// Whether the links-notation Parser would not read `value` back as a bare reference.
-fn needs_reference_quoting(value: &str) -> bool {
-    value.is_empty()
-        || value
-            .chars()
-            .any(|c| c.is_whitespace() || matches!(c, '(' | ')' | '\'' | '"' | ':' | '`'))
-        || value.starts_with('#')
-        || starts_with_reference_literal(value)
-}
-
-/// Whether `value` starts with `~<digits>{`, the reference-literal prefix.
-fn starts_with_reference_literal(value: &str) -> bool {
-    value.strip_prefix('~').is_some_and(|rest| {
-        let digits = rest.bytes().take_while(u8::is_ascii_digit).count();
-        digits > 0 && rest.as_bytes().get(digits) == Some(&b'{')
-    })
-}
 
 /// Quote `value` so the links-notation Parser reads it back unchanged.
 ///
@@ -95,10 +77,11 @@ fn quote_text(value: &str, prefer: char) -> String {
 ///
 /// The escaped reference string
 pub fn escape_reference(value: &str) -> String {
-    if !needs_reference_quoting(value) {
-        return value.to_string();
+    // Keep the indented format's doubled quotes and verbatim line breaks/tabs.
+    if value.contains(['\'', '"', '\r', '\n', '\t']) {
+        return quote_text(value, '\'');
     }
-    quote_text(value, '\'')
+    quote_reference(value)
 }
 
 /// Unescape a reference from Links Notation format.

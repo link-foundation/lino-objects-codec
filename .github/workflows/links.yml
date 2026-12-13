@@ -27,7 +27,7 @@ permissions:
 jobs:
   link-checker:
     name: Check Links
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     # Typical run is well under a minute with the lychee cache; the timeout
     # stops a slow external host from hanging the workflow.
     timeout-minutes: 10

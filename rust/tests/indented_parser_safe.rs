@@ -102,6 +102,7 @@ fn escape_reference_is_parser_safe() {
     assert_eq!(escape_reference("'\""), "`'\"`");
     assert_eq!(escape_reference("'\"`"), "\"'\"\"`\"");
     assert_eq!(escape_reference("'`\""), "~1{276022}");
+    assert_eq!(escape_reference("a\0b"), "~1{610062}");
     for (name, value) in cases("parser-safe.json") {
         let escaped = escape_reference(&value);
         let links = parse_lino_to_links(&format!("(k {escaped})")).unwrap();
