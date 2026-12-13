@@ -739,15 +739,7 @@ function tokenize(text, maxDepth) {
       i = next;
     } else {
       const start = i;
-      while (
-        i < chars.length &&
-        !/\s/.test(chars[i]) &&
-        chars[i] !== '(' &&
-        chars[i] !== ')' &&
-        !QUOTE_CHARS.includes(chars[i])
-      ) {
-        i += 1;
-      }
+      i = bareReferenceEnd(chars, start);
       tokens.push({
         kind: TOKEN_REF,
         value: chars.slice(start, i),
@@ -757,6 +749,26 @@ function tokenize(text, maxDepth) {
   }
 
   return tokens;
+}
+
+/**
+ * Find the end of a bare reference.
+ * @param {string} text - The document
+ * @param {number} start - Index of the first character
+ * @returns {number} Index after the reference
+ */
+function bareReferenceEnd(text, start) {
+  let end = start;
+  while (
+    end < text.length &&
+    !/\s/.test(text[end]) &&
+    text[end] !== '(' &&
+    text[end] !== ')' &&
+    !QUOTE_CHARS.includes(text[end])
+  ) {
+    end += 1;
+  }
+  return end;
 }
 
 /**
