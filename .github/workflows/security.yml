@@ -60,7 +60,7 @@ jobs:
       # accepting incomplete references or guessing monorepo build entrypoints.
       # Other languages retain an explicit buildless mode (issue #71).
       - name: Initialize CodeQL
-        uses: github/codeql-action/init@v4.39.5
+        uses: github/codeql-action/init@v4.39.6
         with:
           languages: ${{ matrix.language }}
           build-mode: ${{ matrix.language == 'csharp' && 'manual' || 'none' }}
@@ -75,7 +75,7 @@ jobs:
           done
 
       - name: Analyze
-        uses: github/codeql-action/analyze@v4.39.5
+        uses: github/codeql-action/analyze@v4.39.6
 
   # `actions/dependency-review-action` was tried here first and fails with
   # "Dependency review is not supported on this repository. Please ensure that
@@ -128,7 +128,7 @@ jobs:
 
       - uses: actions/setup-node@v7.2.0
         with:
-          node-version: '26.14.0'
+          node-version: '26.15.0'
           package-manager-cache: false
 
       - name: Install locked release tools and npm
@@ -160,7 +160,7 @@ jobs:
           persist-credentials: false
 
       - name: Setup Rust
-        uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master branch @ 2026-10-16
+        uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master branch @ 2026-12-10
         with:
           # The `stable` branch ref supplied this default; it is restated because
           # the action is hash-pinned to a master commit (issue #75: the stable
@@ -192,11 +192,11 @@ jobs:
       - name: Setup Python
         uses: actions/setup-python@v7.1.0
         with:
-          python-version: '3.15.2'
+          python-version: '3.15.3'
 
       - name: Install pip-audit
         run: |
-          python -m pip install pip==26.3
+          python -m pip install pip==26.3.1
           python -m pip install --require-hashes -r python/requirements-dev.lock
 
       # `--skip-editable` leaves out this repository's own editable install,

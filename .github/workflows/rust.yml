@@ -83,7 +83,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v7.2.0
         with:
-          node-version: '26.14.0'
+          node-version: '26.15.0'
           package-manager-cache: false
 
       - name: Install locked release tools and npm
@@ -134,7 +134,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v7.2.0
         with:
-          node-version: '26.14.0'
+          node-version: '26.15.0'
           package-manager-cache: false
 
       - name: Install locked release tools and npm
@@ -172,7 +172,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v7.2.0
         with:
-          node-version: '26.14.0'
+          node-version: '26.15.0'
           package-manager-cache: false
 
       - name: Install locked release tools and npm
@@ -233,7 +233,7 @@ jobs:
         run: bash scripts/simulate-fresh-merge.sh
 
       - name: Set up Rust
-        uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master branch @ 2026-10-16
+        uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master branch @ 2026-12-10
         with:
           # The `stable` branch ref supplied this default; it is restated because
           # the action is hash-pinned to a master commit (issue #75: the stable
@@ -244,7 +244,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v7.2.0
         with:
-          node-version: '26.14.0'
+          node-version: '26.15.0'
           package-manager-cache: false
 
       - name: Install locked release tools and npm
@@ -317,7 +317,7 @@ jobs:
         run: bash scripts/simulate-fresh-merge.sh
 
       - name: Set up Rust
-        uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master branch @ 2026-10-16
+        uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master branch @ 2026-12-10
         with:
           # The `stable` branch ref supplied this default; it is restated because
           # the action is hash-pinned to a master commit (issue #75: the stable
@@ -386,7 +386,7 @@ jobs:
         run: bash scripts/simulate-fresh-merge.sh
 
       - name: Set up Rust
-        uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master branch @ 2026-10-16
+        uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master branch @ 2026-12-10
         with:
           # The `stable` branch ref supplied this default; it is restated because
           # the action is hash-pinned to a master commit (issue #75: the stable
@@ -448,7 +448,7 @@ jobs:
           persist-credentials: true
 
       - name: Set up Rust
-        uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master branch @ 2026-10-16
+        uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master branch @ 2026-12-10
         with:
           # The `stable` branch ref supplied this default; it is restated because
           # the action is hash-pinned to a master commit (issue #75: the stable
@@ -458,7 +458,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v7.2.0
         with:
-          node-version: '26.14.0'
+          node-version: '26.15.0'
           package-manager-cache: false
 
       - name: Install locked release tools and npm
@@ -718,7 +718,7 @@ jobs:
           persist-credentials: true
 
       - name: Set up Rust
-        uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master branch @ 2026-10-16
+        uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master branch @ 2026-12-10
         with:
           # The `stable` branch ref supplied this default; it is restated because
           # the action is hash-pinned to a master commit (issue #75: the stable
@@ -728,7 +728,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v7.2.0
         with:
-          node-version: '26.14.0'
+          node-version: '26.15.0'
           package-manager-cache: false
 
       - name: Install locked release tools and npm
@@ -895,7 +895,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v7.2.0
         with:
-          node-version: '26.14.0'
+          node-version: '26.15.0'
           package-manager-cache: false
 
       - name: Install locked release tools and npm
