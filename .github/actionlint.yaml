@@ -1,0 +1,5 @@
+# GitHub hosts this label. actionlint v1.7.12 still needs it declared explicitly.
+# https://github.com/rhysd/actionlint/issues/682
+self-hosted-runner:
+  labels:
+    - ubuntu-26.04
