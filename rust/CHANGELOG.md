@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.3] - 2026-12-14
+
+### Changed
+
+- Use `links-notation` 0.33.0. Quote colons in references and use spaces for indentation in readable notation passed to the decoder.
+
+### Security
+
+- Update `serde_json` to 1.0.157, which resolves published advisories affecting deserialization.
+
 ## [1.1.2] - 2026-12-13
 
 ### Fixed
