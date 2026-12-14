@@ -1,5 +1,11 @@
 # lino-objects-codec
 
+## 1.3.2
+
+### Patch Changes
+
+- afced12: Use `links-notation` 0.33.0. Quote colons in references and use spaces for indentation in readable notation passed to the decoder.
+
 ## 1.3.1
 
 ### Patch Changes
