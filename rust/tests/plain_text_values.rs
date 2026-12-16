@@ -98,7 +98,7 @@ fn a_repeated_value_is_written_out_every_time() {
 /// object it belongs to into an array.
 #[test]
 fn a_key_holding_a_control_character_stays_a_key() {
-    let value = LinoValue::object([("a\u{0}b", LinoValue::Int(1))]);
+    let value = LinoValue::object([("a\0b", LinoValue::Int(1))]);
 
     assert_eq!(decode(&encode(&value)).unwrap(), value);
     assert_eq!(decode_line(&encode_line(&value)).unwrap(), value);
@@ -134,7 +134,7 @@ fn every_kind_of_text_roundtrips_through_both_forms() {
         "trailing newline\n",
         "\ttab",
         "carriage\rreturn",
-        "null\u{0}byte",
+        "null\0byte",
         "escape\u{1b}[0m",
         "next\u{85}line",
         "unicode: 你好世界 🌍",

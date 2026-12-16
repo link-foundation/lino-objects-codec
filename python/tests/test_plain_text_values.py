@@ -90,7 +90,7 @@ def test_a_repeated_value_is_written_out_every_time() -> None:
 def test_a_key_holding_a_control_character_stays_a_key() -> None:
     """A key is escaped like any other text, and stays a key rather than turning
     the dict it belongs to into a list."""
-    value = {"a\x00b": 1}
+    value = {"a\0b": 1}
 
     assert decode(encode(value)) == value
     assert decode_line(encode_line(value)) == value
@@ -118,7 +118,7 @@ TEXTS = [
     "trailing newline\n",
     "\ttab",
     "carriage\rreturn",
-    "null\x00byte",
+    "null\0byte",
     "escape\x1b[0m",
     "next\x85line",
     "unicode: 你好世界 🌍",
