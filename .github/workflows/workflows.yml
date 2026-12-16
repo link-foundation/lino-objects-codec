@@ -38,21 +38,23 @@ jobs:
       # check attached to the pull request, i.e. a silent false negative: the PR
       # looks green while a pipeline no longer runs at all.
       #
-      # The Docker image bundles shellcheck and pyflakes. A bare actionlint
-      # binary without shellcheck on PATH silently skips every shell check and
-      # still exits 0. Reproduce locally with:
-      #   docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:1.7.12 -color \
-      #     -ignore 'unexpected key "queue" for "concurrency" section'
-      # Pinned by digest: a mutable tag of a repository we do not control is
-      # arbitrary code execution. Re-resolve when bumping:
-      #   docker buildx imagetools inspect rhysd/actionlint:<tag>
-      #
-      # `queue:` is valid workflow syntax (documented under `concurrency`, and
-      # best practice #10) but is newer than actionlint's bundled schema. Drop
-      # the -ignore once rhysd/actionlint#654 ships in a release.
-      - uses: docker://rhysd/actionlint@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667 # v1.7.12
-        with:
-          args: -color -ignore "unexpected key .queue. for .concurrency. section"
+      # Docker Hub can rate-limit hosted runners before checkout. Verify the
+      # release archive and require both external linters explicitly because
+      # actionlint silently skips them when they are missing from PATH.
+      - name: Lint workflows and embedded scripts
+        env:
+          ACTIONLINT_VERSION: 1.7.12
+          ACTIONLINT_SHA256: 8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8
+        run: |
+          archive="$RUNNER_TEMP/actionlint.tar.gz"
+          curl -fsSL "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz" -o "$archive"
+          echo "$ACTIONLINT_SHA256  $archive" | sha256sum --check
+          tar -xzf "$archive" -C "$RUNNER_TEMP" actionlint
+          pipx install pyflakes==4.1.0
+          shellcheck --version
+          pyflakes --version
+          # Drop the queue exception when rhysd/actionlint#654 ships.
+          "$RUNNER_TEMP/actionlint" -color -ignore 'unexpected key "queue" for "concurrency" section'
 
   zizmor:
     name: Audit Workflow Security
@@ -85,12 +87,8 @@ jobs:
           min-confidence: low
           version: ${{ env.ZIZMOR_VERSION }}
 
-      # The pass above runs `--persona regular`. The audits covering container
-      # image references (`unpinned-images` among them) are pedantic-only, so
-      # the `'*': hash-pin` policy is not enforced against the
-      # `uses: docker://` reference in the actionlint job by that pass. High
-      # severity and high confidence keep that enforcement without the
-      # pedantic persona's stylistic noise; it reports nothing today.
+      # Enforce pedantic-only checks such as unpinned container images
+      # while skipping low-confidence and stylistic findings.
       - name: Audit for pedantic-only high-severity findings
         timeout-minutes: 10
         env:

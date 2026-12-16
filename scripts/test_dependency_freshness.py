@@ -345,6 +345,8 @@ class DependencyFreshnessTests(unittest.TestCase):
         self.assertTrue(
             {
                 "peter-evans/create-pull-request",
+                "rhysd/actionlint",
+                "pyflakes",
                 "codecov/codecov-action",
                 "pypa/gh-action-pypi-publish",
             }
