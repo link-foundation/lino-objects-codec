@@ -67,7 +67,7 @@ def test_escape_reference_preserves_surrogates_in_memory() -> None:
     for value, expected in (
         ("\ud800", "\ud800"),
         ("#\udc00", "'#\udc00'"),
-        ("'\udc00`\"", "\"'\udc00`\"\"\""),
+        ("'\udc00`\"", '"\'\udc00`"""'),
         ("\"it's 雪🌍\ud800`''", "'\"it''s 雪🌍\ud800`'''''"),
     ):
         with pytest.raises(UnicodeEncodeError):
