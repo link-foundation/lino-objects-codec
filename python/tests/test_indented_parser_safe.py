@@ -5,7 +5,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from links_notation import Parser
+from links_notation import Parser, encode_reference_literal
 
 from link_notation_objects_codec import escape_reference, format_indented, parse_indented
 
@@ -60,11 +60,20 @@ def test_escape_reference_spellings() -> None:
     assert escape_reference("'\"") == "`'\"`"
     assert escape_reference("'\"`") == '"\'""`"'
     assert escape_reference("'`\"") == "~1{276022}"
-    assert escape_reference("a\x00b") == "~1{610062}"
+    assert escape_reference("a\0b") == "~1{610062}"
 
 
 def test_escape_reference_preserves_surrogates_in_memory() -> None:
-    for value, expected in (("\ud800", "\ud800"), ("#\udc00", "'#\udc00'")):
+    for value, expected in (
+        ("\ud800", "\ud800"),
+        ("#\udc00", "'#\udc00'"),
+        ("'\udc00`\"", "\"'\udc00`\"\"\""),
+        ("\"it's 雪🌍\ud800`''", "'\"it''s 雪🌍\ud800`'''''"),
+    ):
+        with pytest.raises(UnicodeEncodeError):
+            encode_reference_literal(value)
         escaped = escape_reference(value)
         assert escaped == expected
         assert _parser.parse(f"(k {escaped})")[0].values[1].id == value
+        obj = {value: value}
+        assert parse_indented(format_indented("doc", obj)) == ("doc", obj)

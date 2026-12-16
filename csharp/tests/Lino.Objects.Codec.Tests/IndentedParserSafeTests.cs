@@ -1,3 +1,4 @@
+using System.Text;
 using System.Text.Json;
 using Link.Foundation.Links.Notation;
 using Xunit;
@@ -77,12 +78,21 @@ public class IndentedParserSafeTests
     [Fact]
     public void EscapeReferencePreservesLoneSurrogatesInMemory()
     {
-        (string Value, string Expected)[] cases = [("\uD800", "\uD800"), ("#\uDC00", "'#\uDC00'")];
+        (string Value, string Expected)[] cases = [
+            ("\uD800", "\uD800"),
+            ("#\uDC00", "'#\uDC00'"),
+            ("'\uDC00`\"", "\"'\uDC00`\"\"\""),
+            ("\"it's 雪🌍\uD800`''", "'\"it''s 雪🌍\uD800`'''''"),
+        ];
         foreach (var (value, expected) in cases)
         {
+            Assert.Throws<EncoderFallbackException>(() => ReferenceLiteral.Encode(value));
             var escaped = Format.EscapeReference(value);
             Assert.Equal(expected, escaped);
             Assert.Equal(value, PlainParser.Parse($"(k {escaped})")[0].Values![1].Id);
+            var text = Format.FormatIndentedOrdered("doc", [(value, value)]);
+            var (_, obj) = Format.ParseIndented(text);
+            Assert.Equal(value, obj[value]);
         }
     }
 

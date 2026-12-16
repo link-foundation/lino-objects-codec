@@ -874,13 +874,19 @@ public static class Format
     // quote pair at the end of a line can swallow the following lines.
     private static readonly string EmptyReference = ReferenceLiteral.Encode("");
 
+    private static string DoubleAndWrap(string value, char quote)
+    {
+        var doubled = value.Replace(quote.ToString(), new string(quote, 2));
+        return $"{quote}{doubled}{quote}";
+    }
+
     /// <summary>
     /// Quote <paramref name="value"/> so the links-notation Parser reads it back unchanged.
     /// The empty string becomes the reference literal <c>~1{}</c>. Otherwise <paramref name="prefer"/>
     /// is used when the value does not contain it, then the other quote. When the value contains
     /// both quotes, the less frequent one is doubled inside, unless the value starts or ends with it
     /// (a leading run of quotes is read as a wider delimiter). The fallbacks are a backtick, then a
-    /// reference literal.
+    /// UTF-8 literal or in-memory quoting.
     /// </summary>
     private static string QuoteText(string value, char prefer)
     {
@@ -903,15 +909,23 @@ public static class Format
         {
             if (!value.StartsWith(quote) && !value.EndsWith(quote))
             {
-                var doubled = value.Replace(quote.ToString(), new string(quote, 2));
-                return $"{quote}{doubled}{quote}";
+                return DoubleAndWrap(value, quote);
             }
         }
         if (!value.Contains('`'))
         {
             return $"`{value}`";
         }
-        return ReferenceLiteral.Encode(value);
+        try
+        {
+            return ReferenceLiteral.Encode(value);
+        }
+        catch (EncoderFallbackException)
+        {
+            // The ends are opposite quotes, so doubling the last one leaves the opener unambiguous.
+            CodecDebug.Trace("format.QuoteText", () => "doubling the final quote for lone surrogates");
+            return DoubleAndWrap(value, value[^1]);
+        }
     }
 
     /// <summary>

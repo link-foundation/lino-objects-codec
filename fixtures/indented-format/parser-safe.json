@@ -12,6 +12,7 @@
   { "name": "double then single quote", "value": "\"'" },
   { "name": "both quotes at both ends", "value": "'a\"" },
   { "name": "all three quotes", "value": "'\"`" },
+  { "name": "all quotes with a Unicode scalar outside the BMP", "value": "'雪🌍`\"" },
   { "name": "all quotes surrounded", "value": "`'x\"`" },
   { "name": "mixed quotes inside", "value": "say \"it's\" now" },
   { "name": "doubled single quotes", "value": "''" },
