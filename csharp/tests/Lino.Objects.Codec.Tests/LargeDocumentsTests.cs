@@ -69,6 +69,6 @@ public class LargeDocumentsTests
     public void InvalidLiteralSurrogatesKeepTheirReplacementBehavior()
     {
         var prefix = new string('a', 65529);
-        Assert.Equal($"{prefix}\uFFFD日\r", Codec.Decode($"(escaped \"{prefix}\ud800日%0D\")"));
+        Assert.Equal($"{prefix}�日\r", Codec.Decode($"(escaped \"{prefix}\ud800日%0D\")"));
     }
 }

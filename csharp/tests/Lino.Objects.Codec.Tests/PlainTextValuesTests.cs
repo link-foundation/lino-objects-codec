@@ -149,7 +149,7 @@ public class PlainTextValuesTests
     [Fact]
     public void AKeyHoldingAControlCharacterStaysAKey()
     {
-        var value = new Dictionary<string, object?> { ["a\u0000b"] = 1 };
+        var value = new Dictionary<string, object?> { ["a\0b"] = 1 };
 
         Assert.True(Same(Codec.Decode(Codec.Encode(value)), value));
         Assert.True(Same(Codec.DecodeLine(Codec.EncodeLine(value)), value));
@@ -183,7 +183,7 @@ public class PlainTextValuesTests
             "trailing newline\n",
             "\ttab",
             "carriage\rreturn",
-            "null\u0000byte",
+            "null\0byte",
             "escape\u001b[0m",
             "next\u0085line",
             "unicode: 你好世界 🌍",

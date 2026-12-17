@@ -20,6 +20,10 @@ _parser = Parser()
 EMPTY_REFERENCE = encode_reference_literal("")
 
 
+def _double_and_wrap(s: str, quote: str) -> str:
+    return f"{quote}{s.replace(quote, quote + quote)}{quote}"
+
+
 def _quote_text(s: str, prefer: str = "'") -> str:
     """
     Quote ``s`` so the links-notation Parser reads it back unchanged.
@@ -28,7 +32,7 @@ def _quote_text(s: str, prefer: str = "'") -> str:
     is used when ``s`` does not contain it, then the other quote. When ``s``
     contains both quotes, the less frequent one is doubled inside, unless ``s``
     starts or ends with it (a leading run of quotes is read as a wider
-    delimiter). The fallbacks are a backtick, then a reference literal.
+    delimiter). The fallbacks are a backtick, then a UTF-8 literal or in-memory quoting.
     """
     if s == "":
         return EMPTY_REFERENCE
@@ -39,10 +43,15 @@ def _quote_text(s: str, prefer: str = "'") -> str:
     candidates = ('"', "'") if s.count('"') < s.count("'") else ("'", '"')
     for quote in candidates:
         if not s.startswith(quote) and not s.endswith(quote):
-            return f"{quote}{s.replace(quote, quote + quote)}{quote}"
+            return _double_and_wrap(s, quote)
     if "`" not in s:
         return f"`{s}`"
-    return encode_reference_literal(s)
+    try:
+        return encode_reference_literal(s)
+    except UnicodeEncodeError:
+        # The ends are opposite quotes, so doubling the last one leaves the opener unambiguous.
+        trace("format.quote_text", lambda: "doubling the final quote for lone surrogates")
+        return _double_and_wrap(s, s[-1])
 
 
 def escape_reference(value: Any) -> str:

@@ -98,6 +98,6 @@ test('escaped UTF-8 spans byte chunks, rejects malformed input and resets betwee
     decode({ notation: '(escaped "%EF%BB%BFtext%EF%BB%BF")' }),
     'text\uFEFF'
   );
-  assert.equal(decode({ notation: '(escaped "\ud800%0D")' }), '\uFFFD\r');
+  assert.equal(decode({ notation: '(escaped "\ud800%0D")' }), '�\r');
   assert.equal(decode({ notation: '"\ud800"' }), '\ud800');
 });

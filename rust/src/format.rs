@@ -34,6 +34,8 @@ impl std::error::Error for FormatError {}
 /// contains both quotes, the less frequent one is doubled inside, unless
 /// `value` starts or ends with it (a leading run of quotes is read as a wider
 /// delimiter). The fallbacks are a backtick, then a reference literal.
+/// A Rust `&str` is always valid UTF-8, so the literal can represent every
+/// remaining value without the in-memory surrogate fallback of other bindings.
 fn quote_text(value: &str, prefer: char) -> String {
     if value.is_empty() {
         return encode_reference_literal("");

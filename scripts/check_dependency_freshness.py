@@ -40,7 +40,7 @@ ACTION_REF = re.compile(
 TOOLS = [
     (
         ".github/workflows/workflows.yml",
-        r"uses:\s*docker://rhysd/actionlint@sha256:[0-9a-f]{64}\s+#\s*v(\d+(?:\.\d+)*)",
+        r"^\s*ACTIONLINT_VERSION:\s*(\d+(?:\.\d+)*)",
         "rhysd/actionlint",
     ),
     (
@@ -224,6 +224,7 @@ def declarations(root: Path = ROOT) -> list[Dependency]:
             ("python", r"python-version:\s*['\"]?([\d.]+)", "toolchain"),
             ("rust", r"toolchain:\s*['\"]?([\d.]+)", "toolchain"),
             ("npm", r"npm@([\d.]+)", "npm"),
+            ("pyflakes", r"pyflakes==([\d.]+)", "pypi"),
             ("pip", r"pip==([\d.]+)", "pypi"),
             ("cargo-audit", r"cargo-audit --version ([\d.]+)", "cargo"),
         ]:

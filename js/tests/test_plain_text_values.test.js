@@ -102,7 +102,7 @@ test('a repeated value is written out every time', () => {
 // A key is escaped like any other text, and stays a key rather than turning the
 // object it belongs to into an array.
 test('a key holding a control character stays a key', () => {
-  const value = { 'a\u0000b': 1 };
+  const value = { 'a\0b': 1 };
 
   assert.deepEqual(decode({ notation: encode({ obj: value }) }), value);
   assert.deepEqual(decodeLine({ notation: encodeLine({ obj: value }) }), value);
@@ -136,7 +136,7 @@ test('every kind of text roundtrips through both forms', () => {
     'trailing newline\n',
     '\ttab',
     'carriage\rreturn',
-    'null\u0000byte',
+    'null\0byte',
     'escape\u001b[0m',
     'next\u0085line',
     'unicode: 你好世界 🌍',

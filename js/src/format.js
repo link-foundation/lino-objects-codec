@@ -37,14 +37,18 @@ const EMPTY_REFERENCE = encodeReferenceLiteral('');
  */
 const REFERENCE_LITERAL_PREFIX = /^~[0-9]+\{/;
 
+function doubleAndWrap(str, quote) {
+  return `${quote}${str.replaceAll(quote, quote + quote)}${quote}`;
+}
+
 /**
  * Wrap text in quotes the links-notation Parser reads back unchanged.
  *
  * A text with only one kind of quote is wrapped in the other kind. A text with
  * both doubles the less frequent one inside it. The Parser reads a run of
- * quotes at the start of a reference as a wider delimiter, so doubling is only
- * used when the text does not begin or end with that quote; otherwise the other
- * quote, then a backtick, and finally the reference literal `~1{...}` is used.
+ * quotes at the start of a reference as a wider delimiter. Prefer a quote
+ * absent from both ends, then an unused backtick, then a UTF-8 literal.
+ * If lone surrogates prevent encoding, double even the trailing quote.
  *
  * @private
  * @param {string} str - Text to quote
@@ -74,7 +78,7 @@ function quoteText(str) {
 
   for (const quote of candidates) {
     if (!str.startsWith(quote) && !str.endsWith(quote)) {
-      return `${quote}${str.replaceAll(quote, quote + quote)}${quote}`;
+      return doubleAndWrap(str, quote);
     }
   }
 
@@ -82,7 +86,17 @@ function quoteText(str) {
     return `\`${str}\``;
   }
 
-  return encodeReferenceLiteral(str);
+  if (str.isWellFormed()) {
+    return encodeReferenceLiteral(str);
+  }
+
+  // The two ends must be opposite quotes. Doubling the last one keeps
+  // the opening delimiter unambiguous and preserves lone surrogates.
+  trace(
+    'format.quoteText',
+    () => 'doubling the final quote for lone surrogates'
+  );
+  return doubleAndWrap(str, str.at(-1));
 }
 
 /**

@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { URL } from 'node:url';
-import { Parser } from 'links-notation';
+import { Parser, encodeReferenceLiteral } from 'links-notation';
 import {
   escapeReference,
   formatIndented,
@@ -229,10 +229,18 @@ test('escapeReference preserves lone surrogate code units in memory', () => {
   for (const [value, expected] of [
     ['\ud800', '\ud800'],
     ['#\udc00', "'#\udc00'"],
+    ['\'\udc00`"', '"\'\udc00`"""'],
+    ["\"it's 雪🌍\ud800`''", "'\"it''s 雪🌍\ud800`'''''"],
   ]) {
+    assert.throws(() => encodeReferenceLiteral(value), TypeError);
     const escaped = escapeReference({ value });
     assert.equal(escaped, expected);
     assert.deepEqual(plainParse(`(k ${escaped})`), [['k', value]]);
+    const obj = { [value]: value };
+    for (const nested of [false, true]) {
+      const text = formatIndented({ id: 'doc', obj, nested });
+      assert.deepEqual(parseIndented({ text, nested }).obj, obj);
+    }
   }
 });
 
@@ -244,7 +252,7 @@ test('escapeReference writes references the Parser reads back unchanged', () => 
   assert.equal(escapeReference({ value: '\'"' }), '`\'"`');
   assert.equal(escapeReference({ value: '\'"`' }), '"\'""`"');
   assert.equal(escapeReference({ value: '\'`"' }), '~1{276022}');
-  assert.equal(escapeReference({ value: 'a\u0000b' }), '~1{610062}');
+  assert.equal(escapeReference({ value: 'a\0b' }), '~1{610062}');
   for (const { value } of parserSafeCases) {
     const reference = escapeReference({ value });
     assert.deepEqual(plainParse(`(k ${reference})`), [['k', value]], reference);
