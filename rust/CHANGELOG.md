@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.4] - 2026-12-17
+
+### Added
+
+- Cover Unicode values containing all three quote delimiters in shared parser round-trip tests. Rust strings always contain valid UTF-8, so the existing literal fallback remains lossless.
+
 ## [1.1.3] - 2026-12-14
 
 ### Changed
