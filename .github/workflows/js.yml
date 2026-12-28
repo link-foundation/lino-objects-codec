@@ -64,6 +64,26 @@ env:
   GIT_CONFIG_VALUE_0: main
 
 jobs:
+  release-preflight:
+    name: Check js release credentials
+    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.release_mode == 'instant')
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      # No checkout or package code runs with this permission. Registry
+      # authorization and anonymous readback are checked at publication.
+      - name: Verify GitHub can issue a publishing identity
+        run: |
+          if [[ -z "$ACTIONS_ID_TOKEN_REQUEST_URL" || -z "$ACTIONS_ID_TOKEN_REQUEST_TOKEN" ]]; then
+            echo "::error::Allow id-token write for trusted publishing in this workflow."
+            exit 1
+          fi
+          curl --fail --silent --show-error --output /dev/null \
+            -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL"
+
   # === DETECT CHANGES - determines which jobs should run ===
   detect-changes:
     timeout-minutes: 10
@@ -424,10 +444,10 @@ jobs:
       cancel-in-progress: false
       queue: max
     name: Release
-    needs: [lint, test, consumer-install]
+    needs: [release-preflight, lint, test, consumer-install]
     # Use !cancelled() so this job still runs when changeset-check was skipped
     # This is needed because lint/test jobs have a transitive dependency on changeset-check
-    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && github.event_name == 'push' && needs.lint.result == 'success' && needs.test.result == 'success' && needs.consumer-install.result == 'success' }}
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && github.event_name == 'push' && needs.release-preflight.result == 'success' && needs.lint.result == 'success' && needs.test.result == 'success' && needs.consumer-install.result == 'success' }}
     runs-on: ubuntu-26.04
     # Permissions required for npm OIDC trusted publishing
     permissions:
@@ -514,14 +534,14 @@ jobs:
       cancel-in-progress: false
       queue: max
     name: Instant Release
-    needs: [lint, test, consumer-install]
+    needs: [release-preflight, lint, test, consumer-install]
     # Note: !cancelled() is required to evaluate the condition when dependencies may be skipped
     if: >-
       ${{
       !cancelled() &&
       github.event_name == 'workflow_dispatch' &&
       github.event.inputs.release_mode == 'instant' &&
-      needs.lint.result == 'success' &&
+      needs.release-preflight.result == 'success' && needs.lint.result == 'success' &&
       needs.test.result == 'success' &&
       needs.consumer-install.result == 'success'
       }}
@@ -672,7 +692,7 @@ jobs:
   pipeline-status:
     name: Pipeline Status
     if: ${{ !cancelled() }}
-    needs: [detect-changes, version-check, changeset-check, lint, test, consumer-install, release, instant-release, changeset-pr]
+    needs: [release-preflight, detect-changes, version-check, changeset-check, lint, test, consumer-install, release, instant-release, changeset-pr]
     runs-on: ubuntu-26.04
     timeout-minutes: 5
     steps:

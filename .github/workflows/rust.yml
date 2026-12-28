@@ -68,6 +68,32 @@ env:
   RUSTFLAGS: -Dwarnings
 
 jobs:
+  release-preflight:
+    name: Check rust release credentials
+    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.release_mode == 'instant')
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      # No checkout or package code runs with this permission. Registry
+      # authorization and anonymous readback are checked at publication.
+      - name: Verify GitHub can issue a publishing identity
+        env:
+          HAS_FALLBACK: ${{ secrets.CARGO_REGISTRY_TOKEN != '' || secrets.CARGO_TOKEN != '' }}
+        run: |
+          if [[ "$HAS_FALLBACK" == true ]]; then
+            echo "A registry credential is available. Registry authorization will be checked at publish time."
+            exit 0
+          fi
+          if [[ -z "$ACTIONS_ID_TOKEN_REQUEST_URL" || -z "$ACTIONS_ID_TOKEN_REQUEST_TOKEN" ]]; then
+            echo "::error::Allow id-token write for trusted publishing in this workflow."
+            exit 1
+          fi
+          curl --fail --silent --show-error --output /dev/null \
+            -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL"
+
   # === DETECT CHANGES - determines which jobs should run ===
   detect-changes:
     timeout-minutes: 10
@@ -375,8 +401,8 @@ jobs:
       cancel-in-progress: ${{ github.event_name == 'pull_request' && github.event.action == 'synchronize' }}
     name: Build Package
     runs-on: ubuntu-26.04
-    needs: [lint, test]
-    if: ${{ !cancelled() && needs.lint.result == 'success' && needs.test.result == 'success' }}
+    needs: [release-preflight, lint, test]
+    if: ${{ !cancelled() && (github.event_name == 'pull_request' || needs.release-preflight.result == 'success') && needs.lint.result == 'success' && needs.test.result == 'success' }}
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -435,13 +461,13 @@ jobs:
       cancel-in-progress: false
       queue: max
     name: Auto Release
-    needs: [lint, test, build]
+    needs: [release-preflight, lint, test, build]
     if: >-
       ${{
       !cancelled() &&
       github.event_name == 'push' &&
       github.ref == 'refs/heads/main' &&
-      needs.build.result == 'success'
+      needs.release-preflight.result == 'success' && needs.build.result == 'success'
       }}
     runs-on: ubuntu-26.04
     permissions:
@@ -713,13 +739,13 @@ jobs:
       cancel-in-progress: false
       queue: max
     name: Instant Release
-    needs: [lint, test, build]
+    needs: [release-preflight, lint, test, build]
     if: >-
       ${{
       !cancelled() &&
       github.event_name == 'workflow_dispatch' &&
       github.event.inputs.release_mode == 'instant' &&
-      needs.build.result == 'success'
+      needs.release-preflight.result == 'success' && needs.build.result == 'success'
       }}
     runs-on: ubuntu-26.04
     permissions:
@@ -978,7 +1004,7 @@ jobs:
   pipeline-status:
     name: Pipeline Status
     if: ${{ !cancelled() }}
-    needs: [detect-changes, changelog, version-check, lint, test, build, auto-release, release-pending, manual-release, changelog-pr]
+    needs: [release-preflight, detect-changes, changelog, version-check, lint, test, build, auto-release, release-pending, manual-release, changelog-pr]
     runs-on: ubuntu-26.04
     timeout-minutes: 5
     steps:

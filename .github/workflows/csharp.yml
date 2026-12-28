@@ -59,6 +59,23 @@ env:
   DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
 
 jobs:
+  release-preflight:
+    name: Check csharp release credentials
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Require the NuGet credential before building
+        env:
+          HAS_KEY: ${{ secrets.NUGET_API_KEY != '' }}
+        run: |
+          if [[ "$HAS_KEY" != true ]]; then
+            echo "::error::Set NUGET_API_KEY in Actions secrets to publish Lino.Objects.Codec."
+            exit 1
+          fi
+
   # === CHANGE DETECTION ===
   # Template parity: the JavaScript and Rust pipelines gated their expensive
   # jobs on what actually changed, while Python and C# ran everything for a
@@ -311,12 +328,12 @@ jobs:
       cancel-in-progress: ${{ github.event_name == 'pull_request' && github.event.action == 'synchronize' }}
     name: Build Package
     runs-on: ubuntu-26.04
-    needs: [lint, test]
+    needs: [release-preflight, lint, test]
     # Skipped together with lint and test when nothing relevant changed.
     if: >-
       ${{
       !cancelled() &&
-      needs.lint.result == 'success' &&
+      (github.event_name == 'pull_request' || needs.release-preflight.result == 'success') && needs.lint.result == 'success' &&
       needs.test.result == 'success'
       }}
     steps:
@@ -425,7 +442,7 @@ jobs:
       cancel-in-progress: false
       queue: max
     name: Auto Release
-    needs: [lint, test, build]
+    needs: [release-preflight, lint, test, build]
     # `!cancelled()` plus an explicit result check: detect-changes is skipped
     # on workflow_dispatch, and a skipped ancestor makes the implicit
     # `success()` skip this job even when lint, test and build passed (issue #71).
@@ -434,7 +451,7 @@ jobs:
       !cancelled() &&
       github.event_name == 'push' &&
       github.ref == 'refs/heads/main' &&
-      needs.build.result == 'success'
+      needs.release-preflight.result == 'success' && needs.build.result == 'success'
       }}
     runs-on: ubuntu-26.04
     permissions:
@@ -589,7 +606,7 @@ jobs:
       cancel-in-progress: false
       queue: max
     name: Manual Release
-    needs: [lint, test, build]
+    needs: [release-preflight, lint, test, build]
     # `!cancelled()` plus an explicit result check: detect-changes is skipped
     # on workflow_dispatch, and a skipped ancestor makes the implicit
     # `success()` skip this job even when lint, test and build passed (issue #71).
@@ -597,7 +614,7 @@ jobs:
       ${{
       !cancelled() &&
       github.event_name == 'workflow_dispatch' &&
-      needs.build.result == 'success'
+      needs.release-preflight.result == 'success' && needs.build.result == 'success'
       }}
     runs-on: ubuntu-26.04
     permissions:
@@ -731,7 +748,7 @@ jobs:
   pipeline-status:
     name: Pipeline Status
     if: ${{ !cancelled() }}
-    needs: [detect-changes, lint, test, build, changeset-check, auto-release, manual-release]
+    needs: [release-preflight, detect-changes, lint, test, build, changeset-check, auto-release, manual-release]
     runs-on: ubuntu-26.04
     timeout-minutes: 5
     steps:

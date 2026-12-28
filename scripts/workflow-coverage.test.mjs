@@ -50,3 +50,26 @@ for (const language of ["csharp", "python"]) {
     assert.equal(workflow.match(/if-no-files-found: error/g)?.length, 2);
   });
 }
+
+for (const language of ["js", "rust", "python", "csharp"]) {
+  test(`${language} release jobs require credential preflight without checking out PR code`, () => {
+    const workflow = read(`${language}.yml`);
+    const jobs = workflow.split(/^  (?=[\w-]+:$)/m);
+    const check = jobs.find((job) => job.startsWith("release-preflight:"));
+    assert.doesNotMatch(check, /checkout|pull_request/);
+    assert.match(
+      check,
+      language === "csharp" ? /NUGET_API_KEY/ : /ACTIONS_ID_TOKEN_REQUEST_URL/,
+    );
+    const writers = jobs.filter((job) =>
+      /^(?:instant-release|release|auto-release|manual-release|publish-current):/.test(
+        job,
+      ),
+    );
+    assert.ok(writers.length >= 2);
+    for (const job of writers) {
+      assert.match(job, /needs: \[release-preflight,/);
+      assert.match(job, /needs.release-preflight.result == 'success'/);
+    }
+  });
+}

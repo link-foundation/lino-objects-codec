@@ -53,6 +53,32 @@ env:
   GIT_CONFIG_VALUE_0: main
 
 jobs:
+  release-preflight:
+    name: Check python release credentials
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      # No checkout or package code runs with this permission. Registry
+      # authorization and anonymous readback are checked at publication.
+      - name: Verify GitHub can issue a publishing identity
+        env:
+          HAS_FALLBACK: ${{ secrets.PYPI_API_TOKEN != '' && !inputs.publish_current }}
+        run: |
+          if [[ "$HAS_FALLBACK" == true ]]; then
+            echo "A registry credential is available. Registry authorization will be checked at publish time."
+            exit 0
+          fi
+          if [[ -z "$ACTIONS_ID_TOKEN_REQUEST_URL" || -z "$ACTIONS_ID_TOKEN_REQUEST_TOKEN" ]]; then
+            echo "::error::Allow id-token write for trusted publishing in this workflow."
+            exit 1
+          fi
+          curl --fail --silent --show-error --output /dev/null \
+            -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL"
+
   # REQUIRED CI CHECKS - All must pass before release
   # These jobs ensure code quality and tests pass before any release
 
@@ -290,12 +316,12 @@ jobs:
       cancel-in-progress: ${{ github.event_name == 'pull_request' && github.event.action == 'synchronize' }}
     name: Build Package
     runs-on: ubuntu-26.04
-    needs: [lint, test]
+    needs: [release-preflight, lint, test]
     # Skipped together with lint and test when nothing relevant changed.
     if: >-
       ${{
       !cancelled() &&
-      needs.lint.result == 'success' &&
+      (github.event_name == 'pull_request' || needs.release-preflight.result == 'success') && needs.lint.result == 'success' &&
       needs.test.result == 'success'
       }}
     steps:
@@ -408,7 +434,7 @@ jobs:
       cancel-in-progress: false
       queue: max
     name: Auto Release
-    needs: [lint, test, build]
+    needs: [release-preflight, lint, test, build]
     # `!cancelled()` plus an explicit result check: detect-changes is skipped
     # on workflow_dispatch, and a skipped ancestor makes the implicit
     # `success()` skip this job even when lint, test and build passed (issue #71).
@@ -417,7 +443,7 @@ jobs:
       !cancelled() &&
       github.event_name == 'push' &&
       github.ref == 'refs/heads/main' &&
-      needs.build.result == 'success'
+      needs.release-preflight.result == 'success' && needs.build.result == 'success'
       }}
     runs-on: ubuntu-26.04
     permissions:
@@ -574,7 +600,7 @@ jobs:
       cancel-in-progress: false
       queue: max
     name: Manual Release
-    needs: [lint, test, build]
+    needs: [release-preflight, lint, test, build]
     # `!cancelled()` plus an explicit result check: detect-changes is skipped
     # on workflow_dispatch, and a skipped ancestor makes the implicit
     # `success()` skip this job even when lint, test and build passed (issue #71).
@@ -583,7 +609,7 @@ jobs:
       !cancelled() &&
       github.event_name == 'workflow_dispatch' &&
       !inputs.publish_current &&
-      needs.build.result == 'success'
+      needs.release-preflight.result == 'success' && needs.build.result == 'success'
       }}
     runs-on: ubuntu-26.04
     permissions:
@@ -727,13 +753,13 @@ jobs:
       group: main-writer-${{ github.repository }}
       cancel-in-progress: false
       queue: max
-    needs: [lint, test, build]
+    needs: [release-preflight, lint, test, build]
     if: >-
       ${{
       !cancelled() &&
       github.event_name == 'workflow_dispatch' &&
       inputs.publish_current &&
-      needs.build.result == 'success'
+      needs.release-preflight.result == 'success' && needs.build.result == 'success'
       }}
     runs-on: ubuntu-26.04
     permissions:
@@ -787,7 +813,7 @@ jobs:
   pipeline-status:
     name: Pipeline Status
     if: ${{ !cancelled() }}
-    needs: [detect-changes, lint, test, build, changelog, auto-release, manual-release, publish-current]
+    needs: [release-preflight, detect-changes, lint, test, build, changelog, auto-release, manual-release, publish-current]
     runs-on: ubuntu-26.04
     timeout-minutes: 5
     steps:
