@@ -6,12 +6,14 @@ source=${2:-}
 consumer=$(mktemp -d)
 trap 'rm -rf "$consumer"' EXIT
 export NUGET_PACKAGES="$consumer/packages"
+export NUGET_HTTP_CACHE_PATH="$consumer/http-cache"
 cp csharp/global.json "$consumer/"
 cd "$consumer"
 dotnet new console --no-restore
-dotnet add package Lino.Objects.Codec --version "[$version]" --no-restore
+feed=(--source https://api.nuget.org/v3/index.json)
 if [[ -n "$source" ]]; then
   # Prefer the PR artifact even when its version also exists on nuget.org.
+  feed=()
   cat >NuGet.Config <<XML
 <configuration>
   <packageSources>
@@ -25,10 +27,16 @@ if [[ -n "$source" ]]; then
   </packageSourceMapping>
 </configuration>
 XML
-  dotnet restore --no-http-cache --configfile NuGet.Config
-  cmp "$source/Lino.Objects.Codec.$version.nupkg" "$NUGET_PACKAGES/lino.objects.codec/$version/lino.objects.codec.$version.nupkg"
-else
-  dotnet restore --no-http-cache --source https://api.nuget.org/v3/index.json
+fi
+# The implicit restore checks compatibility before adding the reference.
+dotnet add package Lino.Objects.Codec --version "[$version]" "${feed[@]}"
+installed="$NUGET_PACKAGES/lino.objects.codec/$version/lino.objects.codec.$version.nupkg"
+if [[ ! -s "$installed" ]]; then
+  echo "Missing expected NuGet archive $installed" >&2
+  exit 1
+fi
+if [[ -n "$source" ]]; then
+  cmp "$source/Lino.Objects.Codec.$version.nupkg" "$installed"
 fi
 cat >Program.cs <<'CS'
 using Lino.Objects.Codec;

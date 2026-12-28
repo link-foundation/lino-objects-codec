@@ -74,6 +74,16 @@ for (const language of ["js", "rust", "python", "csharp"]) {
   });
 }
 
+test("NuGet checks compatibility against the selected feed before running the consumer", () => {
+  const script = read("../../csharp/scripts/check-consumer.sh");
+  assert.doesNotMatch(script, /dotnet add package .*--no-restore/);
+  assert.match(script, /export NUGET_HTTP_CACHE_PATH="\$consumer\//);
+  assert.match(
+    script,
+    /<packageSourceMapping>[\s\S]*dotnet add package Lino.Objects.Codec --version "\[\$version\]"[\s\S]*cmp [\s\S]*dotnet run --no-restore/,
+  );
+});
+
 test("both NuGet releases use only the policy-bound OIDC credential", () => {
   const workflow = read("csharp.yml");
   assert.doesNotMatch(workflow, /secrets\.NUGET_API_KEY|--skip-duplicate/);
