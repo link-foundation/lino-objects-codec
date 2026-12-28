@@ -248,9 +248,9 @@ jobs:
           HAS_TOKEN: ${{ secrets.CODECOV_TOKEN != '' }}
         run: |
           report=(python/coverage.xml)
-          test "${#report[@]}" = 1 && test -s "$report" || exit 1
-          python3 -c 'import sys, xml.etree.ElementTree as ET; sys.exit(ET.parse(sys.argv[1]).find(".//line") is None)' "$report"
-          echo "path=$report" >> "$GITHUB_OUTPUT"
+          test "${#report[@]}" = 1 && test -s "${report[0]}" || exit 1
+          python3 -c 'import sys, xml.etree.ElementTree as ET; sys.exit(ET.parse(sys.argv[1]).find(".//line") is None)' "${report[0]}"
+          echo "path=${report[0]}" >> "$GITHUB_OUTPUT"
           echo "authorized=$HAS_TOKEN" >> "$GITHUB_OUTPUT"
 
       - name: Retain coverage
