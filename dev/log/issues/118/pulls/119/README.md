@@ -71,3 +71,9 @@ GITHUB_EVENT_NAME=pull_request node scripts/audit-npm-locks.mjs
 ```
 
 The local test, lint and rehearsal logs are compressed alongside the evidence. The rehearsal uses local Git remotes and public registry reads. It produced Rust 1.1.6 followed by JS 1.3.4 with synchronized locks. No live publish, settings change or tag mutation was performed. Enable DEPENDENCY_GRAPH_DEBUG=1 for HTTP status and verdict without payloads, REGISTRY_WAIT_VERBOSE=1 for registry status and PYPI_PREFLIGHT_VERBOSE=1 for PyPI preflight diagnostics. They default off. The cause of the generic graph refusal remains unconfirmed until the administrator checks access.
+
+## PR verification
+
+The first [JavaScript run on 27323c9](https://github.com/link-foundation/lino-objects-codec/actions/runs/52390999204) exposed an outdated mock in js/tests/test_release_tools.test.js. At lines 3623, 5175, 9586, 11595, 12746 and 16499 of 52390999204.log.gz, all six jobs failed reading errexit from an undefined shell. The status gate correctly failed at line 16958. Reproduce with `node --test js/tests/test_release_tools.test.js scripts/release-tools.test.mjs`. The mock now verifies that the loader enables strict exits both with and without configuration. See loader-before.log.gz and loader-after.log.gz for the local failure and eight passing checks.
+
+The expanded rehearsal also needs scriv from python/requirements-dev.lock on PATH. See four.log.gz for the four independent checkouts simulated by resetting to the triggering SHA between writers. They produced Rust 1.1.6, JS 1.3.4, Python 0.3.4 and C# 1.0.0. The existing 20261114_180000_issue_86_dependencies.md fragment requests the C# major bump. Retrying JS at the original SHA resumed its own release commit after the Python and C# pushes. All four commits stayed on a temporary local remote.
