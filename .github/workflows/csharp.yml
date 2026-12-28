@@ -262,11 +262,44 @@ jobs:
         working-directory: ./csharp/examples
         run: dotnet run
 
-      - name: Upload coverage (Ubuntu only)
+      - name: Verify Cobertura report
+        id: coverage
         if: matrix.os == 'ubuntu-26.04'
-        uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
+        env:
+          HAS_TOKEN: ${{ secrets.CODECOV_TOKEN != '' }}
+        run: |
+          report=(csharp/TestResults/*.cobertura.xml)
+          test "${#report[@]}" = 1 && test -s "$report" || exit 1
+          python3 -c 'import sys, xml.etree.ElementTree as ET; sys.exit(ET.parse(sys.argv[1]).find(".//line") is None)' "$report"
+          echo "path=$report" >> "$GITHUB_OUTPUT"
+          echo "authorized=$HAS_TOKEN" >> "$GITHUB_OUTPUT"
+
+      - name: Retain coverage
+        if: matrix.os == 'ubuntu-26.04'
+        uses: actions/upload-artifact@v7.0.2
         with:
-          fail_ci_if_error: false
+          name: csharp-coverage
+          path: ${{ steps.coverage.outputs.path }}
+          if-no-files-found: error
+
+      - name: Explain missing Codecov credentials
+        if: steps.coverage.outputs.authorized == 'false'
+        run: |
+          if [[ "$GITHUB_REF" == refs/heads/main ]]; then
+            echo "::error::Set CODECOV_TOKEN in Actions secrets to upload csharp coverage."
+            exit 1
+          fi
+          echo "::notice::CODECOV_TOKEN unavailable. See the csharp-coverage artifact."
+
+      - name: Upload coverage to Codecov
+        if: steps.coverage.outputs.authorized == 'true'
+        uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
+        timeout-minutes: 5
+        with:
+          files: ${{ steps.coverage.outputs.path }}
+          disable_search: true
+          plugins: noop
+          fail_ci_if_error: true
           token: ${{ secrets.CODECOV_TOKEN }}
 
   # Build NuGet package
@@ -325,6 +358,7 @@ jobs:
       - name: Upload artifacts
         uses: actions/upload-artifact@v7.0.2
         with:
+          if-no-files-found: error
           name: nuget-package
           path: csharp/artifacts/*.nupkg
 

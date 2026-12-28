@@ -69,6 +69,12 @@ jobs:
         if: matrix.language == 'csharp'
         run: echo "CODEQL_OVERLAY_DATABASE_MODE=none" >> "$GITHUB_ENV"
 
+      - name: Select a complete Python installation for extraction
+        if: matrix.language == 'python'
+        uses: actions/setup-python@v7.1.0
+        with:
+          python-version: '3.15.3'
+
       - name: Initialize CodeQL
         uses: github/codeql-action/init@v4.39.7
         with:

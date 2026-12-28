@@ -8,6 +8,7 @@ export function packageVersion({ ref, cwd = process.cwd() } = {}) {
     ? execFileSync('git', ['show', `${ref}:./package.json`], {
         cwd,
         encoding: 'utf8',
+        stdio: 'pipe',
       })
     : readFileSync(join(cwd, 'package.json'), 'utf8');
   return JSON.parse(source).version;

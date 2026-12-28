@@ -32,3 +32,17 @@ for (const file of readdirSync(directory).filter((name) =>
     assert.match(status, /if: \$\{\{ !cancelled\(\) \}\}/);
   });
 }
+
+for (const language of ["csharp", "python"]) {
+  test(`${language} retains validated coverage and requires authorized uploads to succeed`, () => {
+    const workflow = read(`${language}.yml`);
+    assert.ok(workflow.includes(language === "csharp"
+      ? "csharp/TestResults/*.cobertura.xml"
+      : "python/coverage.xml"));
+    assert.match(workflow, /find\("\.\/\/line"\)/);
+    assert.match(workflow, /if: steps.coverage.outputs.authorized == 'true'/);
+    assert.match(workflow, /fail_ci_if_error: true/);
+    assert.match(workflow, /disable_search: true/);
+    assert.equal(workflow.match(/if-no-files-found: error/g)?.length, 2);
+  });
+}
