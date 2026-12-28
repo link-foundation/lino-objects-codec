@@ -36,9 +36,13 @@ for (const file of readdirSync(directory).filter((name) =>
 for (const language of ["csharp", "python"]) {
   test(`${language} retains validated coverage and requires authorized uploads to succeed`, () => {
     const workflow = read(`${language}.yml`);
-    assert.ok(workflow.includes(language === "csharp"
-      ? "csharp/TestResults/*.cobertura.xml"
-      : "python/coverage.xml"));
+    assert.ok(
+      workflow.includes(
+        language === "csharp"
+          ? "csharp/TestResults/*.cobertura.xml"
+          : "python/coverage.xml",
+      ),
+    );
     assert.match(workflow, /find\("\.\/\/line"\)/);
     assert.match(workflow, /if: steps.coverage.outputs.authorized == 'true'/);
     assert.match(workflow, /fail_ci_if_error: true/);
