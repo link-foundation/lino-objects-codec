@@ -38,5 +38,4 @@ rules:
   # since issue #73 (rust-lang/crates-io-auth-action, token fallback).
   use-trusted-publishing:
     ignore:
-      - csharp.yml
       - python.yml

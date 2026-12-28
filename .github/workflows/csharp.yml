@@ -69,12 +69,12 @@ jobs:
     permissions:
       contents: read
     steps:
-      - name: Require the NuGet credential before building
+      - name: Require the NuGet policy creator
         env:
-          HAS_KEY: ${{ secrets.NUGET_API_KEY != '' }}
+          NUGET_USER: ${{ vars.NUGET_USER }}
         run: |
-          if [[ "$HAS_KEY" != true ]]; then
-            echo "::error::Set NUGET_API_KEY in Actions secrets to publish Lino.Objects.Codec."
+          if [[ -z "${NUGET_USER//[[:space:]]/}" ]]; then
+            echo "::error::Set NUGET_USER in Actions variables to the NuGet trusted publishing policy creator."
             exit 1
           fi
 
@@ -377,6 +377,14 @@ jobs:
         working-directory: ./csharp
         run: dotnet pack --configuration Release --no-build --output ./artifacts
 
+      - name: Exercise NuGet release checks without publishing
+        if: github.event_name == 'pull_request'
+        run: |
+          python3 -m unittest discover -s csharp/scripts
+          python3 csharp/scripts/prepare_nuget.py
+          version=$(grep -Po '(?<=<Version>)[^<]*' csharp/src/Lino.Objects.Codec/Lino.Objects.Codec.csproj)
+          bash csharp/scripts/check-consumer.sh "$version" "$GITHUB_WORKSPACE/csharp/artifacts"
+
       - name: Upload artifacts
         uses: actions/upload-artifact@v7.0.2
         with:
@@ -461,7 +469,7 @@ jobs:
     runs-on: ubuntu-26.04
     permissions:
       contents: write
-      packages: write
+      id-token: write
     steps:
       # This job writes to the repository (a release commit and tag, or a
       # release PR branch), so the checkout explicitly persists credentials.
@@ -487,111 +495,48 @@ jobs:
           npm ci --ignore-scripts
           echo "$GITHUB_WORKSPACE/node_modules/.bin" >> "$GITHUB_PATH"
 
-      - name: Check if version changed
-        id: version_check
-        working-directory: ./csharp
-        run: |
-          # Get current version from csproj
-          CURRENT_VERSION=$(grep -Po '(?<=<Version>)[^<]*' src/Lino.Objects.Codec/Lino.Objects.Codec.csproj)
-          PACKAGE_ID=$(grep -Po '(?<=<PackageId>)[^<]*' src/Lino.Objects.Codec/Lino.Objects.Codec.csproj)
-          PACKAGE_ID_LC=$(echo "$PACKAGE_ID" | tr '[:upper:]' '[:lower:]')
-          echo "current_version=$CURRENT_VERSION" >> "$GITHUB_OUTPUT"
-          echo "package_id=$PACKAGE_ID" >> "$GITHUB_OUTPUT"
-
-          # Decide based on the registry, not on the local git tag. NuGet's flat-container index
-          # returns 200 for an existing package id and 404 otherwise; the version-specific .nuspec
-          # endpoint pinpoints whether a particular version is published. See
-          # docs/case-studies/issue-25/README.md for why we no longer trust the tag.
-          STATUS=$(curl -sS -o /dev/null -w '%{http_code}' "https://api.nuget.org/v3-flatcontainer/${PACKAGE_ID_LC}/${CURRENT_VERSION}/${PACKAGE_ID_LC}.nuspec")
-          echo "NuGet HTTP status for ${PACKAGE_ID}@${CURRENT_VERSION}: ${STATUS}"
-          if [ "$STATUS" = "200" ]; then
-            echo "Version ${PACKAGE_ID}@${CURRENT_VERSION} already on NuGet, skipping publish"
-            echo "should_release=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "Version ${PACKAGE_ID}@${CURRENT_VERSION} is NOT on NuGet, will publish"
-            echo "should_release=true" >> "$GITHUB_OUTPUT"
-          fi
-
       - name: Download artifacts
-        if: steps.version_check.outputs.should_release == 'true'
         uses: actions/download-artifact@v8.0.2
         with:
           name: nuget-package
           path: csharp/artifacts/
 
-      - name: Publish to NuGet
-        id: nuget_publish
-        if: steps.version_check.outputs.should_release == 'true'
-        working-directory: ./csharp
-        env:
-          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
-        run: |
-          if [ -z "$NUGET_API_KEY" ]; then
-            echo "::error title=NUGET_API_KEY missing::Cannot publish to NuGet without an API key."
-            echo ""
-            echo "How to fix:"
-            echo "  1. Generate a key at https://www.nuget.org/account/apikeys"
-            echo "     (scope: 'Push new packages and package versions', glob pattern: package id)."
-            echo "  2. Add it to this repo at:"
-            echo "     Settings -> Secrets and variables -> Actions -> New repository secret"
-            echo "     Name: NUGET_API_KEY"
-            echo "  3. Re-run this workflow."
-            echo ""
-            echo "See docs/case-studies/issue-29/README.md (credentials) and"
-            echo "    docs/case-studies/issue-25/README.md (publishing pipeline)."
-            exit 1
-          fi
-          if ! OUT=$(dotnet nuget push artifacts/*.nupkg \
-              --api-key "$NUGET_API_KEY" \
-              --source https://api.nuget.org/v3/index.json \
-              --skip-duplicate 2>&1); then
-            echo "$OUT"
-            if echo "$OUT" | grep -qiE 'unauthorized|forbidden|403|401|api ?key'; then
-              echo "::error title=NuGet credentials rejected::NuGet rejected NUGET_API_KEY."
-              echo ""
-              echo "How to fix:"
-              echo "  1. The key may have expired or been revoked. Rotate it at"
-              echo "     https://www.nuget.org/account/apikeys"
-              echo "  2. Update the secret at:"
-              echo "     Settings -> Secrets and variables -> Actions -> NUGET_API_KEY"
-              echo "  3. Verify the key's package glob includes this package id."
-              echo ""
-              echo "See docs/case-studies/issue-29/README.md."
-            fi
-            exit 1
-          fi
-          echo "$OUT"
+      - name: Validate package and check NuGet
+        id: prepare
+        run: python3 csharp/scripts/prepare_nuget.py
 
-      - name: Verify package on NuGet
-        # Issue #41: this step used to poll the flat-container API six times at
-        # ten-second intervals. NuGet documents package validation and indexing
-        # as taking up to fifteen minutes, so a sixty-second budget reported a
-        # successful publish as a failure — run 32345106283 went red while
-        # 0.2.0 was already on its way to the CDN. The readback now waits for
-        # the window NuGet actually documents. See
-        # dev/log/issues/41/pulls/42/ANALYSIS.md and
-        # docs/case-studies/issue-33/README.md.
-        if: steps.version_check.outputs.should_release == 'true' && steps.nuget_publish.outcome == 'success'
+      - name: Exchange GitHub OIDC for a short-lived NuGet key
+        id: login
+        if: steps.prepare.outputs.publish == 'true'
+        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
+        with:
+          user: ${{ vars.NUGET_USER }}
+
+      - name: Publish to NuGet with trusted publishing
+        if: steps.prepare.outputs.publish == 'true'
         env:
-          # Switch to '1' when a readback needs diagnosing; quiet by default.
-          REGISTRY_WAIT_VERBOSE: '0'
-          PACKAGE_ID: ${{ steps.version_check.outputs.package_id }}
-          CURRENT_VERSION: ${{ steps.version_check.outputs.current_version }}
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
+          VERSION: ${{ steps.prepare.outputs.version }}
         run: |
-          PKG="${PACKAGE_ID}"
-          VER="${CURRENT_VERSION}"
-          if [ -z "$PKG" ]; then
-            echo "::warning title=NuGet verification skipped::package_id not exported by version_check; skipping verify."
-            exit 0
-          fi
-          node scripts/wait-for-registry.mjs \
-            --registry nuget --name "$PKG" --version "$VER"
+          : "${NUGET_API_KEY:?NuGet OIDC exchange returned no key}"
+          dotnet nuget push "csharp/artifacts/Lino.Objects.Codec.$VERSION.nupkg" \
+            --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json
+          echo "NuGet accepted Lino.Objects.Codec $VERSION via GitHub OIDC"
+
+      - name: Verify public NuGet package and consumer
+        if: steps.prepare.outputs.publish == 'true'
+        env:
+          REGISTRY_WAIT_VERBOSE: '0'
+          VERSION: ${{ steps.prepare.outputs.version }}
+        run: |
+          node scripts/wait-for-registry.mjs --registry nuget --name Lino.Objects.Codec --version "$VERSION"
+          bash csharp/scripts/check-consumer.sh "$VERSION"
 
       - name: Create GitHub Release
-        if: steps.version_check.outputs.should_release == 'true'
+        if: steps.prepare.outputs.publish == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          CURRENT_VERSION: ${{ steps.version_check.outputs.current_version }}
+          CURRENT_VERSION: ${{ steps.prepare.outputs.version }}
         working-directory: ./csharp
         run: |
           node scripts/create-github-release.mjs \
@@ -619,12 +564,13 @@ jobs:
       ${{
       !cancelled() &&
       github.event_name == 'workflow_dispatch' &&
+      github.ref == 'refs/heads/main' &&
       needs.release-preflight.result == 'success' && needs.build.result == 'success'
       }}
     runs-on: ubuntu-26.04
     permissions:
       contents: write
-      packages: write
+      id-token: write
     steps:
       # This job writes to the repository (a release commit and tag, or a
       # release PR branch), so the checkout explicitly persists credentials.
@@ -675,70 +621,42 @@ jobs:
           dotnet build --configuration Release
           dotnet pack --configuration Release --output ./artifacts
 
-      - name: Publish to NuGet
+      - name: Validate package and check NuGet
+        id: prepare
         if: steps.version.outputs.version_committed == 'true' || steps.version.outputs.already_released == 'true'
-        working-directory: ./csharp
         env:
-          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
-        run: |
-          if [ -z "$NUGET_API_KEY" ]; then
-            echo "::error title=NUGET_API_KEY missing::Cannot publish to NuGet without an API key."
-            echo ""
-            echo "How to fix:"
-            echo "  1. Generate a key at https://www.nuget.org/account/apikeys"
-            echo "     (scope: 'Push new packages and package versions', glob pattern: package id)."
-            echo "  2. Add it to this repo at:"
-            echo "     Settings -> Secrets and variables -> Actions -> New repository secret"
-            echo "     Name: NUGET_API_KEY"
-            echo "  3. Re-run this workflow."
-            echo ""
-            echo "See docs/case-studies/issue-29/README.md (credentials) and"
-            echo "    docs/case-studies/issue-25/README.md (publishing pipeline)."
-            exit 1
-          fi
-          if ! OUT=$(dotnet nuget push artifacts/*.nupkg \
-              --api-key "$NUGET_API_KEY" \
-              --source https://api.nuget.org/v3/index.json \
-              --skip-duplicate 2>&1); then
-            echo "$OUT"
-            if echo "$OUT" | grep -qiE 'unauthorized|forbidden|403|401|api ?key'; then
-              echo "::error title=NuGet credentials rejected::NuGet rejected NUGET_API_KEY."
-              echo ""
-              echo "How to fix:"
-              echo "  1. The key may have expired or been revoked. Rotate it at"
-              echo "     https://www.nuget.org/account/apikeys"
-              echo "  2. Update the secret at:"
-              echo "     Settings -> Secrets and variables -> Actions -> NUGET_API_KEY"
-              echo "  3. Verify the key's package glob includes this package id."
-              echo ""
-              echo "See docs/case-studies/issue-29/README.md."
-            fi
-            exit 1
-          fi
-          echo "$OUT"
+          EXPECTED_VERSION: ${{ steps.version.outputs.new_version }}
+        run: python3 csharp/scripts/prepare_nuget.py
 
-      - name: Verify package on NuGet
-        # Issue #41: the manual release path published without ever reading the
-        # package back, so a rejected or partial push would still have left a
-        # green run and a version number that does not exist on NuGet. Both
-        # release paths now verify the same way.
-        if: steps.version.outputs.version_committed == 'true' || steps.version.outputs.already_released == 'true'
+      - name: Exchange GitHub OIDC for a short-lived NuGet key
+        id: login
+        if: steps.prepare.outputs.publish == 'true'
+        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
+        with:
+          user: ${{ vars.NUGET_USER }}
+
+      - name: Publish to NuGet with trusted publishing
+        if: steps.prepare.outputs.publish == 'true'
+        env:
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
+          VERSION: ${{ steps.prepare.outputs.version }}
+        run: |
+          : "${NUGET_API_KEY:?NuGet OIDC exchange returned no key}"
+          dotnet nuget push "csharp/artifacts/Lino.Objects.Codec.$VERSION.nupkg" \
+            --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json
+          echo "NuGet accepted Lino.Objects.Codec $VERSION via GitHub OIDC"
+
+      - name: Verify public NuGet package and consumer
+        if: steps.prepare.outcome == 'success'
         env:
           REGISTRY_WAIT_VERBOSE: '0'
-          NEW_VERSION: ${{ steps.version.outputs.new_version }}
+          VERSION: ${{ steps.prepare.outputs.version }}
         run: |
-          PKG=$(sed -n 's|.*<PackageId>\(.*\)</PackageId>.*|\1|p' \
-            csharp/src/Lino.Objects.Codec/Lino.Objects.Codec.csproj | head -1)
-          VER="${NEW_VERSION}"
-          if [ -z "$PKG" ] || [ -z "$VER" ]; then
-            echo "::error title=NuGet verification skipped::Could not resolve package id or version."
-            exit 1
-          fi
-          node scripts/wait-for-registry.mjs \
-            --registry nuget --name "$PKG" --version "$VER"
+          node scripts/wait-for-registry.mjs --registry nuget --name Lino.Objects.Codec --version "$VERSION"
+          bash csharp/scripts/check-consumer.sh "$VERSION"
 
       - name: Create GitHub Release
-        if: steps.version.outputs.version_committed == 'true' || steps.version.outputs.already_released == 'true'
+        if: steps.prepare.outcome == 'success'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           NEW_VERSION: ${{ steps.version.outputs.new_version }}
