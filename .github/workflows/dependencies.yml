@@ -17,11 +17,14 @@ permissions:
 # dispatch) gate on it; push and the weekly schedule only warn, so a fresh
 # upstream release can no longer turn main red for a commit that broke nothing.
 env:
+  GIT_CONFIG_COUNT: '1'
+  GIT_CONFIG_KEY_0: init.defaultBranch
+  GIT_CONFIG_VALUE_0: main
   FRESHNESS_MODE: ${{ (github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch') && 'gate' || 'report' }}
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ (github.event_name == 'pull_request' && github.event.action == 'synchronize' && github.ref) || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' && github.event.action == 'synchronize' }}
 
 jobs:
   direct:
@@ -97,3 +100,19 @@ jobs:
             fi
           done < <(git ls-files 'rust/Cargo.lock' 'experiments/**/Cargo.lock')
           exit "$failed"
+
+  pipeline-status:
+    name: Pipeline Status
+    if: ${{ !cancelled() }}
+    needs: [direct, locks, cargo-locks]
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    steps:
+      - name: Require successful checks
+        env:
+          RESULTS: ${{ toJSON(needs.*.result) }}
+        run: |
+          if ! jq -e 'length > 0 and all(.[]; . == "success")' <<< "$RESULTS"; then
+            echo "::error title=Pipeline incomplete::A dependency failed or was cancelled. Inspect the workflow jobs."
+            exit 1
+          fi

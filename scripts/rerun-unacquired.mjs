@@ -32,8 +32,16 @@ export function isUnacquired(job) {
 
 // The Rust guard deliberately fails when a cancelled test blocks publication.
 // A checkout error or any other failed step in that job must still block retries.
-function pendingRelease(job) {
+function dependentDiagnostic(job) {
   const failed = job.steps?.filter((step) => step.conclusion === "failure");
+  if (job.name === "Pipeline Status") {
+    return (
+      job.conclusion === "failure" &&
+      failed?.length === 1 &&
+      failed[0].name === "Require successful checks" &&
+      job.annotations?.some(({ title }) => title === "Pipeline incomplete")
+    );
+  }
   return (
     job.name === "Release Pending Check" &&
     job.conclusion === "failure" &&
@@ -49,7 +57,8 @@ async function confirmAcquisitionFailures(request, repository, jobs) {
   for (const job of results.filter(
     (j) =>
       neverStarted(j) ||
-      (j.name === "Release Pending Check" && j.conclusion === "failure"),
+      (["Release Pending Check", "Pipeline Status"].includes(j.name) &&
+        j.conclusion === "failure"),
   )) {
     const id = job.check_run_url?.match(/\/check-runs\/(\d+)$/)?.[1];
     job.annotations = [];
@@ -84,7 +93,7 @@ export function classifyJobs(jobs) {
   for (const job of jobs) {
     if (isUnacquired(job)) {
       unacquired.push(job.name);
-    } else if (!PASSED.has(job.conclusion) && !pendingRelease(job)) {
+    } else if (!PASSED.has(job.conclusion) && !dependentDiagnostic(job)) {
       failed.push(job.name);
     }
   }

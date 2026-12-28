@@ -32,6 +32,8 @@ async function replay({
     log() {},
     request(method, path) {
       if (method === "POST") return posts.push(path);
+      if (path.includes("/44/annotations"))
+        return [{ title: "Pipeline incomplete" }];
       if (path.includes("/43/annotations"))
         return [{ title: "Rust release pending" }];
       if (path.includes("/annotations")) return [{ message: annotation }];
@@ -78,4 +80,17 @@ test("the dependent Rust release guard does not prevent infrastructure recovery"
   assert.deepEqual(await replay({ jobs: [guard] }), []);
   guard.steps[0].name = "Checkout";
   assert.deepEqual(await replay({ jobs: [missed, guard] }), []);
+});
+
+test("only the expected downstream status failure can accompany a retry", async () => {
+  const gate = {
+    name: "Pipeline Status",
+    conclusion: "failure",
+    check_run_url: "/check-runs/44",
+    steps: [{ name: "Require successful checks", conclusion: "failure" }],
+  };
+  assert.equal((await replay({ jobs: [missed, gate] })).length, 1);
+  assert.deepEqual(await replay({ jobs: [gate] }), []);
+  gate.check_run_url = "/check-runs/55";
+  assert.deepEqual(await replay({ jobs: [missed, gate] }), []);
 });

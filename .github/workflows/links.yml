@@ -10,12 +10,14 @@ on:
       - main
     paths:
       - '**.md'
+      - '**.html'
       - '.github/workflows/links.yml'
       - '.lycheeignore'
   pull_request:
     types: [opened, synchronize, reopened]
     paths:
       - '**.md'
+      - '**.html'
       - '.github/workflows/links.yml'
       - '.lycheeignore'
   workflow_dispatch:
@@ -23,6 +25,11 @@ on:
 # Least-privilege default; this workflow only reads the repository.
 permissions:
   contents: read
+
+env:
+  GIT_CONFIG_COUNT: '1'
+  GIT_CONFIG_KEY_0: init.defaultBranch
+  GIT_CONFIG_VALUE_0: main
 
 jobs:
   link-checker:
@@ -32,8 +39,8 @@ jobs:
     # stops a slow external host from hanging the workflow.
     timeout-minutes: 10
     concurrency:
-      group: check-${{ github.workflow }}-${{ github.ref }}-link-checker
-      cancel-in-progress: true
+      group: check-${{ github.workflow }}-${{ (github.event_name == 'pull_request' && github.event.action == 'synchronize' && github.ref) || github.run_id }}-link-checker
+      cancel-in-progress: ${{ github.event_name == 'pull_request' && github.event.action == 'synchronize' }}
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -58,6 +65,7 @@ jobs:
             --exclude-path dev/log
             --exclude-path js/node_modules
             './**/*.md'
+            './**/*.html'
           fail: true
           jobSummary: true
         env:
