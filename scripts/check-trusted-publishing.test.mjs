@@ -85,6 +85,15 @@ for (const job of publishJobs()) {
     assert.equal(field(auth, "if"), field(list[publishIndex], "if"), "auth and publish must run together");
   });
 
+  test(`${where} reports failed trust configuration after publication and verification on main`, () => {
+    const check = list.findIndex((step) => step.includes("Check crates.io trusted publishing configuration"));
+    const readback = list.findIndex((step) => step.includes("verify-published-crate.mjs"));
+    assert.ok(check > readback && readback > publishIndex);
+    assert.equal(field(list[check], "if"), "github.ref == 'refs/heads/main' && steps.crates_auth.outcome == 'failure'");
+    assert.match(list[check], /crates.io\/crates\/lino-objects-codec\/settings/);
+    assert.match(list[check], /exit 1/);
+  });
+
   test(`${where} falls back to the token secrets`, () => {
     assert.equal(
       envVar(list[publishIndex], "CARGO_REGISTRY_TOKEN"),

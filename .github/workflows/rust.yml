@@ -534,7 +534,7 @@ jobs:
           if [ "$TRUSTED_PUBLISHING" = success ]; then
             echo "Publishing with a crates.io trusted publishing (OIDC) token."
           else
-            echo "::warning title=crates.io trusted publishing unavailable::OIDC token exchange outcome: ${TRUSTED_PUBLISHING:-skipped}. Falling back to the CARGO_REGISTRY_TOKEN / CARGO_TOKEN secret. To publish without a long-lived token, register the trusted publisher at ${SETTINGS} (Trusted Publishing -> Add -> GitHub: ${PUBLISHER})."
+            echo "::notice title=Using crates.io fallback::OIDC token exchange outcome: ${TRUSTED_PUBLISHING:-skipped}. Falling back to the CARGO_REGISTRY_TOKEN / CARGO_TOKEN secret. To publish without a long-lived token, register the trusted publisher at ${SETTINGS} (Trusted Publishing -> Add -> GitHub: ${PUBLISHER})."
           fi
           if [ -z "$CARGO_REGISTRY_TOKEN" ]; then
             echo "::error title=crates.io credentials missing::Cannot publish to crates.io: trusted publishing is unavailable and no token secret is set."
@@ -631,6 +631,14 @@ jobs:
         env:
           VERSION: ${{ steps.current_version.outputs.version }}
         run: node scripts/verify-published-crate.mjs --version "${VERSION}" --consumer
+
+      # Keep the successful token-backed publication and all readbacks. A
+      # failed exchange still needs an owner to restore trusted publishing.
+      - name: Check crates.io trusted publishing configuration
+        if: github.ref == 'refs/heads/main' && steps.crates_auth.outcome == 'failure'
+        run: |
+          echo "::error title=Trusted publishing needs attention::The release used a fallback token. Check the exchange failure above. For missing configuration, register GitHub owner link-foundation, repository lino-objects-codec, workflow rust.yml, no environment at https://crates.io/crates/lino-objects-codec/settings. Do not republish the version."
+          exit 1
 
   # === RELEASE PENDING GUARD ===
   # Issue #84: the push that merged the links-notation 0.31 migration never
@@ -786,7 +794,7 @@ jobs:
           if [ "$TRUSTED_PUBLISHING" = success ]; then
             echo "Publishing with a crates.io trusted publishing (OIDC) token."
           else
-            echo "::warning title=crates.io trusted publishing unavailable::OIDC token exchange outcome: ${TRUSTED_PUBLISHING:-skipped}. Falling back to the CARGO_REGISTRY_TOKEN / CARGO_TOKEN secret. To publish without a long-lived token, register the trusted publisher at ${SETTINGS} (Trusted Publishing -> Add -> GitHub: ${PUBLISHER})."
+            echo "::notice title=Using crates.io fallback::OIDC token exchange outcome: ${TRUSTED_PUBLISHING:-skipped}. Falling back to the CARGO_REGISTRY_TOKEN / CARGO_TOKEN secret. To publish without a long-lived token, register the trusted publisher at ${SETTINGS} (Trusted Publishing -> Add -> GitHub: ${PUBLISHER})."
           fi
           if [ -z "$CARGO_REGISTRY_TOKEN" ]; then
             echo "::error title=crates.io credentials missing::Cannot publish to crates.io: trusted publishing is unavailable and no token secret is set."
@@ -870,6 +878,14 @@ jobs:
         env:
           NEW_VERSION: ${{ steps.version.outputs.new_version }}
         run: node scripts/verify-published-crate.mjs --version "${NEW_VERSION}" --consumer
+
+      # Keep the successful token-backed publication and all readbacks. A
+      # failed exchange still needs an owner to restore trusted publishing.
+      - name: Check crates.io trusted publishing configuration
+        if: github.ref == 'refs/heads/main' && steps.crates_auth.outcome == 'failure'
+        run: |
+          echo "::error title=Trusted publishing needs attention::The release used a fallback token. Check the exchange failure above. For missing configuration, register GitHub owner link-foundation, repository lino-objects-codec, workflow rust.yml, no environment at https://crates.io/crates/lino-objects-codec/settings. Do not republish the version."
+          exit 1
 
   # === MANUAL CHANGELOG PR ===
   changelog-pr:
