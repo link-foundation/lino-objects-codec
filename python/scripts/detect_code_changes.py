@@ -130,6 +130,9 @@ def is_workflow_file(file_path: str) -> bool:
     return file_path.startswith(WORKFLOW_PREFIX) or file_path in {
         "scripts/simulate-fresh-merge.sh",
         "scripts/wait-for-registry.mjs",
+        "scripts/release-tools.mjs",
+        "package.json",
+        "package-lock.json",
     }
 
 

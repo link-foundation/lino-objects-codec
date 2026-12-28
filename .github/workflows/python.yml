@@ -10,6 +10,9 @@ on:
       - 'codecov.yml'
       - 'scripts/simulate-fresh-merge.sh'
       - 'scripts/wait-for-registry.mjs'
+      - 'scripts/release-tools.mjs'
+      - 'package.json'
+      - 'package-lock.json'
       - '.github/workflows/python.yml'
   pull_request:
     types: [opened, synchronize, reopened]
@@ -19,6 +22,9 @@ on:
       - 'codecov.yml'
       - 'scripts/simulate-fresh-merge.sh'
       - 'scripts/wait-for-registry.mjs'
+      - 'scripts/release-tools.mjs'
+      - 'package.json'
+      - 'package-lock.json'
       - '.github/workflows/python.yml'
   workflow_dispatch:
     inputs:
