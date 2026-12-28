@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.6] - 2026-12-28
+
+### Fixed
+
+- Update local path dependency locks during version bumps and verify the release tag.
+
 ## [1.1.5] - 2026-12-28
 
 ### Changed
