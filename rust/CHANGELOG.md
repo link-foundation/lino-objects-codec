@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.5] - 2026-12-28
+
+### Changed
+
+- Update `links-notation` to 0.36.0 across all four implementations.
+
 ## [1.1.4] - 2026-12-17
 
 ### Added
