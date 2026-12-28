@@ -1,0 +1,20 @@
+[
+  {
+    "id": 8152412549,
+    "created_at": "2026-12-28T13:50:35Z",
+    "html_url": "https://github.com/link-foundation/lino-objects-codec/pull/115#issuecomment-8152412549",
+    "body": "<!-- hive-mind:working-session-summary -->\n## Working session summary\n\n[PR #115](https://github.com/link-foundation/lino-objects-codec/pull/115) remains ready for review, unmerged, and green with **69 passing checks and 16 skipped**.\n\nThe goal is now **blocked** pending external changes:\n\n- npm maintainers must release a patched CLI.\n- Repository administrators must configure Codecov and dependency graph access.\n- The crates.io publisher configuration requires registration.\n- The recovery workflow requires deployment to `main` for live verification.\n\nThe working tree is clean, and no new review findings were submitted.\n\n[Investigation and evidence](https://github.com/link-foundation/lino-objects-codec/tree/issue-114-9099c08bdecf/dev/log/issues/114/pulls/115) · [Complete log archive](sandbox:/tmp/issue-114-logs.tar.gz)\n\n---\n*This summary was automatically extracted from the AI working session output.*"
+  },
+  {
+    "id": 8152441902,
+    "created_at": "2026-12-28T13:51:34Z",
+    "html_url": "https://github.com/link-foundation/lino-objects-codec/pull/115#issuecomment-8152441902",
+    "body": "## 🤖 Solution Draft Log\nThis log file contains the complete execution trace of the AI solution draft process.\n\n### 💰 **Cost estimation:**\n- Public pricing estimate: unknown\n\n### 📊 **Context and tokens usage:**\n\nAuto-compaction at 150k tokens\n\n(3 sub-sessions)\n1. 140.9K / 272K (52%) input tokens, 25.9K output tokens\n2. 140.1K / 272K (52%) input tokens, 31.0K output tokens\n3. 62.8K / 272K (23%) input tokens, 11.5K output tokens\n\nTotal: (343.8K + 22.6M cached) input tokens, 68.4K output tokens\n\n### 🤖 **Models used:**\n- Tool: OpenAI Codex\n- **Model: `gpt-6.3-astra`**\n- Thinking level: medium\n\n### 📎 **Log file uploaded as Gist** (1634KB)\n- [View complete solution draft log](https://gist.githubusercontent.com/konard/87b2decdf704c9545212f01b319091e4/raw/e693002147cbf8a5eef5c5490fe79fb5da1f9466/tmp-hive-mind-log-upload-sMOCxs-sanitized.log.txt)\n\n---\n*Now working session is ended, feel free to review and add any feedback on the solution draft.*"
+  },
+  {
+    "id": 8152872282,
+    "created_at": "2026-12-28T14:05:43Z",
+    "html_url": "https://github.com/link-foundation/lino-objects-codec/pull/115#issuecomment-8152872282",
+    "body": "## 🔄 Auto-restart 1/5\n\n**Reason:** CI failures detected\n\n**Evidence:**\n- Failing check: Pipeline Status — https://github.com/link-foundation/lino-objects-codec/actions/runs/52308600719/job/161776852901\n- Failing check: Scan for Committed Secrets — https://github.com/link-foundation/lino-objects-codec/actions/runs/52308600719/job/161773179090\n\nStarting a new session to address it."
+  }
+]

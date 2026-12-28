@@ -123,3 +123,44 @@ registry freshness. No local simulation can allocate hosted capacity, install
 a workflow_run handler on the default branch or prove production publication.
 For uncertain graph responses enable DEPENDENCY_GRAPH_DEBUG=1. Existing
 REGISTRY_WAIT_VERBOSE=1 and PYPI_PREFLIGHT_VERBOSE=1 provide opt-in tracing.
+
+## Session archive regression on December 28
+
+The ten runs for d709d45 passed. At 13:49:36 UTC, 6757e7d added a session
+archive. In [Security 52308600719](https://github.com/link-foundation/lino-objects-codec/actions/runs/52308600719)
+the checkout passed at 13:55:01 (line 10114). History reported 199 findings
+at 13:55:08 (line 10125). Pipeline Status propagated the single failing job
+at 13:56:41 (line 12272). See 52308600719.jobs and restart-comments.json.
+6757e7d-runs.json indexes branch runs up to this restart. Additional numbered
+archives use the top-level numbered job files from GitHub's logs endpoint.
+
+Reproduce with Gitleaks 8.30.1 from the workflow, at the repository root.
+
+```sh
+git show 6757e7d:.gitleaks.toml > /tmp/114-before.toml
+./gitleaks git . --redact --config /tmp/114-before.toml --log-opts='-1 6757e7d'
+bash scripts/test-gitleaks.sh
+./gitleaks dir . --redact --config .gitleaks.toml
+./gitleaks git . --redact --config .gitleaks.toml
+```
+
+All 199 findings were from the same rule on 52 lines in the Codex JSONL.
+The [pinned rule](https://github.com/gitleaks/gitleaks/blob/v8.30.1/config/gitleaks.toml)
+matches bare 40-digit hexadecimal values when a keyword appears elsewhere in
+the scanned fragment. The transcript quoted the rule and included tool
+metadata hashes, Git revisions, action pins and a public GPG fingerprint.
+Chunk boundaries differ between checkout and history scans.
+[Upstream issue 1898](https://github.com/gitleaks/gitleaks/issues/1898)
+tracks this case. [Proposed change 2443](https://github.com/gitleaks/gitleaks/pull/2443)
+uses context for legacy tokens. The four pinned template security workflows
+do not use this Gitleaks rule. A fingerprint list would cover only one
+commit and leave the next generated session vulnerable to the same failure.
+
+Limit the exception to bare hashes in archived session JSONL and log files.
+Keep prefixed token detection and check nearby credential labels for legacy
+values. An unlabeled legacy token is indistinguishable from a hash there.
+The synthetic regression failed on the original rule, then passed with
+positive controls inside and outside the archive. The checkout and all 398
+commits through 6757e7d scanned cleanly with the new rules. Both scans and
+the regression are mandatory in Security. No manual action is required for
+this failure.
