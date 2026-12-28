@@ -12,6 +12,7 @@ on:
       - 'scripts/release-notes.mjs'
       - 'package.json'
       - 'package-lock.json'
+      - 'scripts/changed-files.mjs'
       - 'scripts/release-tools.mjs'
       - 'rust-toolchain.toml'
       - '.github/workflows/rust.yml'
@@ -25,6 +26,7 @@ on:
       - 'scripts/release-notes.mjs'
       - 'package.json'
       - 'package-lock.json'
+      - 'scripts/changed-files.mjs'
       - 'scripts/release-tools.mjs'
       - 'rust-toolchain.toml'
       - '.github/workflows/rust.yml'
@@ -134,8 +136,8 @@ jobs:
         working-directory: ./rust
         env:
           GITHUB_EVENT_NAME: ${{ github.event_name }}
-          GITHUB_BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          GITHUB_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          GITHUB_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          GITHUB_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: node scripts/detect-code-changes.mjs
 
   # === CHANGELOG CHECK - only runs on PRs with code changes ===
@@ -222,6 +224,7 @@ jobs:
         working-directory: ./rust
         env:
           GITHUB_EVENT_NAME: ${{ github.event_name }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
           GITHUB_HEAD_REF: ${{ github.head_ref }}
           GITHUB_BASE_REF: ${{ github.base_ref }}
         run: node scripts/check-version-modification.mjs

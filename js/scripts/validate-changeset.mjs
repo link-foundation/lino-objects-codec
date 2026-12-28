@@ -18,7 +18,7 @@
  *   - PR_AUTHOR:       PR author login; Dependabot PRs are exempt
  */
 
-import { execSync } from 'node:child_process';
+import { packageChanges } from '../../scripts/changed-files.mjs';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -41,6 +41,7 @@ export const BOT_AUTHORS = ['dependabot[bot]'];
  */
 export function exemption({ headRef, author }) {
   if (
+    author === 'github-actions[bot]' &&
     headRef &&
     RELEASE_BRANCH_PREFIXES.some((prefix) => headRef.startsWith(prefix))
   ) {
@@ -100,13 +101,7 @@ export function validateContent(content) {
  * @returns {string[]}
  */
 export function getAddedChangesets() {
-  const baseRef = process.env.GITHUB_BASE_REF || 'main';
-  console.log(`Comparing against origin/${baseRef}...HEAD`);
-  const output = execSync(
-    `git diff --name-only --relative --diff-filter=A origin/${baseRef}...HEAD -- .changeset`,
-    { encoding: 'utf-8' }
-  ).trim();
-  return output ? output.split('\n').filter(isChangeset) : [];
+  return packageChanges(isChangeset).filter(isChangeset);
 }
 
 /**

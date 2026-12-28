@@ -15,7 +15,17 @@ test('only files under .changeset that are not the README count', () => {
 });
 
 test('release PRs and Dependabot PRs are exempt, other PRs are not (issue #71)', () => {
-  assert.match(exemption({ headRef: 'changeset-release/main' }), /release/);
+  assert.equal(
+    exemption({ headRef: 'changeset-release/main', author: 'someone' }),
+    null
+  );
+  assert.match(
+    exemption({
+      headRef: 'changeset-release/main',
+      author: 'github-actions[bot]',
+    }),
+    /release/
+  );
   assert.match(
     exemption({ headRef: 'dependabot/npm/x', author: 'dependabot[bot]' }),
     /dependabot/

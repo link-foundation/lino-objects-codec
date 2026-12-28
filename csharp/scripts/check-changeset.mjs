@@ -27,7 +27,7 @@
  *   - 1: check failed (source changes without a changeset)
  */
 
-import { execSync } from 'node:child_process';
+import { packageChanges } from '../../scripts/changed-files.mjs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
@@ -123,19 +123,7 @@ export function evaluate(changedFiles) {
  * @returns {string[]}
  */
 export function getChangedFiles() {
-  const baseRef = process.env.GITHUB_BASE_REF || 'main';
-  console.log(`Comparing against origin/${baseRef}...HEAD`);
-
-  try {
-    const output = execSync(
-      `git diff --name-only --relative origin/${baseRef}...HEAD`,
-      { encoding: 'utf-8' }
-    ).trim();
-    return output ? output.split('\n').filter(Boolean) : [];
-  } catch (error) {
-    console.error(`Git diff failed: ${error.message}`);
-    return [];
-  }
+  return packageChanges(isChangeset);
 }
 
 /**
@@ -143,7 +131,7 @@ export function getChangedFiles() {
  * @returns {number} process exit code
  */
 export function main() {
-  if (isReleaseBranch(process.env.HEAD_REF)) {
+  if (process.env.PR_AUTHOR === 'github-actions[bot]' && isReleaseBranch(process.env.HEAD_REF)) {
     console.log('Automated release PR detected; skipping the changeset check.');
     return 0;
   }
