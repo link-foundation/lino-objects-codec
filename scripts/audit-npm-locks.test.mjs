@@ -11,6 +11,7 @@ function fixture() {
   const packages = {
     "node_modules/npm": {
       version: "12.2.3",
+      integrity: "sha512-ovmNRRe76Jvcp1E6iOePQ6H9Zr4XMOrqgfaeGNhtRvP3XSl2Lo/a9C1N5/jRlLLrsqCem/omgGdZHpZ5a6yn1Q==",
       resolved: "https://registry.npmjs.org/npm/-/npm-12.2.3.tgz",
     },
   };
@@ -95,6 +96,12 @@ for (const event of [
 
 test("new advisories, severities, bundle versions and nonbundled copies fail closed", () => {
   const mutations = [
+    ({ lock }) => {
+      delete lock.packages["node_modules/npm"].integrity;
+    },
+    ({ lock }) => {
+      lock.packages["node_modules/npm"].integrity = "sha512-other";
+    },
     ({ report }) => {
       report.vulnerabilities.npm.via = ["npm"];
     },

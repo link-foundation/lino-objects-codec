@@ -29,7 +29,10 @@ test("only valid paginated dependency evidence enables review", () => {
 test("only access refusals can defer the graph check on PRs", () => {
   const denied = "gh: Forbidden (HTTP 403)";
   assert.equal(check(denied, 1).status, 0);
+  assert.equal(check('[{"message":"Forbidden"}' + denied + "\n]", 1).status, 0);
   assert.equal(check(denied, 1, "--require").status, 1);
+  assert.equal(check("malformed (HTTP 403)", 1).status, 1);
+  assert.equal(check("gh: Resource not accessible by integration (HTTP 403)", 1).status, 0);
   assert.equal(check("rate limit (HTTP 403)", 1).status, 1);
   assert.equal(check("gh: unavailable (HTTP 503)", 1).status, 1);
 });
