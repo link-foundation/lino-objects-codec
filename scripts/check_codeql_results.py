@@ -76,6 +76,14 @@ def valid_notification(notification: object) -> bool:
     return True
 
 
+# github/codeql#23540. These internal count queries select (label, number)
+# without a source location. Preserve severity-bearing or located diagnostics.
+RUST_COUNTERS = {
+    "rust/diagnostics/ast-consistency-counts": "Missing toString",
+    "rust/diagnostics/data-flow-consistency-counts": "Node should have one toString",
+}
+
+
 def validate_notifications(invocation: dict, prefix: str) -> list[str]:
     """An invocation can succeed while extraction/configuration is incomplete."""
     errors = []
@@ -86,6 +94,18 @@ def validate_notifications(invocation: dict, prefix: str) -> list[str]:
             continue
         for index, notification in enumerate(notifications):
             valid = valid_notification(notification)
+            if (
+                valid
+                and key == "toolExecutionNotifications"
+                and "level" not in notification
+                and not notification.get("locations")
+                and "associatedRule" not in notification
+                and notification["message"].get("text")
+                and notification["message"]["text"]
+                == RUST_COUNTERS.get(notification.get("descriptor", {}).get("id"))
+            ):
+                print(f"{prefix}: CodeQL internal Rust counter: {json.dumps(notification)}")
+                continue
             level = notification.get("level", "warning") if valid else None
             if not valid or level not in ("note", "none"):
                 # Include every descriptor/location/message, JSON escaped so
@@ -113,10 +133,10 @@ def validate_report(payload: object) -> list[str]:
         tool = run.get("tool")
         driver = tool.get("driver") if isinstance(tool, dict) else None
         name = driver.get("name") if isinstance(driver, dict) else None
-        if not isinstance(name, str) or not name.strip():
+        if name != "CodeQL":
             errors.append(f"{prefix}: missing tool driver")
         invocations = run.get("invocations", [])
-        if not isinstance(invocations, list) or any(
+        if not isinstance(invocations, list) or not invocations or any(
             not isinstance(invocation, dict)
             or invocation.get("executionSuccessful") is not True
             for invocation in invocations
