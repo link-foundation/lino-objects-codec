@@ -317,6 +317,7 @@ jobs:
         with:
           files: ${{ steps.coverage.outputs.path }}
           disable_search: true
+          flags: csharp
           plugins: noop
           fail_ci_if_error: true
           token: ${{ secrets.CODECOV_TOKEN }}

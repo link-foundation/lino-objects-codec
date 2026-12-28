@@ -1,0 +1,8 @@
+# Each Linux coverage job publishes one verified report for its own package.
+flags:
+  python:
+    paths:
+      - python/src/
+  csharp:
+    paths:
+      - csharp/src/
