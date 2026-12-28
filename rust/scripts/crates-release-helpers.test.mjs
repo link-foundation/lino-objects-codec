@@ -4,7 +4,6 @@ import assert from 'node:assert/strict';
 import {
   compareDependencies,
   decideRustRelease,
-  isAlreadyExistingReleaseError,
   normalizeRequirement,
   parseCargoTree,
   parseCratesDependenciesResponse,
@@ -84,15 +83,6 @@ test('release decision bumps when changelog fragments exist', () => {
       skipBump: false,
       reason: 'changelog fragments found',
     }
-  );
-});
-
-test('GitHub release already-existing errors are idempotent', () => {
-  assert.equal(
-    isAlreadyExistingReleaseError(
-      'gh: Validation Failed (HTTP 422): already_exists'
-    ),
-    true
   );
 });
 

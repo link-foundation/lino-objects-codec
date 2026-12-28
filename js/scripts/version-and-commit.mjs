@@ -12,9 +12,9 @@
  * - lino-arguments: Unified configuration from CLI args, env vars, and .lenv files
  */
 
-import { readdirSync } from 'fs';
-
-import { packageVersion } from './package-version.mjs';
+import { existsSync, readFileSync } from 'node:fs';
+import { compareVersions } from './npm-version-helpers.mjs';
+import { probeVersion, packageVersion } from './package-version.mjs';
 
 import { loadReleaseTools, setOutput } from './release-tools.mjs';
 
@@ -92,77 +92,36 @@ if (mode === 'instant' && !bumpType) {
   process.exit(1);
 }
 
-/**
- * Count changeset files (excluding README.md)
- */
-function countChangesets() {
-  try {
-    const changesetDir = '.changeset';
-    const files = readdirSync(changesetDir);
-    return files.filter((f) => f.endsWith('.md') && f !== 'README.md').length;
-  } catch {
-    return 0;
-  }
-}
-
-/**
- * Get package version
- * @param {string} source - 'local' or 'remote'
- */
-function getVersion(source = 'local') {
-  return packageVersion(source === 'remote' ? { ref: 'origin/main' } : {});
-}
+import { prepareRelease, commitRelease } from '../../scripts/release-tools.mjs';
 
 async function main() {
   try {
-    // Configure git
-    await $`git config user.name "github-actions[bot]"`;
-    await $`git config user.email "github-actions[bot]@users.noreply.github.com"`;
-
-    // Check if remote main has advanced (handles re-runs after partial success)
-    console.log('Checking for remote changes...');
-    await $`git fetch origin main`;
-
-    const localHeadResult = await $`git rev-parse HEAD`.run({ capture: true });
-    const localHead = localHeadResult.stdout.trim();
-
-    const remoteHeadResult = await $`git rev-parse origin/main`.run({
-      capture: true,
-    });
-    const remoteHead = remoteHeadResult.stdout.trim();
-
-    if (localHead !== remoteHead) {
-      console.log(
-        `Remote main has advanced (local: ${localHead}, remote: ${remoteHead})`
-      );
-      console.log('This may indicate a previous attempt partially succeeded.');
-
-      // Check if the remote version is already the expected bump
-      const remoteVersion = await getVersion('remote');
-      console.log(`Remote version: ${remoteVersion}`);
-
-      // Check if there are changesets to process
-      const changesetCount = countChangesets();
-
-      if (changesetCount === 0) {
-        console.log('No changesets to process and remote has advanced.');
-        console.log(
-          'Assuming version bump was already completed in a previous attempt.'
-        );
-        setOutput('version_committed', 'false');
-        setOutput('already_released', 'true');
-        setOutput('new_version', remoteVersion);
-        return;
-      } else {
-        console.log('Rebasing on remote main to incorporate changes...');
-        await $`git rebase origin/main`;
-      }
+    const resumed = prepareRelease('js');
+    if (resumed) {
+      setOutput('version_committed', 'false');
+      setOutput('already_released', 'true');
+      setOutput('new_version', resumed);
+      return;
     }
 
     // Get current version before bump
-    const oldVersion = await getVersion();
+    const oldVersion = packageVersion();
     console.log(`Current version: ${oldVersion}`);
 
+    // A previous writer can have published without pushing the bump (#118).
+    // Resume from the published changelog only after an exact registry read.
+    if (existsSync('CHANGELOG.md')) {
+      const latest = readFileSync('CHANGELOG.md', 'utf8').match(
+        /^## (\d+\.\d+\.\d+)$/m
+      )?.[1];
+      if (latest && compareVersions(latest, oldVersion) > 0) {
+        const { name } = JSON.parse(readFileSync('package.json', 'utf8'));
+        if (!(await probeVersion(name, latest))) {
+          throw new Error('Latest changelog version is missing on npm');
+        }
+        await $`npm version ${latest} --no-git-tag-version --ignore-scripts`;
+      }
+    }
     if (mode === 'instant') {
       console.log('Running instant version bump...');
       // Run instant version bump script
@@ -173,38 +132,19 @@ async function main() {
         await $`node scripts/instant-version-bump.mjs --bump-type ${bumpType}`;
       }
     } else {
+      await $`node scripts/merge-changesets.mjs`;
       console.log('Running changeset version...');
       // Run changeset version to bump versions and update CHANGELOG
       await $`npm run changeset:version`;
     }
 
     // Get new version after bump
-    const newVersion = await getVersion();
+    const newVersion = packageVersion();
     console.log(`New version: ${newVersion}`);
+    commitRelease('js', newVersion);
     setOutput('new_version', newVersion);
-
-    // Check if there are changes to commit
-    const statusResult = await $`git status --porcelain`.run({ capture: true });
-    const status = statusResult.stdout.trim();
-
-    if (status) {
-      console.log('Changes detected, committing...');
-
-      // Stage all changes (package.json, package-lock.json, CHANGELOG.md, deleted changesets)
-      await $`git add -A`;
-
-      // Commit with version number as message
-      await $`git commit -m ${newVersion}`;
-
-      // Push directly to main
-      await $`git push origin main`;
-
-      console.log('\u2705 Version bump committed and pushed to main');
-      setOutput('version_committed', 'true');
-    } else {
-      console.log('No changes to commit');
-      setOutput('version_committed', 'false');
-    }
+    setOutput('version_committed', 'true');
+    console.log('Version bump committed and pushed to main');
   } catch (error) {
     console.error('Error:', error.message);
     process.exit(1);

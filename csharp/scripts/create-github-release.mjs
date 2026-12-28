@@ -21,6 +21,7 @@
  * - lino-arguments: Unified configuration from CLI args, env vars, and .lenv files
  */
 
+import { createGitHubRelease } from '../../scripts/release-tools.mjs';
 import { readFileSync, readdirSync, statSync } from 'fs';
 import path from 'path';
 
@@ -28,7 +29,6 @@ import {
   buildNuGetVersionBadge,
   buildReleaseTag,
   buildReleaseTitle,
-  isAlreadyExistingReleaseError,
   normalizeReleaseVersionForBadge,
 } from './release-format-helpers.mjs';
 
@@ -37,7 +37,6 @@ import {
   hasShieldsBadge,
 } from '../../scripts/release-notes.mjs';
 
-import { $ } from 'command-stream';
 import { makeConfig } from 'lino-arguments';
 
 function findCsprojPackageName(rootDir = '.') {
@@ -160,36 +159,7 @@ try {
     releaseNotes = `${releaseNotes}\n\n---\n\n${badge}`;
   }
 
-  // Create release using GitHub API with JSON input
-  // This avoids shell escaping issues that occur when passing text via command-line arguments
-  const payload = JSON.stringify({
-    tag_name: tag,
-    name: title,
-    body: releaseNotes,
-  });
-
-  const result =
-    await $`gh api repos/${repository}/releases -X POST --input -`.run({
-      stdin: payload,
-      capture: true,
-    });
-
-  if (result.stdout) {
-    console.log(result.stdout);
-  }
-  if (result.stderr) {
-    console.error(result.stderr);
-  }
-
-  if (result.code && result.code !== 0) {
-    const output = `${result.stdout || ''}\n${result.stderr || ''}`;
-    if (isAlreadyExistingReleaseError(output)) {
-      console.log(`GitHub release already exists: ${tag}`);
-      process.exit(0);
-    }
-    throw new Error(`gh api exited with code ${result.code}`);
-  }
-
+  createGitHubRelease(repository, tag, title, releaseNotes);
   console.log(`✅ Created GitHub release: ${tag}`);
 } catch (error) {
   console.error('Error creating release:', error.message);

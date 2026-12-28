@@ -75,17 +75,6 @@ def get_current_version(pyproject_path: Path) -> str:
     return match.group(1)
 
 
-def configure_git() -> None:
-    """Configure git for automated commits."""
-    print("Configuring git...")
-    run_command(
-        ["git", "config", "user.name", "github-actions[bot]"],
-    )
-    run_command(
-        ["git", "config", "user.email", "github-actions[bot]@users.noreply.github.com"],
-    )
-
-
 def pending_fragments(fragment_dir: Path) -> list[Path]:
     """Changelog fragments waiting to be collected (not the README or the template)."""
     if not fragment_dir.is_dir():
@@ -110,55 +99,10 @@ def bump_command(
     return command
 
 
-def check_remote_changes(pyproject_path: Path) -> tuple[bool, str]:
-    """
-    Check if remote main has advanced (handles re-runs).
-    Returns (already_released, remote_version).
-    """
-    print("\nChecking for remote changes...")
-    run_command(["git", "fetch", "origin", "main"])
-
-    # Get commit SHAs
-    local_head = run_command(
-        ["git", "rev-parse", "HEAD"],
-        capture=True,
-    ).stdout.strip()
-
-    remote_head = run_command(
-        ["git", "rev-parse", "origin/main"],
-        capture=True,
-    ).stdout.strip()
-
-    if local_head != remote_head:
-        print(f"Remote main has advanced (local: {local_head}, remote: {remote_head})")
-        print("This may indicate a previous attempt partially succeeded.")
-
-        # Get remote version
-        remote_content = run_command(
-            ["git", "show", "origin/main:pyproject.toml"],
-            capture=True,
-        ).stdout
-
-        remote_match = re.search(
-            r'^version\s*=\s*["\']([^"\']+)["\']',
-            remote_content,
-            re.MULTILINE,
-        )
-        if remote_match:
-            remote_version = remote_match.group(1)
-            print(f"Remote version: {remote_version}")
-
-            # Check if versions differ (indicating work was done)
-            local_version = get_current_version(pyproject_path)
-            if local_version != remote_version:
-                print("Local and remote versions differ, rebasing...")
-                run_command(["git", "rebase", "origin/main"])
-                return False, remote_version
-            else:
-                print("Versions match, assuming previous run completed successfully")
-                return True, remote_version
-
-    return False, ""
+def release_git(*args: str) -> str:
+    """Use the same checked Git writer as the other packages in this repo."""
+    writer = Path(__file__).resolve().parents[2] / "scripts" / "release-tools.mjs"
+    return run_command(["node", str(writer), *args], capture=True).stdout.strip()
 
 
 def main() -> int:
@@ -190,13 +134,8 @@ def main() -> int:
         return 1
 
     try:
-        # Configure git
-        configure_git()
-
-        # Check for remote changes
-        already_released, remote_version = check_remote_changes(pyproject_path)
-
-        if already_released:
+        remote_version = release_git("prepare")
+        if remote_version:
             print("Version bump already completed in previous run")
             set_github_output("version_committed", "false")
             set_github_output("already_released", "true")
@@ -227,32 +166,9 @@ def main() -> int:
             run_command(["scriv", "collect", "--version", new_version])
         else:
             print("No changelog fragments found; keeping the generic release entry")
+        release_git("commit", new_version)
         set_github_output("new_version", new_version)
-
-        # Check for changes
-        status = run_command(
-            ["git", "status", "--porcelain"],
-            capture=True,
-        ).stdout.strip()
-
-        if status:
-            print("\nChanges detected, committing...")
-
-            # Stage all changes
-            run_command(["git", "add", "-A"])
-
-            # Commit with version as message
-            run_command(["git", "commit", "-m", new_version])
-
-            # Push to main
-            run_command(["git", "push", "origin", "main"])
-
-            print(f"\n✅ Version bump committed and pushed: {old_version} → {new_version}")
-            set_github_output("version_committed", "true")
-        else:
-            print("\nNo changes to commit")
-            set_github_output("version_committed", "false")
-
+        set_github_output("version_committed", "true")
         return 0
 
     except Exception as e:

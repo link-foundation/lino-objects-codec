@@ -49,14 +49,6 @@ export function decideRustRelease({ hasFragments, currentVersionPublished }) {
   };
 }
 
-export function isAlreadyExistingReleaseError(output) {
-  const lowerOutput = output.toLowerCase();
-  return (
-    lowerOutput.includes('already_exists') ||
-    lowerOutput.includes('already exists') ||
-    lowerOutput.includes('validation failed')
-  );
-}
 
 /**
  * Issue #84: crates.io kept serving 0.9.3, which requires

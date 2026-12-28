@@ -2,8 +2,7 @@
 
 /**
  * Publish to npm using OIDC trusted publishing
- * Usage: node scripts/publish-to-npm.mjs [--should-pull]
- *   should_pull: Optional flag to pull latest changes before publishing (for release job)
+ * Usage: node scripts/publish-to-npm.mjs
  *
  * Reads name and version dynamically from ./package.json so the script does not
  * need to be edited when the package is renamed.
@@ -13,7 +12,7 @@
  *      markers like "packages failed to publish", "error occurred while publishing",
  *      and standard npm error codes. `@changesets/cli` prints these markers and
  *      keeps exit code 0, so without this scan a logical failure shows as success.
- *   2. Re-check the registry with `npm view <name>@<version>` after publish to
+ *   2. Re-check the registry through the public version endpoint after publish to
  *      confirm the version actually exists.
  *   3. Surface ::error:: directives with credential-recovery hints when
  *      authentication failures are detected.
@@ -30,21 +29,11 @@ import { readFileSync } from 'fs';
 import { publishWithRetry } from './publish-retry.mjs';
 import { checkNpmTarballSize } from './check-npm-tarball-size.mjs';
 
-import { loadReleaseTools, setOutput } from './release-tools.mjs';
+import { spawnSync } from 'node:child_process';
+import { verifyPushedHead } from '../../scripts/release-tools.mjs';
+import { probeVersion } from './package-version.mjs';
+import { setOutput } from './release-tools.mjs';
 
-const { $, makeConfig } = await loadReleaseTools();
-
-// Parse CLI arguments using lino-arguments
-const config = makeConfig({
-  yargs: ({ yargs, getenv }) =>
-    yargs.option('should-pull', {
-      type: 'boolean',
-      default: getenv('SHOULD_PULL', false),
-      describe: 'Pull latest changes before publishing',
-    }),
-});
-
-const { shouldPull } = config;
 // Patterns that indicate publish failure in changeset output.
 // `@changesets/cli` exits 0 even when individual packages fail; these are the
 // stable markers it prints in that case, plus the standard npm error code lines.
@@ -143,32 +132,6 @@ function printCredentialRunbook(packageName) {
 }
 
 /**
- * Verify that a package version is published on npm
- * @param {string} packageName
- * @param {string} version
- * @returns {Promise<boolean>}
- */
-async function verifyPublished(packageName, version) {
-  const result = await $`npm view "${packageName}@${version}" version`.run({
-    capture: true,
-  });
-  return result.code === 0 && result.stdout.trim() === version;
-}
-
-/**
- * Run changeset:publish and capture stdout/stderr.
- * @returns {Promise<{result: object|null, error: Error|null}>}
- */
-async function runChangesetPublish() {
-  try {
-    const result = await $`npm run changeset:publish`.run({ capture: true });
-    return { result, error: null };
-  } catch (error) {
-    return { result: null, error };
-  }
-}
-
-/**
  * Examine the captured publish output to decide whether the run actually
  * succeeded. Returns null on success or an Error describing the failure.
  * @param {object|null} publishResult
@@ -200,8 +163,8 @@ function analyzePublishResult(publishResult, commandError, packageName) {
     );
   }
 
-  if (publishResult && publishResult.code !== 0) {
-    return new Error(`Publish failed with exit code ${publishResult.code}`);
+  if (publishResult && publishResult.status !== 0) {
+    return new Error(`Publish failed with exit code ${publishResult.status}`);
   }
 
   return null;
@@ -209,10 +172,7 @@ function analyzePublishResult(publishResult, commandError, packageName) {
 
 async function main() {
   try {
-    if (shouldPull) {
-      // Pull the latest changes we just pushed
-      await $`git pull origin main`;
-    }
+    const head = verifyPushedHead();
 
     // Read name and version dynamically from package.json - never trust a hardcoded constant
     // (this is the bug that produced the v0.3.3 false-positive; see
@@ -231,22 +191,24 @@ async function main() {
     console.log(`Package to publish: ${packageName}`);
     console.log(`Current version to publish: ${currentVersion}`);
 
-    const check =
-      await $`npm view "${packageName}@${currentVersion}" version`.run({
-        capture: true,
-      });
-    if (check.code === 0 && check.stdout.trim() === currentVersion) {
+    const verify = async () => {
+      const entry = await probeVersion(packageName, currentVersion);
+      if (entry && entry.gitHead !== head) {
+        throw new Error('npm version belongs to a different Git commit');
+      }
+      return Boolean(entry);
+    };
+    if (await verify()) {
       setOutput('already_published', 'true');
     } else {
-      if (!/\bE404\b/.test(`${check.stdout}\n${check.stderr}`)) {
-        throw new Error(
-          'Cannot establish npm version availability. Check registry access before publishing.'
-        );
-      }
       checkNpmTarballSize();
       const outcome = await publishWithRetry({
-        publish: async () => {
-          const { result, error } = await runChangesetPublish();
+        publish: () => {
+          const result = spawnSync('npm', ['run', 'changeset:publish'], {
+            encoding: 'utf8',
+            maxBuffer: 8 * 1024 * 1024,
+          });
+          const { error } = result;
           const failure = analyzePublishResult(result, error, packageName);
           const output = [
             result?.stdout,
@@ -263,7 +225,7 @@ async function main() {
           }
           return { success: !failure, error: failure, output };
         },
-        verify: () => verifyPublished(packageName, currentVersion),
+        verify,
         log: console.log,
       });
       if (!outcome.success) {

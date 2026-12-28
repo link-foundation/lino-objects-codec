@@ -159,11 +159,14 @@ def create_release(
     print(f"Prerelease: {prerelease}")
     print(f"\nRelease notes:\n{release_notes}\n")
 
+    sha = run_command(["git", "rev-parse", "HEAD"]).stdout.strip()
     cmd = [
         "gh",
         "release",
         "create",
         tag,
+        "--target",
+        sha,
         "--repo",
         repository,
         "--title",
@@ -178,14 +181,13 @@ def create_release(
     result = run_command(cmd, check=False)
     if result.returncode != 0:
         combined = f"{result.stdout}\n{result.stderr}".lower()
-        if "already exists" in combined or "already_exists" in combined:
-            print(f"GitHub release already exists: {tag}. Skipping creation.")
-            return
-        print(
-            f"Error: gh release create failed with exit code {result.returncode}",
-            file=sys.stderr,
-        )
-        sys.exit(result.returncode)
+        if "already exists" not in combined and "already_exists" not in combined:
+            sys.exit(result.returncode)
+        run_command(["gh", "release", "view", tag, "--repo", repository, "--json", "tagName"])
+
+    actual = run_command(["gh", "api", f"repos/{repository}/commits/{tag}", "--jq", ".sha"])
+    if actual.stdout.strip() != sha:
+        raise RuntimeError(f"Cannot confirm {tag} points to {sha}")
 
     print(f"\n[OK] GitHub release {tag} created successfully!")
 

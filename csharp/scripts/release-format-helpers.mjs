@@ -41,13 +41,3 @@ export function buildReleaseTag(tagPrefix, releaseVersion) {
   const semver = normalizeReleaseVersionForBadge(releaseVersion);
   return `${tagPrefix}${semver}`;
 }
-
-export function isAlreadyExistingReleaseError(output) {
-  if (!output) return false;
-  const lower = output.toLowerCase();
-  return (
-    lower.includes('already_exists') ||
-    lower.includes('already exists') ||
-    lower.includes('validation failed')
-  );
-}

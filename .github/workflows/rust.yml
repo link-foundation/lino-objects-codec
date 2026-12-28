@@ -755,6 +755,7 @@ jobs:
       !cancelled() &&
       github.event_name == 'workflow_dispatch' &&
       github.event.inputs.release_mode == 'instant' &&
+      github.ref == 'refs/heads/main' &&
       needs.release-preflight.result == 'success' && needs.build.result == 'success'
       }}
     runs-on: ubuntu-26.04
@@ -795,10 +796,6 @@ jobs:
       - name: Configure git
         working-directory: ./rust
         run: node scripts/git-config.mjs
-
-      - name: Collect changelog fragments
-        working-directory: ./rust
-        run: node scripts/collect-changelog.mjs
 
       - name: Version and commit
         id: version

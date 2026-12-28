@@ -14,7 +14,6 @@
 import { readFileSync, writeFileSync, appendFileSync, readdirSync, unlinkSync } from 'fs';
 import { join } from 'path';
 
-import { $ } from 'command-stream';
 import { makeConfig } from 'lino-arguments';
 
 // Parse CLI arguments using lino-arguments
@@ -210,57 +209,16 @@ function collectChangelog(version, fragments) {
   }
 }
 
+import { prepareRelease, commitRelease } from '../../scripts/release-tools.mjs';
+
 async function main() {
   try {
-    // Configure git
-    await $`git config user.name "github-actions[bot]"`;
-    await $`git config user.email "github-actions[bot]@users.noreply.github.com"`;
-
-    // Check if remote main has advanced (handles re-runs after partial success)
-    console.log('Checking for remote changes...');
-    await $`git fetch origin main`;
-
-    const localHeadResult = await $`git rev-parse HEAD`.run({ capture: true });
-    const localHead = localHeadResult.stdout.trim();
-
-    const remoteHeadResult = await $`git rev-parse origin/main`.run({
-      capture: true,
-    });
-    const remoteHead = remoteHeadResult.stdout.trim();
-
-    if (localHead !== remoteHead) {
-      console.log(
-        `Remote main has advanced (local: ${localHead}, remote: ${remoteHead})`
-      );
-      console.log('This may indicate a previous attempt partially succeeded.');
-
-      // Get the remote csproj version
-      const remoteCsprojResult = await $`git show origin/main:csharp/src/Lino.Objects.Codec/Lino.Objects.Codec.csproj`.run({
-        capture: true,
-      });
-      const remoteVersionMatch = remoteCsprojResult.stdout.match(
-        /<Version>([^<]+)<\/Version>/
-      );
-      const remoteVersion = remoteVersionMatch ? remoteVersionMatch[1] : null;
-
-      console.log(`Remote version: ${remoteVersion}`);
-
-      // A retry starts at the original dispatch SHA, which can still have
-      // changesets. Only resume the release commit directly following it.
-      const release = await $`git log -1 --format=%P:%s origin/main`.run({ capture: true });
-      if (remoteVersion && release.stdout.trim() === `${localHead}:csharp-v${remoteVersion}`) {
-        await $`git merge --ff-only origin/main`;
-        console.log(`Resuming release ${remoteVersion} from its version commit.`);
-        setOutput('version_committed', 'false');
-        setOutput('already_released', 'true');
-        setOutput('new_version', remoteVersion);
-        return;
-      }
-      if (remoteVersion !== getVersion() || getChangelogFragments().length === 0) {
-        throw new Error('Cannot identify the release commit. Check NuGet and dispatch from current main.');
-      }
-      console.log('Rebasing on remote main to incorporate changes...');
-      await $`git rebase origin/main`;
+    const resumed = prepareRelease('csharp');
+    if (resumed) {
+      setOutput('version_committed', 'false');
+      setOutput('already_released', 'true');
+      setOutput('new_version', resumed);
+      return;
     }
 
     // Get current version before bump
@@ -321,31 +279,10 @@ async function main() {
       console.log('Updated CHANGELOG.md with description');
     }
 
+    commitRelease('csharp', newVersion);
     setOutput('new_version', newVersion);
-
-    // Check if there are changes to commit
-    const statusResult = await $`git status --porcelain`.run({ capture: true });
-    const status = statusResult.stdout.trim();
-
-    if (status) {
-      console.log('Changes detected, committing...');
-
-      // Stage all changes
-      await $`git add -A`;
-
-      // Commit with version number as message
-      const commitMessage = `csharp-v${newVersion}`;
-      await $`git commit -m "${commitMessage}"`;
-
-      // Push directly to main
-      await $`git push origin main`;
-
-      console.log('\u2705 Version bump committed and pushed to main');
-      setOutput('version_committed', 'true');
-    } else {
-      console.log('No changes to commit');
-      setOutput('version_committed', 'false');
-    }
+    setOutput('version_committed', 'true');
+    console.log('Version bump committed and pushed to main');
   } catch (error) {
     console.error('Error:', error.message);
     process.exit(1);

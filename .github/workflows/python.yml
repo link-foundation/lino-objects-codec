@@ -514,9 +514,12 @@ jobs:
           if [ "$STATUS" = "200" ]; then
             echo "Version ${PACKAGE_NAME}@${CURRENT_VERSION} already on PyPI, skipping publish"
             echo "should_release=false" >> "$GITHUB_OUTPUT"
-          else
+          elif [ "$STATUS" = "404" ]; then
             echo "Version ${PACKAGE_NAME}@${CURRENT_VERSION} is NOT on PyPI, will publish"
             echo "should_release=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::error::Cannot determine release state from PyPI HTTP $STATUS"
+            exit 1
           fi
 
       - name: Download artifacts
@@ -620,6 +623,7 @@ jobs:
       ${{
       !cancelled() &&
       github.event_name == 'workflow_dispatch' &&
+      github.ref == 'refs/heads/main' &&
       !inputs.publish_current &&
       needs.release-preflight.result == 'success' && needs.build.result == 'success'
       }}

@@ -27,7 +27,7 @@ test('a manual retry packs the release commit after a partial push', (t) => {
   const script = fileURLToPath(new URL('./version-and-commit.mjs', import.meta.url));
   execFileSync(process.execPath, [script, '--bump-type', 'patch'], {
     cwd: join(cwd, 'csharp'),
-    env: { ...process.env, GITHUB_OUTPUT: output },
+    env: { ...process.env, GITHUB_SHA: git('rev-parse', 'HEAD').trim(), GITHUB_OUTPUT: output },
   });
   assert.match(readFileSync(output, 'utf8'), /already_released=true\nnew_version=0\.3\.2/);
   assert.equal(readFileSync(project, 'utf8'), '<Version>0.3.2</Version>');

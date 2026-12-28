@@ -489,13 +489,6 @@ jobs:
         working-directory: ./js
         run: node scripts/check-changesets.mjs
 
-      - name: Merge multiple changesets
-        if: steps.check_changesets.outputs.has_changesets == 'true' && steps.check_changesets.outputs.changeset_count > 1
-        working-directory: ./js
-        run: |
-          echo "Multiple changesets detected, merging..."
-          node scripts/merge-changesets.mjs
-
       - name: Version packages and commit to main
         if: steps.check_changesets.outputs.has_changesets == 'true'
         id: version
@@ -507,7 +500,7 @@ jobs:
         if: steps.version.outputs.version_committed == 'true' || steps.version.outputs.already_released == 'true'
         id: publish
         working-directory: ./js
-        run: node scripts/publish-to-npm.mjs --should-pull
+        run: node scripts/publish-to-npm.mjs
 
       - name: Create GitHub Release
         if: steps.publish.outputs.published == 'true'
@@ -543,6 +536,7 @@ jobs:
       !cancelled() &&
       github.event_name == 'workflow_dispatch' &&
       github.event.inputs.release_mode == 'instant' &&
+      github.ref == 'refs/heads/main' &&
       needs.release-preflight.result == 'success' && needs.lint.result == 'success' &&
       needs.test.result == 'success' &&
       needs.consumer-install.result == 'success'

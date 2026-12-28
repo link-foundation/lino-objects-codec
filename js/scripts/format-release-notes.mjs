@@ -73,6 +73,7 @@ try {
   // Get current release body
   const result = await $`gh api repos/${repository}/releases/${releaseId}`.run({
     capture: true,
+    mirror: false,
   });
   const releaseData = JSON.parse(result.stdout);
 
@@ -111,9 +112,8 @@ try {
       }
     }
   } else {
-    console.log('⚠️ Could not parse changes from release notes');
-    console.log('   Looking for pattern: ### [Major|Minor|Patch] Changes');
-    process.exit(0);
+    // Instant releases can have free-form notes without Changesets headings.
+    rawDescription = currentBody;
   }
 
   // Clean up the description:
@@ -149,10 +149,10 @@ try {
 
     try {
       const prResult =
-        await $`gh api "repos/${repository}/commits/${commitShaToLookup}/pulls"`.run(
-          { capture: true }
+        await $`gh api "repos/${repository}/commits/${commitShaToLookup}/pulls" --paginate --slurp`.run(
+          { capture: true, mirror: false }
         );
-      const prsData = JSON.parse(prResult.stdout);
+      const prsData = JSON.parse(prResult.stdout).flat();
 
       // Find the PR that's not the version bump PR (not "chore: version packages")
       const relevantPr = prsData.find(
@@ -202,7 +202,7 @@ try {
   // Update the release using JSON input to properly handle special characters
   const updatePayload = JSON.stringify({ body: formattedBody });
   await $`gh api repos/${repository}/releases/${releaseId} -X PATCH --input -`.run(
-    { stdin: updatePayload }
+    { stdin: updatePayload, mirror: false }
   );
 
   console.log(`✅ Formatted release notes for v${versionWithoutV}`);

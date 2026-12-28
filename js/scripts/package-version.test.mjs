@@ -30,3 +30,16 @@ test('release reads the JS manifest from a remote ref after main advances', () =
     rmSync(root, { recursive: true, force: true });
   }
 });
+
+test('only a public 404 is an indexing miss', async () => {
+  const { probeVersion } = await import('./package-version.mjs');
+  const probe = (status, data) =>
+    probeVersion('codec', '1.3.3', () => ({ status, json: () => data }));
+  assert.equal(await probe(404), null);
+  for (const status of [401, 403, 429, 500]) {
+    await assert.rejects(probe(status), /HTTP/);
+  }
+  await assert.rejects(probe(200, { version: '1.3.3' }), /metadata/);
+  const entry = { name: 'codec', version: '1.3.3', gitHead: 'sha' };
+  assert.equal(await probe(200, entry), entry);
+});
