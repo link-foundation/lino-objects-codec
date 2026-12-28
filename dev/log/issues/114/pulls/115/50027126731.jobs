@@ -1,0 +1,14 @@
+154215141153	Detect Changes	success
+154215144829	Changelog Fragment Check	skipped
+154215351388	Lint and Format Check	success
+154215351658	Test (Python 3.15 on ubuntu-26.04)	success
+154215351793	Test (Python 3.15 on macos-26)	cancelled
+154215351809	Test (Python 3.14 on ubuntu-26.04)	success
+154215351835	Test (Python 3.11 on ubuntu-26.04)	success
+154215351862	Test (Python 3.12 on ubuntu-26.04)	success
+154215351870	Test (Python 3.15 on windows-2025)	success
+154215351896	Test (Python 3.13 on ubuntu-26.04)	success
+154225042279	Build Package	skipped
+154225043199	Auto Release	skipped
+154225043290	Publish Current Version	skipped
+154225043476	Manual Release	skipped

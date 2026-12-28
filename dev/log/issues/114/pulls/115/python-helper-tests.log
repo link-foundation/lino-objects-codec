@@ -1,0 +1,8 @@
+.....................
+----------------------------------------------------------------------
+Ran 21 tests in 0.065s
+
+OK
+test: CodeQL internal Rust counter: {"descriptor": {"id": "rust/diagnostics/ast-consistency-counts"}, "message": {"text": "Missing toString"}}
+test: CodeQL internal Rust counter: {"descriptor": {"id": "rust/diagnostics/data-flow-consistency-counts"}, "message": {"text": "Node should have one toString"}}
+BLOCKED blocked: https://github.com/owner/repo/issues/123
