@@ -59,7 +59,7 @@ for (const language of ["js", "rust", "python", "csharp"]) {
     assert.doesNotMatch(check, /uses: .*checkout|pull_request/);
     assert.match(
       check,
-      language === "csharp" ? /NUGET_API_KEY/ : /ACTIONS_ID_TOKEN_REQUEST_URL/,
+      language === "csharp" ? /vars\.NUGET_USER/ : /ACTIONS_ID_TOKEN_REQUEST_URL/,
     );
     const writers = jobs.filter((job) =>
       /^(?:instant-release|release|auto-release|manual-release|publish-current):/.test(
@@ -73,3 +73,18 @@ for (const language of ["js", "rust", "python", "csharp"]) {
     }
   });
 }
+
+test("both NuGet releases use only the policy-bound OIDC credential", () => {
+  const workflow = read("csharp.yml");
+  assert.doesNotMatch(workflow, /secrets\.NUGET_API_KEY|--skip-duplicate/);
+  const jobs = workflow.split(/^  (?=[\w-]+:$)/m);
+  for (const name of ["auto-release", "manual-release"]) {
+    const job = jobs.find((item) => item.startsWith(name + ":"));
+    assert.match(job, /id-token: write/);
+    assert.doesNotMatch(job, /^    environment:/m);
+    assert.match(job, /uses: NuGet\/login@[a-f0-9]{40}/);
+    assert.match(job, /user: \$\{\{ vars\.NUGET_USER \}\}/);
+    assert.match(job, /steps\.login\.outputs\.NUGET_API_KEY/);
+    assert.match(job, /prepare_nuget.py[\s\S]*NuGet\/login@[\s\S]*dotnet nuget push[\s\S]*wait-for-registry.mjs[\s\S]*check-consumer.sh[\s\S]*create-github-release.mjs/);
+  }
+});
