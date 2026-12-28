@@ -1,0 +1,10 @@
+161743830298	Detect Changes	success
+161743830797	Changeset Check	success
+161744435425	Test (.NET on windows-2025)	success
+161744435455	Lint and Format Check	success
+161744435515	Test (.NET on ubuntu-26.04)	success
+161744435587	Test (.NET on macos-26)	cancelled
+161755143880	Build Package	cancelled
+161755145928	Auto Release	cancelled
+161755145992	Manual Release	cancelled
+161755146496	Pipeline Status	cancelled

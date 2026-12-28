@@ -14,7 +14,7 @@ for run in "$@"; do
     if [[ "$conclusion" == cancelled || "$conclusion" == failure ]]; then
       gh api "repos/$repo/actions/jobs/$job" --jq \
         '{id, runner_name, steps, created_at, started_at, completed_at, check_run_url}' >"$dest/$job.json"
-      gh api "repos/$repo/check-runs/$job/annotations" --paginate --slurp --jq 'add' >"$dest/$job-annotations.json"
+      gh api "repos/$repo/check-runs/$job/annotations" --paginate --slurp | jq 'add' >"$dest/$job-annotations.json"
     fi
   done <"$dest/$run.jobs"
   gh api "repos/$repo/actions/runs/$run/logs" >"$temp/archive.zip"
