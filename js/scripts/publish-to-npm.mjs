@@ -27,6 +27,8 @@
  */
 
 import { readFileSync } from 'fs';
+import { publishWithRetry } from './publish-retry.mjs';
+import { checkNpmTarballSize } from './check-npm-tarball-size.mjs';
 
 import { loadReleaseTools, setOutput } from './release-tools.mjs';
 
@@ -43,17 +45,6 @@ const config = makeConfig({
 });
 
 const { shouldPull } = config;
-const MAX_RETRIES = 3;
-const RETRY_DELAY = 10000; // 10 seconds
-
-// Verification retries: npm registry CDN can take a few seconds to propagate
-// after a successful publish. Retrying verification (not re-publish) avoids
-// false-positive failures and avoids unnecessary "already published" warnings
-// from changesets/cli that surface as ##[error] annotations in CI.
-// See: docs/case-studies/issue-33/README.md (run 25288053638).
-const VERIFY_MAX_ATTEMPTS = 5;
-const VERIFY_INITIAL_DELAY = 3000; // 3 seconds; doubles each attempt up to ~48s total
-
 // Patterns that indicate publish failure in changeset output.
 // `@changesets/cli` exits 0 even when individual packages fail; these are the
 // stable markers it prints in that case, plus the standard npm error code lines.
@@ -79,14 +70,6 @@ const CREDENTIAL_FAILURE_PATTERNS = [
   'unable to authenticate',
   'oidc id token exchange failed',
 ];
-
-/**
- * Sleep for specified milliseconds
- * @param {number} ms
- */
-function sleep(ms) {
-  return new Promise((resolve) => globalThis.setTimeout(resolve, ms));
-}
 
 /**
  * Lowercase scan for any of the supplied patterns.
@@ -169,7 +152,7 @@ async function verifyPublished(packageName, version) {
   const result = await $`npm view "${packageName}@${version}" version`.run({
     capture: true,
   });
-  return result.code === 0 && result.stdout.trim().includes(version);
+  return result.code === 0 && result.stdout.trim() === version;
 }
 
 /**
@@ -224,74 +207,6 @@ function analyzePublishResult(publishResult, commandError, packageName) {
   return null;
 }
 
-/**
- * Verify with retries that the version is visible on the npm registry.
- * The publish call may have already succeeded, so retry only the read-side
- * `npm view`. Otherwise the outer publish retry would re-invoke
- * `npm run changeset:publish` and produce the misleading
- * "##[error] ... 0.3.5 is not on npm after publish" annotation seen in
- * run 25288053638 even though the publish itself was fine.
- * @param {string} packageName
- * @param {string} currentVersion
- * @returns {Promise<boolean>}
- */
-async function verifyPublishedWithRetry(packageName, currentVersion) {
-  let delay = VERIFY_INITIAL_DELAY;
-  for (let attempt = 1; attempt <= VERIFY_MAX_ATTEMPTS; attempt++) {
-    console.log(
-      `Verifying ${packageName}@${currentVersion} on npm (attempt ${attempt}/${VERIFY_MAX_ATTEMPTS})...`
-    );
-    await sleep(delay);
-    const isPublished = await verifyPublished(packageName, currentVersion);
-    if (isPublished) {
-      console.log(
-        `✅ Verified ${packageName}@${currentVersion} is live on npm.`
-      );
-      return true;
-    }
-    if (attempt < VERIFY_MAX_ATTEMPTS) {
-      console.log(
-        `Not yet visible on npm CDN; waiting ${delay / 1000}s before next check...`
-      );
-      delay *= 2;
-    }
-  }
-  return false;
-}
-
-/**
- * Single publish attempt: run changeset, scan output, then re-query the
- * registry (with retries) to make absolutely sure the version is there.
- * @param {string} packageName
- * @param {string} currentVersion
- * @returns {Promise<{success: boolean, error: Error|null}>}
- */
-async function attemptPublish(packageName, currentVersion) {
-  const { result, error } = await runChangesetPublish();
-  const analysisError = analyzePublishResult(result, error, packageName);
-  if (analysisError) {
-    return { success: false, error: analysisError };
-  }
-
-  const isPublished = await verifyPublishedWithRetry(
-    packageName,
-    currentVersion
-  );
-  if (isPublished) {
-    return { success: true, error: null };
-  }
-
-  console.error(
-    `::error title=npm publish verification failed::${packageName}@${currentVersion} is not on npm after publish.`
-  );
-  return {
-    success: false,
-    error: new Error(
-      `Package ${packageName}@${currentVersion} not found on npm after publish attempt`
-    ),
-  };
-}
-
 async function main() {
   try {
     if (shouldPull) {
@@ -316,75 +231,48 @@ async function main() {
     console.log(`Package to publish: ${packageName}`);
     console.log(`Current version to publish: ${currentVersion}`);
 
-    // Check if this version is already published on npm
-    console.log(
-      `Checking if version ${currentVersion} is already published...`
-    );
-    const checkResult =
+    const check =
       await $`npm view "${packageName}@${currentVersion}" version`.run({
         capture: true,
       });
-
-    // command-stream returns { code: 0 } on success, { code: 1 } on failure (e.g., E404)
-    // Exit code 0 means version exists, non-zero means version not found
-    if (checkResult.code === 0) {
-      console.log(`Version ${currentVersion} is already published to npm`);
-      setOutput('published', 'true');
-      setOutput('published_version', currentVersion);
+    if (check.code === 0 && check.stdout.trim() === currentVersion) {
       setOutput('already_published', 'true');
-      return;
-    }
-
-    // Version not found on npm (E404), proceed with publish
-    console.log(
-      `Version ${currentVersion} not found on npm, proceeding with publish...`
-    );
-
-    // Publish to npm using OIDC trusted publishing with retry logic
-    // Multi-layer failure detection based on link-assistant/agent PR #116 (see file header).
-    // Before each retry, re-check the registry: if the previous attempt actually
-    // succeeded but verification timed out, we must NOT call
-    // `npm run changeset:publish` again — that produces a misleading
-    // "already published" warning and surfaces ##[error] annotations
-    // (see docs/case-studies/issue-33/README.md, run 25288053638).
-    for (let i = 1; i <= MAX_RETRIES; i++) {
-      console.log(`Publish attempt ${i} of ${MAX_RETRIES}...`);
-      const { success, error } = await attemptPublish(
-        packageName,
-        currentVersion
-      );
-
-      if (success) {
-        setOutput('published', 'true');
-        setOutput('published_version', currentVersion);
-        console.log(`✅ Published ${packageName}@${currentVersion} to npm`);
-        return;
-      }
-
-      if (i < MAX_RETRIES) {
-        console.log(
-          `Publish failed: ${error.message}, waiting ${RETRY_DELAY / 1000}s before retry...`
+    } else {
+      if (!/\bE404\b/.test(`${check.stdout}\n${check.stderr}`)) {
+        throw new Error(
+          'Cannot establish npm version availability. Check registry access before publishing.'
         );
-        await sleep(RETRY_DELAY);
-
-        // Final guard before re-publishing: if the previous attempt succeeded
-        // and CDN propagation just lagged, avoid duplicate publish.
-        if (await verifyPublished(packageName, currentVersion)) {
-          setOutput('published', 'true');
-          setOutput('published_version', currentVersion);
-          console.log(
-            `✅ Verified ${packageName}@${currentVersion} appeared on npm during retry delay; skipping re-publish.`
-          );
-          return;
-        }
+      }
+      checkNpmTarballSize();
+      const outcome = await publishWithRetry({
+        publish: async () => {
+          const { result, error } = await runChangesetPublish();
+          const failure = analyzePublishResult(result, error, packageName);
+          const output = [
+            result?.stdout,
+            result?.stderr,
+            error?.message,
+            error?.stderr,
+          ].join('\n');
+          if (
+            failure &&
+            (/E413|payload too large/i.test(output) ||
+              isLikelyAccessFailure(output))
+          ) {
+            failure.nonRetryable = true;
+          }
+          return { success: !failure, error: failure, output };
+        },
+        verify: () => verifyPublished(packageName, currentVersion),
+        log: console.log,
+      });
+      if (!outcome.success) {
+        throw outcome.error;
       }
     }
-
-    console.error(
-      `::error title=npm publish failed::${MAX_RETRIES} attempts exhausted; ${packageName}@${currentVersion} was not published.`
-    );
-    console.error('See docs/case-studies/issue-29/README.md for the runbook.');
-    process.exit(1);
+    setOutput('published', 'true');
+    setOutput('published_version', currentVersion);
+    console.log(`Verified ${packageName}@${currentVersion} on npm.`);
   } catch (error) {
     console.error('Error:', error.message);
     process.exit(1);
