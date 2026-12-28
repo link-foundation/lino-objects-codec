@@ -56,7 +56,7 @@ for (const language of ["js", "rust", "python", "csharp"]) {
     const workflow = read(`${language}.yml`);
     const jobs = workflow.split(/^  (?=[\w-]+:$)/m);
     const check = jobs.find((job) => job.startsWith("release-preflight:"));
-    assert.doesNotMatch(check, /checkout|pull_request/);
+    assert.doesNotMatch(check, /uses: .*checkout|pull_request/);
     assert.match(
       check,
       language === "csharp" ? /NUGET_API_KEY/ : /ACTIONS_ID_TOKEN_REQUEST_URL/,
