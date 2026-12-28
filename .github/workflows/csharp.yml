@@ -237,12 +237,12 @@ jobs:
       needs.detect-changes.outputs.workflow-changed == 'true'
       )
       }}
-    # Use the separate Intel pool on PRs and retries during hosted arm64
-    # shortages. Keep native Apple Silicon on first main and manual runs.
+    # Automatic checks and retries use Intel during the arm64 shortage.
+    # Keep native Apple Silicon available on the first manual attempt.
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-26.04, "${{ (github.event_name == 'pull_request' || github.run_attempt > 1) && 'macos-26-intel' || 'macos-26' }}", windows-2025]
+        os: [ubuntu-26.04, "${{ github.event_name == 'workflow_dispatch' && github.run_attempt == 1 && 'macos-26' || 'macos-26-intel' }}", windows-2025]
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -287,7 +287,7 @@ jobs:
         id: coverage
         if: matrix.os == 'ubuntu-26.04'
         env:
-          HAS_TOKEN: ${{ secrets.CODECOV_TOKEN != '' }}
+          HAS_TOKEN: ${{ github.ref != 'refs/heads/main' && secrets.CODECOV_TOKEN != '' }}
         run: |
           report=(csharp/TestResults/*.cobertura.xml)
           test "${#report[@]}" = 1 && test -s "${report[0]}" || exit 1
@@ -304,13 +304,8 @@ jobs:
           if-no-files-found: error
 
       - name: Explain missing Codecov credentials
-        if: steps.coverage.outputs.authorized == 'false'
-        run: |
-          if [[ "$GITHUB_REF" == refs/heads/main ]]; then
-            echo "::error::Set CODECOV_TOKEN in Actions secrets to upload csharp coverage."
-            exit 1
-          fi
-          echo "::notice::CODECOV_TOKEN unavailable. See the csharp-coverage artifact."
+        if: github.ref != 'refs/heads/main' && steps.coverage.outputs.authorized == 'false'
+        run: echo "::notice::CODECOV_TOKEN unavailable. See the csharp-coverage artifact."
 
       - name: Upload coverage to Codecov
         if: steps.coverage.outputs.authorized == 'true'
@@ -324,6 +319,43 @@ jobs:
           fail_ci_if_error: true
           token: ${{ secrets.CODECOV_TOKEN }}
 
+  # Keep OIDC out of the test matrix and never grant it to PR code.
+  coverage:
+    name: Upload validated coverage
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    needs: [test]
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && needs.test.result == 'success' }}
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8.0.2
+        with:
+          name: csharp-coverage
+          path: reports
+      - name: Locate the single validated report
+        id: coverage
+        run: |
+          report=(reports/*.cobertura.xml)
+          test "${#report[@]}" = 1 && test -s "${report[0]}" || exit 1
+          echo "path=${report[0]}" >> "$GITHUB_OUTPUT"
+
+      - name: Upload coverage to Codecov
+        uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
+        timeout-minutes: 5
+        with:
+          files: ${{ steps.coverage.outputs.path }}
+          disable_search: true
+          flags: csharp
+          plugins: noop
+          fail_ci_if_error: true
+          use_oidc: ${{ secrets.CODECOV_TOKEN == '' }}
+          token: ${{ secrets.CODECOV_TOKEN }}
+
   # Build NuGet package
   build:
     timeout-minutes: 20
@@ -333,13 +365,14 @@ jobs:
       cancel-in-progress: ${{ github.event_name == 'pull_request' && github.event.action == 'synchronize' }}
     name: Build Package
     runs-on: ubuntu-26.04
-    needs: [release-preflight, lint, test]
+    needs: [release-preflight, lint, test, coverage]
     # Skipped together with lint and test when nothing relevant changed.
     if: >-
       ${{
       !cancelled() &&
       (github.event_name == 'pull_request' || needs.release-preflight.result == 'success') && needs.lint.result == 'success' &&
-      needs.test.result == 'success'
+      needs.test.result == 'success' &&
+      (github.ref != 'refs/heads/main' || needs.coverage.result == 'success')
       }}
     steps:
       - uses: actions/checkout@v7.0.1
@@ -671,7 +704,7 @@ jobs:
   pipeline-status:
     name: Pipeline Status
     if: ${{ !cancelled() }}
-    needs: [release-preflight, detect-changes, lint, test, build, changeset-check, auto-release, manual-release]
+    needs: [release-preflight, detect-changes, lint, test, coverage, build, changeset-check, auto-release, manual-release]
     runs-on: ubuntu-26.04
     timeout-minutes: 5
     steps:

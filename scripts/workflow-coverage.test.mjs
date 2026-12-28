@@ -88,3 +88,29 @@ test("both NuGet releases use only the policy-bound OIDC credential", () => {
     assert.match(job, /prepare_nuget.py[\s\S]*NuGet\/login@[\s\S]*dotnet nuget push[\s\S]*wait-for-registry.mjs[\s\S]*check-consumer.sh[\s\S]*create-github-release.mjs/);
   }
 });
+
+for (const language of ["js", "rust", "python", "csharp"]) {
+  test(`${language} automatic checks avoid the unacquired ARM pool`, () => {
+    assert.match(
+      read(language + ".yml"),
+      /github.event_name == 'workflow_dispatch' && github.run_attempt == 1 && 'macos-26' \|\| 'macos-26-intel'/,
+    );
+  });
+}
+
+for (const language of ["python", "csharp"]) {
+  test(`${language} uses OIDC without a static token only in a trusted upload job`, () => {
+    const workflow = read(language + ".yml");
+    const job = (name) => workflow.split(/^  (?=[\w-]+:$)/m).find((item) => item.startsWith(name + ":"));
+    const upload = job("coverage");
+    assert.ok(upload);
+    assert.match(upload, /github.ref == 'refs\/heads\/main'/);
+    assert.match(upload, /needs.test.result == 'success'/);
+    assert.match(upload, /id-token: write/);
+    assert.match(upload, /uses: actions\/download-artifact@/);
+    assert.match(upload, /use_oidc: \$\{\{ secrets.CODECOV_TOKEN == '' \}\}/);
+    assert.match(upload, /fail_ci_if_error: true/);
+    assert.doesNotMatch(job("test"), /id-token: write|::error::Set CODECOV_TOKEN/);
+    assert.match(job("build"), /needs.coverage.result == 'success'/);
+  });
+}
