@@ -26,7 +26,7 @@ template	sha256	codec	removed	added
 .github/dependabot.yml	5195469a2d69d103dd19b867f73c4d37769072d5878ea3cb10dabbc324cd292c	.github/dependabot.yml	38	53
 .github/workflows/docs.yml	2dc7db8c5715662c7366d86f0305cbbb42ebff4c8232b2aba15651da461daa0f	-	-	-
 .github/workflows/links.yml	95ed77e9f180eb41b47d788a5009a86dfefe189509085128bb4fc6f13b76a212	.github/workflows/links.yml	91	18
-.github/workflows/release.yml	57770e84c5fa517a673fd5ec6737d5ad4471312f6459ee31b32415d33878b5e3	.github/workflows/csharp.yml	854	675
+.github/workflows/release.yml	57770e84c5fa517a673fd5ec6737d5ad4471312f6459ee31b32415d33878b5e3	.github/workflows/csharp.yml	854	677
 .github/workflows/rerun-infrastructure-failures.yml	df6771f07c747ff3990795b444f4724b43bace7fa070f1a2078bc1d75288d993	.github/workflows/rerun-unacquired.yml	32	36
 .github/workflows/security.yml	f0255b5a864bbb00167e321a6c9e0fc9c1a357572f8531def46a0bc53b3fc8bd	.github/workflows/security.yml	239	277
 .github/workflows/workflows.yml	48691a7a03233ec163c58145c8c4529569e88b8d4da9e167a57110eaf81cb8ad	.github/workflows/workflows.yml	71	72
@@ -302,7 +302,7 @@ scripts/check-web-archive.mjs	b019ef4300835d841d75047b10c56a7ac555a7680cf01bd270
 scripts/check-web-archive.test.mjs	21109fcf4bb1eac6e15d85c9c8be23c7801e473afffd426d7e546be113509529	-	-	-
 scripts/create-github-release.mjs	582c23a1d59c2869ca032a03db49f1007e0eddb4333eead3efc498a38b02de71	csharp/scripts/create-github-release.mjs	486	169
 scripts/create-github-release.test.mjs	0e819939de215fb5dc39e056925805d7ab85a87008a1e92868763630f9006567	-	-	-
-scripts/detect-code-changes.mjs	3a480aabc9904fa81d7bb9b701e6127288645336eabcb4fad8ee2581e559190a	csharp/scripts/detect-code-changes.mjs	83	163
+scripts/detect-code-changes.mjs	3a480aabc9904fa81d7bb9b701e6127288645336eabcb4fad8ee2581e559190a	csharp/scripts/detect-code-changes.mjs	83	165
 scripts/detect-code-changes.test.mjs	1c93c8186dc72fe7af1b7a24c919103dee4c7d936c7b15a6c2b31fd8b234f940	csharp/scripts/detect-code-changes.test.mjs	42	100
 scripts/docs-workflow-policy.test.mjs	26539408c714ead2fdd1894c0f4e2bcbe25a356636d6a017c22ca06df34a6dea	-	-	-
 scripts/download-retry.test.mjs	7895e3a97f5b888e3b5ee0c4bc12703e94d9b8a11e4b48d7fd435908926364d4	-	-	-

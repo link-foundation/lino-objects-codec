@@ -453,7 +453,7 @@ scripts/recheck-broken-links.mjs	f02cd3ae18cca50eef594d75996262ee0976f578f1a8cd0
 scripts/release-metadata.mjs	cc43dd14ddc30eb711e9c61ae33d0f9b968579398ab448f02af1965e4ae7f861	-	-	-
 scripts/release-naming.mjs	5a320be7308dfa44da8465d7c7506d6c0914e1f4e7ed060eb8af433ed28d04aa	-	-	-
 scripts/release-publication.mjs	63094cc02164874980a12fec2a7f120dd26fad7bf5fd8327f0c49f8bf006e8ef	-	-	-
-scripts/rerun-unacquired.mjs	ef407f92e2c6e44a577f726654fc9d39260be1f19765838b2abed77067a7b16c	scripts/rerun-unacquired.mjs	161	72
+scripts/rerun-unacquired.mjs	ef407f92e2c6e44a577f726654fc9d39260be1f19765838b2abed77067a7b16c	scripts/rerun-unacquired.mjs	167	86
 scripts/retry-install.sh	a1a2bb1d6719761453043f292aecfd83d902098c6ed7a6b9170999cc0d0efbda	-	-	-
 scripts/run-command.mjs	62ee543d4ff685e12f04a20c3dcfb40c9f54b59c437a3d1dae9799d29237a6de	-	-	-
 scripts/run-with-budget-warning.sh	b384dabca36319eb78ac400d625ccc8ca514f270779de15a629d0029a3464032	-	-	-
