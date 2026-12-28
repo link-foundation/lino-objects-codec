@@ -10,8 +10,9 @@ const PASSED = new Set(["success", "skipped", "neutral"]);
 function neverStarted(job) {
   return (
     (job?.conclusion === "cancelled" || job?.conclusion === "failure") &&
-    !job.runner_name &&
-    (job.steps ?? []).length === 0
+    job.runner_name === "" &&
+    Array.isArray(job.steps) &&
+    job.steps.length === 0
   );
 }
 
@@ -66,14 +67,17 @@ async function confirmAcquisitionFailures(request, repository, jobs) {
       continue;
     }
     for (let page = 1; ; page++) {
-      job.annotations = await request(
+      const annotations = await request(
         "GET",
         `/repos/${repository}/check-runs/${id}/annotations?per_page=100&page=${page}`,
       );
+      if (!Array.isArray(annotations))
+        throw new Error("Invalid check annotations");
+      job.annotations.push(...annotations);
       if (
-        !Array.isArray(job.annotations) ||
-        job.annotations.length < 100 ||
-        isUnacquired(job)
+        annotations.length < 100 ||
+        isUnacquired(job) ||
+        dependentDiagnostic(job)
       ) {
         break;
       }
@@ -108,9 +112,13 @@ export async function listJobs(request, { repository, runId, attempt }) {
       "GET",
       `/repos/${repository}/actions/runs/${runId}/attempts/${attempt}/jobs?per_page=100&page=${page}`,
     );
-    const batch = body?.jobs ?? [];
+    const batch = body?.jobs;
+    if (!Array.isArray(batch)) throw new Error("Invalid workflow jobs");
+
     jobs.push(...batch);
-    if (batch.length < 100 || jobs.length >= (body.total_count ?? 0)) {
+    if (batch.length < 100 || jobs.length >= body.total_count) {
+      if (jobs.length < body.total_count)
+        throw new Error("Incomplete workflow jobs");
       return jobs;
     }
   }

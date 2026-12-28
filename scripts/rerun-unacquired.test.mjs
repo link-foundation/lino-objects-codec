@@ -1,6 +1,11 @@
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { rerunUnacquired } from "./rerun-unacquired.mjs";
+import {
+  rerunUnacquired,
+  listJobs,
+  isUnacquired,
+} from "./rerun-unacquired.mjs";
 
 const missed = {
   conclusion: "cancelled",
@@ -57,6 +62,7 @@ test("never retry real failures, ambiguous cancellations, superseded or exhauste
   for (const options of [
     { jobs: [missed, { conclusion: "failure", steps: [{}] }] },
     { jobs: [{ ...missed, runner_name: "hosted" }] },
+    { jobs: [{ ...missed, steps: undefined }] },
     { annotation: "Cancelled by user" },
     { latest: 10 },
     { attempt: 3 },
@@ -93,4 +99,33 @@ test("only the expected downstream status failure can accompany a retry", async 
   assert.deepEqual(await replay({ jobs: [gate] }), []);
   gate.check_run_url = "/check-runs/55";
   assert.deepEqual(await replay({ jobs: [missed, gate] }), []);
+});
+
+test("both recorded macOS acquisition failures qualify", () => {
+  const read = (file) =>
+    readFileSync(
+      new URL(`../dev/log/issues/114/pulls/115/${file}`, import.meta.url),
+      "utf8",
+    );
+  for (const run of ["50027126731", "50027126794"]) {
+    const cancelled = read(`${run}.jobs`)
+      .split("\n")
+      .find((line) => line.endsWith("\tcancelled"));
+    const [id, name, conclusion] = cancelled.split("\t");
+    assert.ok(
+      isUnacquired({
+        ...JSON.parse(read(`${id}.json`)),
+        name,
+        conclusion,
+        annotations: JSON.parse(read(`${id}-annotations.json`)),
+      }),
+    );
+  }
+});
+
+test("incomplete job lists cannot prove a run is safe to retry", async () => {
+  await assert.rejects(
+    listJobs(() => ({ jobs: [missed], total_count: 2 }), {}),
+    /Incomplete/,
+  );
 });
