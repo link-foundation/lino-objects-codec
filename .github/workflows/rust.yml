@@ -307,7 +307,7 @@ jobs:
 
       - name: Run clippy
         working-directory: ./rust
-        run: cargo clippy --all-targets --all-features
+        run: cargo clippy --locked --all-targets --all-features -- -D warnings
 
       - name: Check file size limit
         working-directory: ./rust
@@ -376,15 +376,15 @@ jobs:
 
       - name: Run tests
         working-directory: ./rust
-        run: cargo test --all-features --verbose
+        run: cargo test --locked --all-features --verbose
 
       - name: Run doc tests
         working-directory: ./rust
-        run: cargo test --all-features --doc --verbose
+        run: cargo test --locked --all-features --doc --verbose
 
       - name: Run feature-disabled tests
         working-directory: ./rust
-        run: cargo test --no-default-features --verbose
+        run: cargo test --locked --no-default-features --verbose
 
       - name: Run examples
         working-directory: ./rust
@@ -445,11 +445,19 @@ jobs:
 
       - name: Build release
         working-directory: ./rust
-        run: cargo build --release
+        run: cargo build --locked --release
 
       - name: Package crate
         working-directory: ./rust
-        run: cargo package --list
+        run: |
+          cargo package --locked --list
+          cargo package --locked --no-verify
+          version=$(cargo metadata --locked --no-deps --format-version 1 | jq -er '.packages[] | select(.name == "lino-objects-codec").version')
+          archive="target/package/lino-objects-codec-$version.crate"
+          if [[ ! -s "$archive" ]] || (( $(stat -c %s "$archive") > 10485760 )); then
+            echo "::error::Expected a single nonempty crate within the 10 MiB template budget."
+            exit 1
+          fi
 
   # === AUTO RELEASE ===
   # Automatic release on push to main using changelog fragments
@@ -543,7 +551,7 @@ jobs:
       - name: Build release
         if: steps.release_check.outputs.should_release == 'true'
         working-directory: ./rust
-        run: cargo build --release
+        run: cargo build --locked --release
 
       # Issue #73, organization policy: trusted publishing (OIDC) first, the
       # token secret only as a fallback. The exchange fails while crates.io has
@@ -803,7 +811,7 @@ jobs:
       - name: Build release
         if: steps.version.outputs.version_committed == 'true' || steps.version.outputs.already_released == 'true'
         working-directory: ./rust
-        run: cargo build --release
+        run: cargo build --locked --release
 
       # Issue #73, organization policy: trusted publishing (OIDC) first, the
       # token secret only as a fallback. The exchange fails while crates.io has

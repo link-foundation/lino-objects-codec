@@ -362,7 +362,14 @@ jobs:
 
       - name: Check package
         working-directory: ./python
-        run: twine check dist/*
+        run: |
+          twine check dist/*
+          for file in dist/*.whl dist/*.tar.gz; do
+            if [[ ! -s "$file" ]] || (( $(stat -c %s "$file") > 99000000 )); then
+              echo "::error::Expected a nonempty PyPI distribution within the 99 MB template budget ($file)."
+              exit 1
+            fi
+          done
 
       # Exercise the built wheel on the oldest supported interpreter. A source
       # checkout can pass tests while its distribution metadata rejects installs.
@@ -680,7 +687,14 @@ jobs:
       - name: Check package
         if: steps.version.outputs.version_committed == 'true' || steps.version.outputs.already_released == 'true'
         working-directory: ./python
-        run: twine check dist/*
+        run: |
+          twine check dist/*
+          for file in dist/*.whl dist/*.tar.gz; do
+            if [[ ! -s "$file" ]] || (( $(stat -c %s "$file") > 99000000 )); then
+              echo "::error::Expected a nonempty PyPI distribution within the 99 MB template budget ($file)."
+              exit 1
+            fi
+          done
 
       - name: Read package name from pyproject.toml
         id: pkg
