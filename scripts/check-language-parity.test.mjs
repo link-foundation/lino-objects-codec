@@ -84,3 +84,15 @@ test("every declared language has a source path", () => {
     );
   }
 });
+
+test("NuGet locks are metadata even under src, but C# edits still count", () => {
+  const locks = [
+    "csharp/src/Lino.Objects.Codec/packages.lock.json",
+    "csharp/src/Lino.Objects.Codec/Lino.Objects.Codec.csproj",
+    "js/package-lock.json",
+    "python/requirements-dev.lock",
+    "rust/Cargo.lock",
+  ];
+  assert.deepEqual(analyzeParity(locks).changed, []);
+  assert.equal(analyzeParity([...locks, "csharp/src/Lino.Objects.Codec/ObjectCodec.cs"]).balanced, false);
+});
