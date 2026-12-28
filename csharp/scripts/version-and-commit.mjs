@@ -245,22 +245,22 @@ async function main() {
 
       console.log(`Remote version: ${remoteVersion}`);
 
-      // Check if there are changelog fragments to process
-      const fragments = getChangelogFragments();
-
-      if (fragments.length === 0) {
-        console.log('No changelog fragments to process and remote has advanced.');
-        console.log(
-          'Assuming version bump was already completed in a previous attempt.'
-        );
+      // A retry starts at the original dispatch SHA, which can still have
+      // changesets. Only resume the release commit directly following it.
+      const release = await $`git log -1 --format=%P:%s origin/main`.run({ capture: true });
+      if (remoteVersion && release.stdout.trim() === `${localHead}:csharp-v${remoteVersion}`) {
+        await $`git merge --ff-only origin/main`;
+        console.log(`Resuming release ${remoteVersion} from its version commit.`);
         setOutput('version_committed', 'false');
         setOutput('already_released', 'true');
         setOutput('new_version', remoteVersion);
         return;
-      } else {
-        console.log('Rebasing on remote main to incorporate changes...');
-        await $`git rebase origin/main`;
       }
+      if (remoteVersion !== getVersion() || getChangelogFragments().length === 0) {
+        throw new Error('Cannot identify the release commit. Check NuGet and dispatch from current main.');
+      }
+      console.log('Rebasing on remote main to incorporate changes...');
+      await $`git rebase origin/main`;
     }
 
     // Get current version before bump
