@@ -59,6 +59,11 @@ jobs:
       # to restore this .NET 11 graph. Trace the real locked builds instead of
       # accepting incomplete references or guessing monorepo build entrypoints.
       # Other languages retain an explicit buildless mode (issue #71).
+      # Manual compiler tracing requires a full database (github/codeql-action#4406).
+      - name: Select a full CodeQL database for C#
+        if: matrix.language == 'csharp'
+        run: echo "CODEQL_OVERLAY_DATABASE_MODE=none" >> "$GITHUB_ENV"
+
       - name: Initialize CodeQL
         uses: github/codeql-action/init@v4.39.7
         with:
@@ -76,6 +81,14 @@ jobs:
 
       - name: Analyze
         uses: github/codeql-action/analyze@v4.39.7
+        env:
+          CODEQL_ACTION_EXTRA_OPTIONS: >-
+            {"database":{"interpret-results":["--logdir=${{ github.workspace }}/codeql-results/interpreter"]}}
+        with:
+          output: codeql-results
+
+      - name: Reject findings and incomplete CodeQL analysis
+        run: python3 scripts/check_codeql_results.py codeql-results
 
   # `actions/dependency-review-action` was tried here first and fails with
   # "Dependency review is not supported on this repository. Please ensure that
@@ -128,7 +141,7 @@ jobs:
 
       - uses: actions/setup-node@v7.2.0
         with:
-          node-version: '26.15.0'
+          node-version: '26.15.1'
           package-manager-cache: false
 
       - name: Install locked release tools and npm
@@ -139,7 +152,7 @@ jobs:
 
       # Audit both committed npm trees, including private release tools.
       # npm's latest official bundle needs an upstream release. Only PRs may
-      # defer the two recorded findings; main fails with repair instructions.
+      # defer the recorded bundle findings; main fails with repair instructions.
       # The helper keeps enforcing application findings and all new advisories.
       - name: Test audit enforcement and the PR-only upstream deferral
         run: node --test scripts/audit-npm-locks.test.mjs
@@ -165,7 +178,7 @@ jobs:
           # The `stable` branch ref supplied this default; it is restated because
           # the action is hash-pinned to a master commit (issue #75: the stable
           # branch is rebuilt per release, so its old commits turn unreachable).
-          toolchain: '1.100.1'
+          toolchain: '1.101.0'
 
       - name: Install cargo-audit
         run: cargo install cargo-audit --version 0.23.0 --locked

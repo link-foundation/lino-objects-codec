@@ -96,6 +96,15 @@ for (const event of [
 test("new advisories, severities, bundle versions and nonbundled copies fail closed", () => {
   const mutations = [
     ({ report }) => {
+      report.vulnerabilities.npm.via = ["npm"];
+    },
+    ({ report }) => {
+      report.vulnerabilities.promzard.nodes = ["node_modules/npm"];
+    },
+    ({ report }) => {
+      report.vulnerabilities["postcss-selector-parser"].via = ["npm"];
+    },
+    ({ report }) => {
       report.vulnerabilities.glob.via[0].url =
         "https://github.com/advisories/GHSA-new";
     },

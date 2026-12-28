@@ -39,7 +39,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v7.2.0
         with:
-          node-version: '26.15.0'
+          node-version: '26.15.1'
           package-manager-cache: false
 
       - name: Install locked release tools and npm
@@ -50,3 +50,6 @@ jobs:
 
       - name: Run shared script tests
         run: node --test scripts/*.test.mjs
+
+      - name: Test CodeQL evidence checks
+        run: python3 -m unittest discover -s scripts -p 'test_codeql_results.py'
