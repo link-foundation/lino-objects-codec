@@ -41,7 +41,8 @@ export function analyzeParity(changedFiles) {
   );
   const changed = LANGUAGES.filter((language) =>
     language.sources.some((source) =>
-      normalized.some((file) => file.startsWith(source) && !file.endsWith(".csproj")),
+      normalized.some((file) => file.startsWith(source) && !file.endsWith(".csproj") &&
+        !(language.id === "csharp" && file.endsWith("/packages.lock.json"))),
     ),
   ).map((language) => language.id);
   const missing = LANGUAGES.filter(

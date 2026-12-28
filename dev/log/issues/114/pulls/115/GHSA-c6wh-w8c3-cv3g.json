@@ -1,0 +1,1 @@
+{"summary":"Glob: Absolute `ignore` pattern silently bypassed when `root`/`cwd` path contains braces","updated_at":"2026-12-21T16:27:01Z","vulnerabilities":[{"first_patched_version":"14.0.6","package":{"ecosystem":"npm","name":"glob"},"vulnerable_functions":[],"vulnerable_version_range":"\u003e= 14.0.0, \u003c 14.0.6"}],"withdrawn_at":null}

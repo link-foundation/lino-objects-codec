@@ -1,0 +1,44 @@
+✔ a change to every language is balanced (0.872167ms)
+✔ a change to only one language is not balanced (0.085625ms)
+✔ a change to three of four languages is not balanced (0.054333ms)
+✔ shared-only changes are balanced (nothing to enforce) (0.053084ms)
+✔ dependency-only updates do not count as library source (0.197041ms)
+✔ tests and examples do not count as library source (0.044292ms)
+✔ backslash and ./ prefixed paths are normalized (0.05ms)
+✔ every declared language has a source path (0.078708ms)
+✖ NuGet locks are metadata even under src, but C# edits still count (1.456209ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 8
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 44.661875
+
+✖ failing tests:
+
+test at scripts/check-language-parity.test.mjs:88:1
+✖ NuGet locks are metadata even under src, but C# edits still count (1.456209ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+  + [
+  +   'csharp'
+  + ]
+  - []
+
+      at TestContext.<anonymous> (file:///tmp/gh-issue-solver-1798461400425/scripts/check-language-parity.test.mjs:96:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:896:14)
+      at Test.run (node:internal/test_runner/test:1446:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1018:18)
+      at Test.postRun (node:internal/test_runner/test:1588:19)
+      at Test.run (node:internal/test_runner/test:1511:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1018:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'csharp' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

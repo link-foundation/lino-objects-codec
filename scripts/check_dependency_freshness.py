@@ -7,7 +7,7 @@ Put `# https://github.com/OWNER/REPO/issues/N` on a blocked manifest line;
 NuGet uses an XML comment. The issue must still be open. npm's JSON cannot
 carry comments, so npm dependencies have no exception mechanism.
 
-`--mode report` (or FRESHNESS_MODE=report) turns every finding into a
+`--mode report` (or FRESHNESS_MODE=report) turns version drift into a
 `::warning::` annotation and exits 0. A newer upstream release is a fact about
 the world, not about the commit, so only pull requests gate on it; pushes and
 the weekly schedule report (CI/CD best practice #17, issue #71).
@@ -486,7 +486,7 @@ def main(argv: list[str] | None = None) -> int:
         help="gate: exit 1 on findings (pull requests); report: warn and exit 0 (push, schedule)",
     )
     args = parser.parse_args(argv)
-    failures, registry = [], []
+    failures, registry, errors = [], [], []
     for dependency in declarations():
         try:
             current = latest(dependency.ecosystem, dependency.name)
@@ -501,17 +501,18 @@ def main(argv: list[str] | None = None) -> int:
             if error:
                 failures.append(error)
         except Exception as error:
-            failures.append(
+            errors.append(
                 f"{dependency.manifest}: cannot verify {dependency.name}: {error}"
             )
     if args.json:
         print(json.dumps(registry, indent=2))
-    if not failures:
+    if not failures and not errors:
         print(
             f"All {len(registry)} direct dependency declarations are current.",
             file=sys.stderr,
         )
-    return report(failures, args.mode)
+    drift = report(failures, args.mode)
+    return report(errors, "gate") or drift
 
 
 if __name__ == "__main__":

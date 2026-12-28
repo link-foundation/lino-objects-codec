@@ -6,6 +6,10 @@ on:
       - main
     paths:
       - 'rust/**'
+      - 'fixtures/**'
+      - 'scripts/simulate-fresh-merge.sh'
+      - 'scripts/wait-for-registry.mjs'
+      - 'scripts/release-notes.mjs'
       - 'package.json'
       - 'package-lock.json'
       - 'scripts/release-tools.mjs'
@@ -15,6 +19,10 @@ on:
     types: [opened, synchronize, reopened]
     paths:
       - 'rust/**'
+      - 'fixtures/**'
+      - 'scripts/simulate-fresh-merge.sh'
+      - 'scripts/wait-for-registry.mjs'
+      - 'scripts/release-notes.mjs'
       - 'package.json'
       - 'package-lock.json'
       - 'scripts/release-tools.mjs'
@@ -53,17 +61,46 @@ permissions:
   contents: read
 
 env:
+  GIT_CONFIG_COUNT: '1'
+  GIT_CONFIG_KEY_0: init.defaultBranch
+  GIT_CONFIG_VALUE_0: main
   CARGO_TERM_COLOR: always
   RUSTFLAGS: -Dwarnings
 
 jobs:
+  release-preflight:
+    name: Check rust release credentials
+    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.release_mode == 'instant')
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      # No checkout or package code runs with this permission. Registry
+      # authorization and anonymous readback are checked at publication.
+      - name: Verify GitHub can issue a publishing identity
+        env:
+          HAS_FALLBACK: ${{ secrets.CARGO_REGISTRY_TOKEN != '' || secrets.CARGO_TOKEN != '' }}
+        run: |
+          if [[ "$HAS_FALLBACK" == true ]]; then
+            echo "A registry credential is available. Registry authorization will be checked at publish time."
+            exit 0
+          fi
+          if [[ -z "$ACTIONS_ID_TOKEN_REQUEST_URL" || -z "$ACTIONS_ID_TOKEN_REQUEST_TOKEN" ]]; then
+            echo "::error::Allow id-token write for trusted publishing in this workflow."
+            exit 1
+          fi
+          curl --fail --silent --show-error --output /dev/null \
+            -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL"
+
   # === DETECT CHANGES - determines which jobs should run ===
   detect-changes:
     timeout-minutes: 10
     # Read-only check: a newer run supersedes this one.
     concurrency:
-      group: check-${{ github.workflow }}-${{ github.ref }}-detect-changes
-      cancel-in-progress: true
+      group: check-${{ github.workflow }}-${{ (github.event_name == 'pull_request' && github.event.action == 'synchronize' && github.ref) || github.run_id }}-detect-changes
+      cancel-in-progress: ${{ github.event_name == 'pull_request' && github.event.action == 'synchronize' }}
     name: Detect Changes
     runs-on: ubuntu-26.04
     if: github.event_name != 'workflow_dispatch'
@@ -83,7 +120,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v7.2.0
         with:
-          node-version: '26.15.0'
+          node-version: '26.15.1'
           package-manager-cache: false
 
       - name: Install locked release tools and npm
@@ -107,8 +144,8 @@ jobs:
     timeout-minutes: 10
     # Read-only check: a newer run supersedes this one.
     concurrency:
-      group: check-${{ github.workflow }}-${{ github.ref }}-changelog
-      cancel-in-progress: true
+      group: check-${{ github.workflow }}-${{ (github.event_name == 'pull_request' && github.event.action == 'synchronize' && github.ref) || github.run_id }}-changelog
+      cancel-in-progress: ${{ github.event_name == 'pull_request' && github.event.action == 'synchronize' }}
     name: Changelog Fragment Check
     runs-on: ubuntu-26.04
     needs: [detect-changes]
@@ -134,7 +171,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v7.2.0
         with:
-          node-version: '26.15.0'
+          node-version: '26.15.1'
           package-manager-cache: false
 
       - name: Install locked release tools and npm
@@ -158,8 +195,8 @@ jobs:
     timeout-minutes: 10
     # Read-only check: a newer run supersedes this one.
     concurrency:
-      group: check-${{ github.workflow }}-${{ github.ref }}-version-check
-      cancel-in-progress: true
+      group: check-${{ github.workflow }}-${{ (github.event_name == 'pull_request' && github.event.action == 'synchronize' && github.ref) || github.run_id }}-version-check
+      cancel-in-progress: ${{ github.event_name == 'pull_request' && github.event.action == 'synchronize' }}
     name: Version Modification Check
     runs-on: ubuntu-26.04
     if: github.event_name == 'pull_request'
@@ -172,7 +209,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v7.2.0
         with:
-          node-version: '26.15.0'
+          node-version: '26.15.1'
           package-manager-cache: false
 
       - name: Install locked release tools and npm
@@ -195,8 +232,8 @@ jobs:
     timeout-minutes: 20
     # Read-only check: a newer run supersedes this one.
     concurrency:
-      group: check-${{ github.workflow }}-${{ github.ref }}-lint
-      cancel-in-progress: true
+      group: check-${{ github.workflow }}-${{ (github.event_name == 'pull_request' && github.event.action == 'synchronize' && github.ref) || github.run_id }}-lint
+      cancel-in-progress: ${{ github.event_name == 'pull_request' && github.event.action == 'synchronize' }}
     name: Lint and Format Check
     runs-on: ubuntu-26.04
     needs: [detect-changes]
@@ -238,13 +275,13 @@ jobs:
           # The `stable` branch ref supplied this default; it is restated because
           # the action is hash-pinned to a master commit (issue #75: the stable
           # branch is rebuilt per release, so its old commits turn unreachable).
-          toolchain: '1.100.1'
+          toolchain: '1.101.0'
           components: rustfmt, clippy
 
       - name: Setup Node.js
         uses: actions/setup-node@v7.2.0
         with:
-          node-version: '26.15.0'
+          node-version: '26.15.1'
           package-manager-cache: false
 
       - name: Install locked release tools and npm
@@ -270,7 +307,7 @@ jobs:
 
       - name: Run clippy
         working-directory: ./rust
-        run: cargo clippy --all-targets --all-features
+        run: cargo clippy --locked --all-targets --all-features -- -D warnings
 
       - name: Check file size limit
         working-directory: ./rust
@@ -286,17 +323,19 @@ jobs:
     timeout-minutes: 45
     # Read-only check: a newer run supersedes this one.
     concurrency:
-      group: check-${{ github.workflow }}-${{ github.ref }}-test-${{ matrix.os }}
-      cancel-in-progress: true
+      group: check-${{ github.workflow }}-${{ (github.event_name == 'pull_request' && github.event.action == 'synchronize' && github.ref) || github.run_id }}-test-${{ matrix.os }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' && github.event.action == 'synchronize' }}
     name: Test (Rust on ${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     needs: [detect-changes, changelog]
     # Run if: push event, OR changelog succeeded, OR changelog was skipped (docs-only PR)
     if: ${{ !cancelled() && (github.event_name == 'push' || github.event_name == 'workflow_dispatch' || needs.changelog.result == 'success' || needs.changelog.result == 'skipped') }}
+    # Use the separate Intel pool on PRs and retries during hosted arm64
+    # shortages. Keep native Apple Silicon on first main and manual runs.
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-26.04, macos-26, windows-2025]
+        os: [ubuntu-26.04, "${{ (github.event_name == 'pull_request' || github.run_attempt > 1) && 'macos-26-intel' || 'macos-26' }}", windows-2025]
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -322,7 +361,7 @@ jobs:
           # The `stable` branch ref supplied this default; it is restated because
           # the action is hash-pinned to a master commit (issue #75: the stable
           # branch is rebuilt per release, so its old commits turn unreachable).
-          toolchain: '1.100.1'
+          toolchain: '1.101.0'
 
       - name: Cache cargo dependencies
         uses: actions/cache@v6.1.0
@@ -337,15 +376,15 @@ jobs:
 
       - name: Run tests
         working-directory: ./rust
-        run: cargo test --all-features --verbose
+        run: cargo test --locked --all-features --verbose
 
       - name: Run doc tests
         working-directory: ./rust
-        run: cargo test --all-features --doc --verbose
+        run: cargo test --locked --all-features --doc --verbose
 
       - name: Run feature-disabled tests
         working-directory: ./rust
-        run: cargo test --no-default-features --verbose
+        run: cargo test --locked --no-default-features --verbose
 
       - name: Run examples
         working-directory: ./rust
@@ -360,12 +399,12 @@ jobs:
     timeout-minutes: 30
     # Read-only check: a newer run supersedes this one.
     concurrency:
-      group: check-${{ github.workflow }}-${{ github.ref }}-build
-      cancel-in-progress: true
+      group: check-${{ github.workflow }}-${{ (github.event_name == 'pull_request' && github.event.action == 'synchronize' && github.ref) || github.run_id }}-build
+      cancel-in-progress: ${{ github.event_name == 'pull_request' && github.event.action == 'synchronize' }}
     name: Build Package
     runs-on: ubuntu-26.04
-    needs: [lint, test]
-    if: ${{ !cancelled() && needs.lint.result == 'success' && needs.test.result == 'success' }}
+    needs: [release-preflight, lint, test]
+    if: ${{ !cancelled() && (github.event_name == 'pull_request' || needs.release-preflight.result == 'success') && needs.lint.result == 'success' && needs.test.result == 'success' }}
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -391,7 +430,7 @@ jobs:
           # The `stable` branch ref supplied this default; it is restated because
           # the action is hash-pinned to a master commit (issue #75: the stable
           # branch is rebuilt per release, so its old commits turn unreachable).
-          toolchain: '1.100.1'
+          toolchain: '1.101.0'
 
       - name: Cache cargo dependencies
         uses: actions/cache@v6.1.0
@@ -406,11 +445,19 @@ jobs:
 
       - name: Build release
         working-directory: ./rust
-        run: cargo build --release
+        run: cargo build --locked --release
 
       - name: Package crate
         working-directory: ./rust
-        run: cargo package --list
+        run: |
+          cargo package --locked --list
+          cargo package --locked --no-verify
+          version=$(cargo metadata --locked --no-deps --format-version 1 | jq -er '.packages[] | select(.name == "lino-objects-codec").version')
+          archive="target/package/lino-objects-codec-$version.crate"
+          if [[ ! -s "$archive" ]] || (( $(stat -c %s "$archive") > 10485760 )); then
+            echo "::error::Expected a single nonempty crate within the 10 MiB template budget."
+            exit 1
+          fi
 
   # === AUTO RELEASE ===
   # Automatic release on push to main using changelog fragments
@@ -424,13 +471,13 @@ jobs:
       cancel-in-progress: false
       queue: max
     name: Auto Release
-    needs: [lint, test, build]
+    needs: [release-preflight, lint, test, build]
     if: >-
       ${{
       !cancelled() &&
       github.event_name == 'push' &&
       github.ref == 'refs/heads/main' &&
-      needs.build.result == 'success'
+      needs.release-preflight.result == 'success' && needs.build.result == 'success'
       }}
     runs-on: ubuntu-26.04
     permissions:
@@ -453,12 +500,12 @@ jobs:
           # The `stable` branch ref supplied this default; it is restated because
           # the action is hash-pinned to a master commit (issue #75: the stable
           # branch is rebuilt per release, so its old commits turn unreachable).
-          toolchain: '1.100.1'
+          toolchain: '1.101.0'
 
       - name: Setup Node.js
         uses: actions/setup-node@v7.2.0
         with:
-          node-version: '26.15.0'
+          node-version: '26.15.1'
           package-manager-cache: false
 
       - name: Install locked release tools and npm
@@ -504,7 +551,7 @@ jobs:
       - name: Build release
         if: steps.release_check.outputs.should_release == 'true'
         working-directory: ./rust
-        run: cargo build --release
+        run: cargo build --locked --release
 
       # Issue #73, organization policy: trusted publishing (OIDC) first, the
       # token secret only as a fallback. The exchange fails while crates.io has
@@ -531,7 +578,7 @@ jobs:
           if [ "$TRUSTED_PUBLISHING" = success ]; then
             echo "Publishing with a crates.io trusted publishing (OIDC) token."
           else
-            echo "::warning title=crates.io trusted publishing unavailable::OIDC token exchange outcome: ${TRUSTED_PUBLISHING:-skipped}. Falling back to the CARGO_REGISTRY_TOKEN / CARGO_TOKEN secret. To publish without a long-lived token, register the trusted publisher at ${SETTINGS} (Trusted Publishing -> Add -> GitHub: ${PUBLISHER})."
+            echo "::notice title=Using crates.io fallback::OIDC token exchange outcome: ${TRUSTED_PUBLISHING:-skipped}. Falling back to the CARGO_REGISTRY_TOKEN / CARGO_TOKEN secret. To publish without a long-lived token, register the trusted publisher at ${SETTINGS} (Trusted Publishing -> Add -> GitHub: ${PUBLISHER})."
           fi
           if [ -z "$CARGO_REGISTRY_TOKEN" ]; then
             echo "::error title=crates.io credentials missing::Cannot publish to crates.io: trusted publishing is unavailable and no token secret is set."
@@ -629,6 +676,14 @@ jobs:
           VERSION: ${{ steps.current_version.outputs.version }}
         run: node scripts/verify-published-crate.mjs --version "${VERSION}" --consumer
 
+      # Keep the successful token-backed publication and all readbacks. A
+      # failed exchange still needs an owner to restore trusted publishing.
+      - name: Check crates.io trusted publishing configuration
+        if: github.ref == 'refs/heads/main' && steps.crates_auth.outcome == 'failure'
+        run: |
+          echo "::error title=Trusted publishing needs attention::The release used a fallback token. Check the exchange failure above. For missing configuration, register GitHub owner link-foundation, repository lino-objects-codec, workflow rust.yml, no environment at https://crates.io/crates/lino-objects-codec/settings. Do not republish the version."
+          exit 1
+
   # === RELEASE PENDING GUARD ===
   # Issue #84: the push that merged the links-notation 0.31 migration never
   # released it. GitHub could not acquire a macOS runner ("The job was not
@@ -694,13 +749,13 @@ jobs:
       cancel-in-progress: false
       queue: max
     name: Instant Release
-    needs: [lint, test, build]
+    needs: [release-preflight, lint, test, build]
     if: >-
       ${{
       !cancelled() &&
       github.event_name == 'workflow_dispatch' &&
       github.event.inputs.release_mode == 'instant' &&
-      needs.build.result == 'success'
+      needs.release-preflight.result == 'success' && needs.build.result == 'success'
       }}
     runs-on: ubuntu-26.04
     permissions:
@@ -723,12 +778,12 @@ jobs:
           # The `stable` branch ref supplied this default; it is restated because
           # the action is hash-pinned to a master commit (issue #75: the stable
           # branch is rebuilt per release, so its old commits turn unreachable).
-          toolchain: '1.100.1'
+          toolchain: '1.101.0'
 
       - name: Setup Node.js
         uses: actions/setup-node@v7.2.0
         with:
-          node-version: '26.15.0'
+          node-version: '26.15.1'
           package-manager-cache: false
 
       - name: Install locked release tools and npm
@@ -756,7 +811,7 @@ jobs:
       - name: Build release
         if: steps.version.outputs.version_committed == 'true' || steps.version.outputs.already_released == 'true'
         working-directory: ./rust
-        run: cargo build --release
+        run: cargo build --locked --release
 
       # Issue #73, organization policy: trusted publishing (OIDC) first, the
       # token secret only as a fallback. The exchange fails while crates.io has
@@ -783,7 +838,7 @@ jobs:
           if [ "$TRUSTED_PUBLISHING" = success ]; then
             echo "Publishing with a crates.io trusted publishing (OIDC) token."
           else
-            echo "::warning title=crates.io trusted publishing unavailable::OIDC token exchange outcome: ${TRUSTED_PUBLISHING:-skipped}. Falling back to the CARGO_REGISTRY_TOKEN / CARGO_TOKEN secret. To publish without a long-lived token, register the trusted publisher at ${SETTINGS} (Trusted Publishing -> Add -> GitHub: ${PUBLISHER})."
+            echo "::notice title=Using crates.io fallback::OIDC token exchange outcome: ${TRUSTED_PUBLISHING:-skipped}. Falling back to the CARGO_REGISTRY_TOKEN / CARGO_TOKEN secret. To publish without a long-lived token, register the trusted publisher at ${SETTINGS} (Trusted Publishing -> Add -> GitHub: ${PUBLISHER})."
           fi
           if [ -z "$CARGO_REGISTRY_TOKEN" ]; then
             echo "::error title=crates.io credentials missing::Cannot publish to crates.io: trusted publishing is unavailable and no token secret is set."
@@ -868,6 +923,14 @@ jobs:
           NEW_VERSION: ${{ steps.version.outputs.new_version }}
         run: node scripts/verify-published-crate.mjs --version "${NEW_VERSION}" --consumer
 
+      # Keep the successful token-backed publication and all readbacks. A
+      # failed exchange still needs an owner to restore trusted publishing.
+      - name: Check crates.io trusted publishing configuration
+        if: github.ref == 'refs/heads/main' && steps.crates_auth.outcome == 'failure'
+        run: |
+          echo "::error title=Trusted publishing needs attention::The release used a fallback token. Check the exchange failure above. For missing configuration, register GitHub owner link-foundation, repository lino-objects-codec, workflow rust.yml, no environment at https://crates.io/crates/lino-objects-codec/settings. Do not republish the version."
+          exit 1
+
   # === MANUAL CHANGELOG PR ===
   changelog-pr:
     timeout-minutes: 20
@@ -895,7 +958,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v7.2.0
         with:
-          node-version: '26.15.0'
+          node-version: '26.15.1'
           package-manager-cache: false
 
       - name: Install locked release tools and npm
@@ -947,3 +1010,19 @@ jobs:
             1. Review the changelog fragment in this PR
             2. Merge this PR to main
             3. The automated release workflow will publish to crates.io and create a GitHub release
+
+  pipeline-status:
+    name: Pipeline Status
+    if: ${{ !cancelled() }}
+    needs: [release-preflight, detect-changes, changelog, version-check, lint, test, build, auto-release, release-pending, manual-release, changelog-pr]
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    steps:
+      - name: Require successful checks
+        env:
+          RESULTS: ${{ toJSON(needs.*.result) }}
+        run: |
+          if ! jq -e 'length > 0 and all(.[]; . == "success" or . == "skipped")' <<< "$RESULTS"; then
+            echo "::error title=Pipeline incomplete::A dependency failed or was cancelled. Inspect the workflow jobs."
+            exit 1
+          fi

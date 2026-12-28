@@ -15,6 +15,7 @@ from check_dependency_freshness import (
     check,
     declarations,
     latest,
+    main,
     manifest_blocker,
     report,
 )
@@ -355,6 +356,17 @@ class DependencyFreshnessTests(unittest.TestCase):
         tools = {d.name: d.version for d in deps if d.ecosystem == "github-tools"}
         self.assertEqual(set(tools), {name for _, _, name in TOOLS})
         self.assertTrue(all(tools.values()))
+
+    def test_report_mode_cannot_turn_an_unavailable_registry_green(self):
+        with (
+            patch("check_dependency_freshness.declarations", return_value=[
+                Dependency("npm", "example", "1.0.0", "package.json")
+            ]),
+            patch("check_dependency_freshness.latest", side_effect=OSError("offline")),
+            contextlib.redirect_stderr(io.StringIO()) as err,
+        ):
+            self.assertEqual(main(["--mode", "report"]), 1)
+            self.assertIn("cannot verify example", err.getvalue())
 
     def test_report_mode_warns_instead_of_failing(self):
         # Issue #71: a newer upstream release made every push to main red.

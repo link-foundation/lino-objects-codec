@@ -8,7 +8,9 @@
 import { readFileSync, readdirSync, statSync } from 'fs';
 import { join, relative, extname } from 'path';
 
-const MAX_LINES = 2000;
+const MAX_LINES = 1500;
+// Grandfather the existing library without allowing it to grow.
+const ceilings = new Map([[join('src', 'lib.rs'), 1692]]);
 const FILE_EXTENSIONS = ['.rs'];
 const EXCLUDE_PATTERNS = ['target', '.git', 'node_modules'];
 
@@ -58,7 +60,7 @@ function findRustFiles(directory) {
  */
 function countLines(filePath) {
   const content = readFileSync(filePath, 'utf-8');
-  return content.split('\n').length;
+  return content.split('\n').length - Number(content.endsWith('\n'));
 }
 
 try {
@@ -70,10 +72,12 @@ try {
 
   for (const file of files) {
     const lineCount = countLines(file);
-    if (lineCount > MAX_LINES) {
+    const limit = ceilings.get(relative(cwd, file)) ?? MAX_LINES;
+    if (lineCount > limit) {
       violations.push({
         file: relative(cwd, file),
         lines: lineCount,
+        limit,
       });
     }
   }
@@ -85,7 +89,7 @@ try {
     console.log('Found files exceeding the line limit:\n');
     for (const violation of violations) {
       console.log(
-        `  ${violation.file}: ${violation.lines} lines (exceeds ${MAX_LINES})`
+        `  ${violation.file}: ${violation.lines} lines (exceeds ${violation.limit})`
       );
     }
     console.log(`\nPlease refactor these files to be under ${MAX_LINES} lines\n`);

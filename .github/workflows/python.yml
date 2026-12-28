@@ -6,11 +6,19 @@ on:
       - main
     paths:
       - 'python/**'
+      - 'fixtures/**'
+      - 'codecov.yml'
+      - 'scripts/simulate-fresh-merge.sh'
+      - 'scripts/wait-for-registry.mjs'
       - '.github/workflows/python.yml'
   pull_request:
     types: [opened, synchronize, reopened]
     paths:
       - 'python/**'
+      - 'fixtures/**'
+      - 'codecov.yml'
+      - 'scripts/simulate-fresh-merge.sh'
+      - 'scripts/wait-for-registry.mjs'
       - '.github/workflows/python.yml'
   workflow_dispatch:
     inputs:
@@ -41,7 +49,38 @@ on:
 permissions:
   contents: read
 
+env:
+  GIT_CONFIG_COUNT: '1'
+  GIT_CONFIG_KEY_0: init.defaultBranch
+  GIT_CONFIG_VALUE_0: main
+
 jobs:
+  release-preflight:
+    name: Check python release credentials
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      # No checkout or package code runs with this permission. Registry
+      # authorization and anonymous readback are checked at publication.
+      - name: Verify GitHub can issue a publishing identity
+        env:
+          HAS_FALLBACK: ${{ secrets.PYPI_API_TOKEN != '' && !inputs.publish_current }}
+        run: |
+          if [[ "$HAS_FALLBACK" == true ]]; then
+            echo "A registry credential is available. Registry authorization will be checked at publish time."
+            exit 0
+          fi
+          if [[ -z "$ACTIONS_ID_TOKEN_REQUEST_URL" || -z "$ACTIONS_ID_TOKEN_REQUEST_TOKEN" ]]; then
+            echo "::error::Allow id-token write for trusted publishing in this workflow."
+            exit 1
+          fi
+          curl --fail --silent --show-error --output /dev/null \
+            -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL"
+
   # REQUIRED CI CHECKS - All must pass before release
   # These jobs ensure code quality and tests pass before any release
 
@@ -55,8 +94,8 @@ jobs:
     timeout-minutes: 10
     # Read-only check: a newer run supersedes this one.
     concurrency:
-      group: check-${{ github.workflow }}-${{ github.ref }}-detect-changes
-      cancel-in-progress: true
+      group: check-${{ github.workflow }}-${{ (github.event_name == 'pull_request' && github.event.action == 'synchronize' && github.ref) || github.run_id }}-detect-changes
+      cancel-in-progress: ${{ github.event_name == 'pull_request' && github.event.action == 'synchronize' }}
     name: Detect Changes
     runs-on: ubuntu-26.04
     if: github.event_name != 'workflow_dispatch'
@@ -91,8 +130,8 @@ jobs:
     timeout-minutes: 15
     # Read-only check: a newer run supersedes this one.
     concurrency:
-      group: check-${{ github.workflow }}-${{ github.ref }}-lint
-      cancel-in-progress: true
+      group: check-${{ github.workflow }}-${{ (github.event_name == 'pull_request' && github.event.action == 'synchronize' && github.ref) || github.run_id }}-lint
+      cancel-in-progress: ${{ github.event_name == 'pull_request' && github.event.action == 'synchronize' }}
     name: Lint and Format Check
     runs-on: ubuntu-26.04
     needs: [detect-changes]
@@ -165,8 +204,8 @@ jobs:
     timeout-minutes: 30
     # Read-only check: a newer run supersedes this one.
     concurrency:
-      group: check-${{ github.workflow }}-${{ github.ref }}-test-${{ matrix.os }}-${{ matrix.python }}
-      cancel-in-progress: true
+      group: check-${{ github.workflow }}-${{ (github.event_name == 'pull_request' && github.event.action == 'synchronize' && github.ref) || github.run_id }}-test-${{ matrix.os }}-${{ matrix.python }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' && github.event.action == 'synchronize' }}
     name: Test (Python ${{ matrix.python }} on ${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     needs: [detect-changes]
@@ -183,13 +222,15 @@ jobs:
       needs.detect-changes.outputs.workflow-changed == 'true'
       )
       }}
+    # Use the separate Intel pool on PRs and retries during hosted arm64
+    # shortages. Keep native Apple Silicon on first main and manual runs.
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-26.04]
         python: ['3.11', '3.12', '3.13', '3.14', '3.15']
         include:
-          - os: macos-26
+          - os: "${{ (github.event_name == 'pull_request' || github.run_attempt > 1) && 'macos-26-intel' || 'macos-26' }}"
             python: '3.15'
           - os: windows-2025
             python: '3.15'
@@ -230,12 +271,45 @@ jobs:
 
       # One upload per commit: the matrix legs produce identical coverage for a
       # pure-Python package, so use the latest interpreter on Linux.
-      - name: Upload coverage to Codecov
+      - name: Verify Cobertura report
+        id: coverage
         if: matrix.os == 'ubuntu-26.04' && matrix.python == '3.15'
-        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        env:
+          HAS_TOKEN: ${{ secrets.CODECOV_TOKEN != '' }}
+        run: |
+          report=(python/coverage.xml)
+          test "${#report[@]}" = 1 && test -s "${report[0]}" || exit 1
+          python3 -c 'import sys, xml.etree.ElementTree as ET; sys.exit(ET.parse(sys.argv[1]).find(".//line") is None)' "${report[0]}"
+          echo "path=${report[0]}" >> "$GITHUB_OUTPUT"
+          echo "authorized=$HAS_TOKEN" >> "$GITHUB_OUTPUT"
+
+      - name: Retain coverage
+        if: matrix.os == 'ubuntu-26.04' && matrix.python == '3.15'
+        uses: actions/upload-artifact@v7.0.2
         with:
-          files: ./python/coverage.xml
-          fail_ci_if_error: false
+          name: python-coverage
+          path: ${{ steps.coverage.outputs.path }}
+          if-no-files-found: error
+
+      - name: Explain missing Codecov credentials
+        if: steps.coverage.outputs.authorized == 'false'
+        run: |
+          if [[ "$GITHUB_REF" == refs/heads/main ]]; then
+            echo "::error::Set CODECOV_TOKEN in Actions secrets to upload python coverage."
+            exit 1
+          fi
+          echo "::notice::CODECOV_TOKEN unavailable. See the python-coverage artifact."
+
+      - name: Upload coverage to Codecov
+        if: steps.coverage.outputs.authorized == 'true'
+        uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
+        timeout-minutes: 5
+        with:
+          files: ${{ steps.coverage.outputs.path }}
+          disable_search: true
+          flags: python
+          plugins: noop
+          fail_ci_if_error: true
           token: ${{ secrets.CODECOV_TOKEN }}
 
   # Build package - only runs if lint and test pass
@@ -243,16 +317,16 @@ jobs:
     timeout-minutes: 20
     # Read-only check: a newer run supersedes this one.
     concurrency:
-      group: check-${{ github.workflow }}-${{ github.ref }}-build
-      cancel-in-progress: true
+      group: check-${{ github.workflow }}-${{ (github.event_name == 'pull_request' && github.event.action == 'synchronize' && github.ref) || github.run_id }}-build
+      cancel-in-progress: ${{ github.event_name == 'pull_request' && github.event.action == 'synchronize' }}
     name: Build Package
     runs-on: ubuntu-26.04
-    needs: [lint, test]
+    needs: [release-preflight, lint, test]
     # Skipped together with lint and test when nothing relevant changed.
     if: >-
       ${{
       !cancelled() &&
-      needs.lint.result == 'success' &&
+      (github.event_name == 'pull_request' || needs.release-preflight.result == 'success') && needs.lint.result == 'success' &&
       needs.test.result == 'success'
       }}
     steps:
@@ -290,7 +364,14 @@ jobs:
 
       - name: Check package
         working-directory: ./python
-        run: twine check dist/*
+        run: |
+          twine check dist/*
+          for file in dist/*.whl dist/*.tar.gz; do
+            if [[ ! -s "$file" ]] || (( $(stat -c %s "$file") > 99000000 )); then
+              echo "::error::Expected a nonempty PyPI distribution within the 99 MB template budget ($file)."
+              exit 1
+            fi
+          done
 
       # Exercise the built wheel on the oldest supported interpreter. A source
       # checkout can pass tests while its distribution metadata rejects installs.
@@ -303,6 +384,7 @@ jobs:
       - name: Upload artifacts
         uses: actions/upload-artifact@v7.0.2
         with:
+          if-no-files-found: error
           name: dist
           path: python/dist/
 
@@ -311,8 +393,8 @@ jobs:
     timeout-minutes: 10
     # Read-only check: a newer run supersedes this one.
     concurrency:
-      group: check-${{ github.workflow }}-${{ github.ref }}-changelog
-      cancel-in-progress: true
+      group: check-${{ github.workflow }}-${{ (github.event_name == 'pull_request' && github.event.action == 'synchronize' && github.ref) || github.run_id }}-changelog
+      cancel-in-progress: ${{ github.event_name == 'pull_request' && github.event.action == 'synchronize' }}
     name: Changelog Fragment Check
     runs-on: ubuntu-26.04
     if: github.event_name == 'pull_request'
@@ -364,7 +446,7 @@ jobs:
       cancel-in-progress: false
       queue: max
     name: Auto Release
-    needs: [lint, test, build]
+    needs: [release-preflight, lint, test, build]
     # `!cancelled()` plus an explicit result check: detect-changes is skipped
     # on workflow_dispatch, and a skipped ancestor makes the implicit
     # `success()` skip this job even when lint, test and build passed (issue #71).
@@ -373,7 +455,7 @@ jobs:
       !cancelled() &&
       github.event_name == 'push' &&
       github.ref == 'refs/heads/main' &&
-      needs.build.result == 'success'
+      needs.release-preflight.result == 'success' && needs.build.result == 'success'
       }}
     runs-on: ubuntu-26.04
     permissions:
@@ -397,7 +479,7 @@ jobs:
         # release jobs need Node even though the package itself is Python.
         uses: actions/setup-node@v7.2.0
         with:
-          node-version: '26.15.0'
+          node-version: '26.15.1'
           # Release jobs never restore a cache: a cache written by any PR run
           # would otherwise feed files into the job that publishes (zizmor
           # cache-poisoning). Release tools are installed from the committed lockfile below.
@@ -530,7 +612,7 @@ jobs:
       cancel-in-progress: false
       queue: max
     name: Manual Release
-    needs: [lint, test, build]
+    needs: [release-preflight, lint, test, build]
     # `!cancelled()` plus an explicit result check: detect-changes is skipped
     # on workflow_dispatch, and a skipped ancestor makes the implicit
     # `success()` skip this job even when lint, test and build passed (issue #71).
@@ -539,7 +621,7 @@ jobs:
       !cancelled() &&
       github.event_name == 'workflow_dispatch' &&
       !inputs.publish_current &&
-      needs.build.result == 'success'
+      needs.release-preflight.result == 'success' && needs.build.result == 'success'
       }}
     runs-on: ubuntu-26.04
     permissions:
@@ -569,7 +651,7 @@ jobs:
         # The post-publish registry readback is a shared Node helper.
         uses: actions/setup-node@v7.2.0
         with:
-          node-version: '26.15.0'
+          node-version: '26.15.1'
           # Release jobs never restore a cache: a cache written by any PR run
           # would otherwise feed files into the job that publishes (zizmor
           # cache-poisoning). Release tools are installed from the committed lockfile below.
@@ -607,7 +689,14 @@ jobs:
       - name: Check package
         if: steps.version.outputs.version_committed == 'true' || steps.version.outputs.already_released == 'true'
         working-directory: ./python
-        run: twine check dist/*
+        run: |
+          twine check dist/*
+          for file in dist/*.whl dist/*.tar.gz; do
+            if [[ ! -s "$file" ]] || (( $(stat -c %s "$file") > 99000000 )); then
+              echo "::error::Expected a nonempty PyPI distribution within the 99 MB template budget ($file)."
+              exit 1
+            fi
+          done
 
       - name: Read package name from pyproject.toml
         id: pkg
@@ -683,13 +772,13 @@ jobs:
       group: main-writer-${{ github.repository }}
       cancel-in-progress: false
       queue: max
-    needs: [lint, test, build]
+    needs: [release-preflight, lint, test, build]
     if: >-
       ${{
       !cancelled() &&
       github.event_name == 'workflow_dispatch' &&
       inputs.publish_current &&
-      needs.build.result == 'success'
+      needs.release-preflight.result == 'success' && needs.build.result == 'success'
       }}
     runs-on: ubuntu-26.04
     permissions:
@@ -739,3 +828,19 @@ jobs:
           assert published['urls'], 'PyPI has no uploaded distributions'
           print(f"Verified {project['name']} {project['version']} on PyPI")
           PYTHON
+
+  pipeline-status:
+    name: Pipeline Status
+    if: ${{ !cancelled() }}
+    needs: [release-preflight, detect-changes, lint, test, build, changelog, auto-release, manual-release, publish-current]
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    steps:
+      - name: Require successful checks
+        env:
+          RESULTS: ${{ toJSON(needs.*.result) }}
+        run: |
+          if ! jq -e 'length > 0 and all(.[]; . == "success" or . == "skipped")' <<< "$RESULTS"; then
+            echo "::error title=Pipeline incomplete::A dependency failed or was cancelled. Inspect the workflow jobs."
+            exit 1
+          fi

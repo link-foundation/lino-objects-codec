@@ -6,6 +6,10 @@ on:
       - main
     paths:
       - 'js/**'
+      - 'fixtures/**'
+      - 'scripts/simulate-fresh-merge.sh'
+      - 'scripts/wait-for-registry.mjs'
+      - 'scripts/release-notes.mjs'
       - 'package.json'
       - 'package-lock.json'
       - 'scripts/release-tools.mjs'
@@ -14,6 +18,10 @@ on:
     types: [opened, synchronize, reopened]
     paths:
       - 'js/**'
+      - 'fixtures/**'
+      - 'scripts/simulate-fresh-merge.sh'
+      - 'scripts/wait-for-registry.mjs'
+      - 'scripts/release-notes.mjs'
       - 'package.json'
       - 'package-lock.json'
       - 'scripts/release-tools.mjs'
@@ -50,14 +58,39 @@ on:
 permissions:
   contents: read
 
+env:
+  GIT_CONFIG_COUNT: '1'
+  GIT_CONFIG_KEY_0: init.defaultBranch
+  GIT_CONFIG_VALUE_0: main
+
 jobs:
+  release-preflight:
+    name: Check js release credentials
+    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.release_mode == 'instant')
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      # No checkout or package code runs with this permission. Registry
+      # authorization and anonymous readback are checked at publication.
+      - name: Verify GitHub can issue a publishing identity
+        run: |
+          if [[ -z "$ACTIONS_ID_TOKEN_REQUEST_URL" || -z "$ACTIONS_ID_TOKEN_REQUEST_TOKEN" ]]; then
+            echo "::error::Allow id-token write for trusted publishing in this workflow."
+            exit 1
+          fi
+          curl --fail --silent --show-error --output /dev/null \
+            -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL"
+
   # === DETECT CHANGES - determines which jobs should run ===
   detect-changes:
     timeout-minutes: 10
     # Read-only check: a newer run supersedes this one.
     concurrency:
-      group: check-${{ github.workflow }}-${{ github.ref }}-detect-changes
-      cancel-in-progress: true
+      group: check-${{ github.workflow }}-${{ (github.event_name == 'pull_request' && github.event.action == 'synchronize' && github.ref) || github.run_id }}-detect-changes
+      cancel-in-progress: ${{ github.event_name == 'pull_request' && github.event.action == 'synchronize' }}
     name: Detect Changes
     runs-on: ubuntu-26.04
     if: github.event_name != 'workflow_dispatch'
@@ -89,8 +122,8 @@ jobs:
     timeout-minutes: 10
     # Read-only check: a newer run supersedes this one.
     concurrency:
-      group: check-${{ github.workflow }}-${{ github.ref }}-version-check
-      cancel-in-progress: true
+      group: check-${{ github.workflow }}-${{ (github.event_name == 'pull_request' && github.event.action == 'synchronize' && github.ref) || github.run_id }}-version-check
+      cancel-in-progress: ${{ github.event_name == 'pull_request' && github.event.action == 'synchronize' }}
     name: Check for Manual Version Changes
     runs-on: ubuntu-26.04
     if: github.event_name == 'pull_request'
@@ -113,8 +146,8 @@ jobs:
     timeout-minutes: 10
     # Read-only check: a newer run supersedes this one.
     concurrency:
-      group: check-${{ github.workflow }}-${{ github.ref }}-changeset-check
-      cancel-in-progress: true
+      group: check-${{ github.workflow }}-${{ (github.event_name == 'pull_request' && github.event.action == 'synchronize' && github.ref) || github.run_id }}-changeset-check
+      cancel-in-progress: ${{ github.event_name == 'pull_request' && github.event.action == 'synchronize' }}
     name: Check for Changesets
     runs-on: ubuntu-26.04
     needs: [detect-changes]
@@ -140,7 +173,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v7.2.0
         with:
-          node-version: '26.15.0'
+          node-version: '26.15.1'
           package-manager-cache: false
 
       - name: Install locked release tools and npm
@@ -171,8 +204,8 @@ jobs:
     timeout-minutes: 15
     # Read-only check: a newer run supersedes this one.
     concurrency:
-      group: check-${{ github.workflow }}-${{ github.ref }}-lint
-      cancel-in-progress: true
+      group: check-${{ github.workflow }}-${{ (github.event_name == 'pull_request' && github.event.action == 'synchronize' && github.ref) || github.run_id }}-lint
+      cancel-in-progress: ${{ github.event_name == 'pull_request' && github.event.action == 'synchronize' }}
     name: Lint and Format Check
     runs-on: ubuntu-26.04
     needs: [detect-changes]
@@ -210,7 +243,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v7.2.0
         with:
-          node-version: '26.15.0'
+          node-version: '26.15.1'
           package-manager-cache: false
 
       - name: Install locked release tools and npm
@@ -250,13 +283,15 @@ jobs:
     timeout-minutes: 30
     # Read-only check: a newer run supersedes this one.
     concurrency:
-      group: check-${{ github.workflow }}-${{ github.ref }}-test-${{ matrix.os }}-${{ matrix.node }}
-      cancel-in-progress: true
+      group: check-${{ github.workflow }}-${{ (github.event_name == 'pull_request' && github.event.action == 'synchronize' && github.ref) || github.run_id }}-test-${{ matrix.os }}-${{ matrix.node }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' && github.event.action == 'synchronize' }}
     name: Test (Node.js ${{ matrix.node }} on ${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     needs: [detect-changes, changeset-check]
     # Run if: push event, OR changeset-check succeeded, OR changeset-check was skipped (docs-only PR)
     if: ${{ !cancelled() && (github.event_name == 'push' || github.event_name == 'workflow_dispatch' || needs.changeset-check.result == 'success' || needs.changeset-check.result == 'skipped') }}
+    # Use the separate Intel pool on PRs and retries during hosted arm64
+    # shortages. Keep native Apple Silicon on first main and manual runs.
     strategy:
       fail-fast: false
       matrix:
@@ -265,7 +300,7 @@ jobs:
         # (js/scripts/consumer-engines.test.mjs checks this).
         node: ['22.0.0', '22', '24', '26']
         include:
-          - os: macos-26
+          - os: "${{ (github.event_name == 'pull_request' || github.run_attempt > 1) && 'macos-26-intel' || 'macos-26' }}"
             node: '26'
           - os: windows-2025
             node: '26'
@@ -291,7 +326,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v7.2.0
         with:
-          node-version: '26.15.0'
+          node-version: '26.15.1'
           package-manager-cache: false
 
       - name: Install locked release tools and npm
@@ -331,8 +366,8 @@ jobs:
     timeout-minutes: 15
     # Read-only check: a newer run supersedes this one.
     concurrency:
-      group: check-${{ github.workflow }}-${{ github.ref }}-consumer-install-${{ matrix.node }}
-      cancel-in-progress: true
+      group: check-${{ github.workflow }}-${{ (github.event_name == 'pull_request' && github.event.action == 'synchronize' && github.ref) || github.run_id }}-consumer-install-${{ matrix.node }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' && github.event.action == 'synchronize' }}
     name: Packed install (Node.js ${{ matrix.node }}, engine-strict)
     runs-on: ubuntu-26.04
     needs: [detect-changes, changeset-check]
@@ -368,7 +403,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v7.2.0
         with:
-          node-version: '26.15.0'
+          node-version: '26.15.1'
           package-manager-cache: false
 
       # Not added to PATH: the consumer steps below use the consumer's npm.
@@ -411,10 +446,10 @@ jobs:
       cancel-in-progress: false
       queue: max
     name: Release
-    needs: [lint, test, consumer-install]
+    needs: [release-preflight, lint, test, consumer-install]
     # Use !cancelled() so this job still runs when changeset-check was skipped
     # This is needed because lint/test jobs have a transitive dependency on changeset-check
-    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && github.event_name == 'push' && needs.lint.result == 'success' && needs.test.result == 'success' && needs.consumer-install.result == 'success' }}
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && github.event_name == 'push' && needs.release-preflight.result == 'success' && needs.lint.result == 'success' && needs.test.result == 'success' && needs.consumer-install.result == 'success' }}
     runs-on: ubuntu-26.04
     # Permissions required for npm OIDC trusted publishing
     permissions:
@@ -432,7 +467,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v7.2.0
         with:
-          node-version: '26.15.0'
+          node-version: '26.15.1'
           package-manager-cache: false
 
       - name: Install locked release tools and npm
@@ -501,14 +536,14 @@ jobs:
       cancel-in-progress: false
       queue: max
     name: Instant Release
-    needs: [lint, test, consumer-install]
+    needs: [release-preflight, lint, test, consumer-install]
     # Note: !cancelled() is required to evaluate the condition when dependencies may be skipped
     if: >-
       ${{
       !cancelled() &&
       github.event_name == 'workflow_dispatch' &&
       github.event.inputs.release_mode == 'instant' &&
-      needs.lint.result == 'success' &&
+      needs.release-preflight.result == 'success' && needs.lint.result == 'success' &&
       needs.test.result == 'success' &&
       needs.consumer-install.result == 'success'
       }}
@@ -529,7 +564,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v7.2.0
         with:
-          node-version: '26.15.0'
+          node-version: '26.15.1'
           package-manager-cache: false
 
       - name: Install locked release tools and npm
@@ -604,7 +639,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v7.2.0
         with:
-          node-version: '26.15.0'
+          node-version: '26.15.1'
           package-manager-cache: false
 
       - name: Install locked release tools and npm
@@ -655,3 +690,19 @@ jobs:
             2. Merge this PR to main
             3. The automated release workflow will create a version PR
             4. Merge the version PR to publish to npm and create a GitHub release
+
+  pipeline-status:
+    name: Pipeline Status
+    if: ${{ !cancelled() }}
+    needs: [release-preflight, detect-changes, version-check, changeset-check, lint, test, consumer-install, release, instant-release, changeset-pr]
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    steps:
+      - name: Require successful checks
+        env:
+          RESULTS: ${{ toJSON(needs.*.result) }}
+        run: |
+          if ! jq -e 'length > 0 and all(.[]; . == "success" or . == "skipped")' <<< "$RESULTS"; then
+            echo "::error title=Pipeline incomplete::A dependency failed or was cancelled. Inspect the workflow jobs."
+            exit 1
+          fi

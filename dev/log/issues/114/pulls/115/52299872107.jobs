@@ -1,0 +1,13 @@
+161743830078	Version Modification Check	success
+161743830556	Detect Changes	success
+161743831811	Create Changelog PR	skipped
+161744596055	Lint and Format Check	success
+161744596073	Changelog Fragment Check	success
+161745076914	Test (Rust on windows-2025)	success
+161745076957	Test (Rust on macos-26)	cancelled
+161745077006	Test (Rust on ubuntu-26.04)	success
+161755171118	Build Package	cancelled
+161755171596	Auto Release	cancelled
+161755171932	Release Pending Check	cancelled
+161755172235	Pipeline Status	cancelled
+161755172551	Instant Release	cancelled

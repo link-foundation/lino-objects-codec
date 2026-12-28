@@ -77,3 +77,9 @@ def test_markdown_is_excluded_anywhere_in_the_package() -> None:
     assert is_excluded_from_code_changes("docs/guide.md") is True
     assert is_excluded_from_code_changes("src/README.md") is True
     assert is_excluded_from_code_changes("src/codec.py") is False
+
+
+def test_shared_fixtures_trigger_checks_without_a_release() -> None:
+    outputs, _ = classify_changes(["fixtures/readable-format/cases.json"], "python/")
+    assert outputs["workflow-changed"] == "true"
+    assert outputs["any-code-changed"] == "false"

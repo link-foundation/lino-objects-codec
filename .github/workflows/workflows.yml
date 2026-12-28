@@ -20,6 +20,11 @@ on:
 permissions:
   contents: read
 
+env:
+  GIT_CONFIG_COUNT: '1'
+  GIT_CONFIG_KEY_0: init.defaultBranch
+  GIT_CONFIG_VALUE_0: main
+
 jobs:
   actionlint:
     name: Lint Workflows
@@ -27,8 +32,8 @@ jobs:
     timeout-minutes: 10
     # Read-only check: a newer run supersedes this one.
     concurrency:
-      group: check-${{ github.workflow }}-${{ github.ref }}-actionlint
-      cancel-in-progress: true
+      group: check-${{ github.workflow }}-${{ (github.event_name == 'pull_request' && github.event.action == 'synchronize' && github.ref) || github.run_id }}-actionlint
+      cancel-in-progress: ${{ github.event_name == 'pull_request' && github.event.action == 'synchronize' }}
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -65,8 +70,8 @@ jobs:
       # reads it from this line.
       ZIZMOR_VERSION: 1.33.1
     concurrency:
-      group: check-${{ github.workflow }}-${{ github.ref }}-zizmor
-      cancel-in-progress: true
+      group: check-${{ github.workflow }}-${{ (github.event_name == 'pull_request' && github.event.action == 'synchronize' && github.ref) || github.run_id }}-zizmor
+      cancel-in-progress: ${{ github.event_name == 'pull_request' && github.event.action == 'synchronize' }}
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -97,3 +102,19 @@ jobs:
           pipx run "zizmor==${ZIZMOR_VERSION}" --config .github/zizmor.yml \
             --persona pedantic --min-severity high --min-confidence high \
             .
+
+  pipeline-status:
+    name: Pipeline Status
+    if: ${{ !cancelled() }}
+    needs: [actionlint, zizmor]
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    steps:
+      - name: Require successful checks
+        env:
+          RESULTS: ${{ toJSON(needs.*.result) }}
+        run: |
+          if ! jq -e 'length > 0 and all(.[]; . == "success")' <<< "$RESULTS"; then
+            echo "::error title=Pipeline incomplete::A dependency failed or was cancelled. Inspect the workflow jobs."
+            exit 1
+          fi

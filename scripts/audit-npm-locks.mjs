@@ -9,6 +9,7 @@ const ROOT = fileURLToPath(new URL("../", import.meta.url));
 const UPSTREAM = [
   "https://github.com/npm/cli/issues/10299",
   "https://github.com/npm/cli/issues/10404",
+  "https://github.com/npm/cli/issues/10575",
 ];
 const advisory = (id) => `https://github.com/advisories/${id}`;
 /**
@@ -18,14 +19,24 @@ const advisory = (id) => `https://github.com/advisories/${id}`;
  */
 export const BUNDLED = new Map([
   [
+    "postcss-selector-parser",
+    {
+      version: "7.1.6",
+      advisories: ["GHSA-67xj-gfww-g738"],
+    },
+  ],
+  [
+    "promzard",
+    {
+      version: "4.0.0",
+      advisories: ["GHSA-fc4x-77cm-c82f"],
+    },
+  ],
+  [
     "glob",
     {
       version: "13.0.6",
-      advisories: [
-        "GHSA-3g3m-2fjr-6pw4",
-        "GHSA-qxr8-q827-836c",
-        "GHSA-c6wh-w8c3-cv3g",
-      ],
+      advisories: ["GHSA-3g3m-2fjr-6pw4", "GHSA-qxr8-q827-836c"],
     },
   ],
   [
@@ -75,7 +86,7 @@ const ADVISORIES = [...BUNDLED.values()].flatMap((entry) => [
 /** npm audit severities the deferral tolerates; critical always fails. */
 const DEFERRABLE_SEVERITIES = new Set(["moderate", "high"]);
 
-export const MANUAL_ACTION = `npm maintainers must publish a CLI with patched bundled glob/minimatch and tar 8 (${UPSTREAM.join(", ")}). A repository maintainer must then update npm in package.json, js/package.json devEngines (read by js/scripts/npm-version-helpers.mjs) and package-lock.json, remove this temporary deferral, and re-run Security. No repository secret or permission can repair the published bundle.`;
+export const MANUAL_ACTION = `npm maintainers must publish a CLI with patched bundled glob, minimatch, postcss-selector-parser, promzard and tar (${UPSTREAM.join(", ")}). A repository maintainer must then update npm in package.json, js/package.json devEngines (read by js/scripts/npm-version-helpers.mjs) and package-lock.json, remove this temporary deferral, and re-run Security. No repository secret or permission can repair the published bundle.`;
 
 /** Only the recorded advisories in the exact official npm bundle qualify. */
 export function isKnownNpmBundleReport(report, lock) {
@@ -98,9 +109,10 @@ export function isKnownNpmBundleReport(report, lock) {
   )
     return false;
   const seen = new Set();
-  for (const finding of findings) {
+  for (const [name, finding] of Object.entries(report.vulnerabilities)) {
     if (
       !finding ||
+      finding.name !== name ||
       !DEFERRABLE_SEVERITIES.has(finding.severity) ||
       !Array.isArray(finding.nodes) ||
       !Array.isArray(finding.via) ||
@@ -112,15 +124,18 @@ export function isKnownNpmBundleReport(report, lock) {
       !finding.nodes.every(
         (path) =>
           typeof path === "string" &&
-          (path === "node_modules/npm" ||
-            path.startsWith("node_modules/npm/")) &&
+          (name === "npm"
+            ? path === "node_modules/npm"
+            : path.startsWith("node_modules/npm/node_modules/") &&
+              path.endsWith(`/node_modules/${name}`) &&
+              lock.packages[path]?.inBundle === true) &&
           lock.packages[path],
       )
     )
       return false;
     for (const via of finding.via) {
       if (typeof via === "string") {
-        if (!report.vulnerabilities[via]) return false;
+        if (!Object.hasOwn(report.vulnerabilities, via)) return false;
       } else {
         if (!via || !BUNDLED.get(via.name)?.advisories.has(via.url))
           return false;
@@ -130,7 +145,18 @@ export function isKnownNpmBundleReport(report, lock) {
       }
     }
   }
-  return seen.size === ADVISORIES.length;
+  // Every propagated finding must lead to an actual advisory. A cycle of
+  // references alone is malformed evidence, even inside the official bundle.
+  const proven = new Set();
+  let previous;
+  do {
+    previous = proven.size;
+    for (const { name, via } of findings) {
+      if (via.some((entry) => typeof entry !== "string" || proven.has(entry)))
+        proven.add(name);
+    }
+  } while (proven.size > previous);
+  return proven.size === findings.length && seen.size === ADVISORIES.length;
 }
 
 /** Audit both trees even if one fails. Registry/CLI errors always fail closed. */
@@ -196,8 +222,8 @@ export function auditNpmLocks({
       // An unreadable/malformed lock cannot qualify; still audit the next tree.
     }
     if (knownBundle && eventName === "pull_request") {
-      const message = `PR-only deferral: npm 12.2.3's bundled glob, minimatch and tar advisories remain UNRESOLVED. Skipping enforcement only for these ${ADVISORIES.length} recorded upstream advisories and their npm-internal propagation. ${MANUAL_ACTION}`;
-      log(`::warning::${message}`);
+      const message = `PR-only deferral: npm 12.2.3's bundled ${[...BUNDLED.keys()].join(", ")} advisories remain UNRESOLVED. Skipping enforcement only for these ${ADVISORIES.length} recorded upstream advisories and their npm-internal propagation. ${MANUAL_ACTION}`;
+      log(`::notice::${message}`);
       if (summary)
         appendFileSync(summary, `\n${message}\n\n${ADVISORIES.join("\n\n")}\n`);
     } else {

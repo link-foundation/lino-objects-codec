@@ -1,0 +1,17 @@
+✔ a change to every language is balanced (1.040875ms)
+✔ a change to only one language is not balanced (0.107584ms)
+✔ a change to three of four languages is not balanced (0.062666ms)
+✔ shared-only changes are balanced (nothing to enforce) (0.06725ms)
+✔ dependency-only updates do not count as library source (0.06725ms)
+✔ tests and examples do not count as library source (0.04075ms)
+✔ backslash and ./ prefixed paths are normalized (0.076834ms)
+✔ every declared language has a source path (0.079666ms)
+✔ NuGet locks are metadata even under src, but C# edits still count (0.687458ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 41.938834

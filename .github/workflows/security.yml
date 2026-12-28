@@ -23,14 +23,19 @@ on:
 permissions:
   contents: read
 
+env:
+  GIT_CONFIG_COUNT: '1'
+  GIT_CONFIG_KEY_0: init.defaultBranch
+  GIT_CONFIG_VALUE_0: main
+
 jobs:
   codeql:
     name: CodeQL (${{ matrix.language }})
     runs-on: ubuntu-26.04
     timeout-minutes: 30
     concurrency:
-      group: check-${{ github.workflow }}-${{ github.ref }}-codeql-${{ matrix.language }}
-      cancel-in-progress: true
+      group: check-${{ github.workflow }}-${{ (github.event_name == 'pull_request' && github.event.action == 'synchronize' && github.ref) || github.run_id }}-codeql-${{ matrix.language }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' && github.event.action == 'synchronize' }}
     permissions:
       actions: read
       contents: read
@@ -59,6 +64,17 @@ jobs:
       # to restore this .NET 11 graph. Trace the real locked builds instead of
       # accepting incomplete references or guessing monorepo build entrypoints.
       # Other languages retain an explicit buildless mode (issue #71).
+      # Manual compiler tracing requires a full database (github/codeql-action#4406).
+      - name: Select a full CodeQL database for C#
+        if: matrix.language == 'csharp'
+        run: echo "CODEQL_OVERLAY_DATABASE_MODE=none" >> "$GITHUB_ENV"
+
+      - name: Select a complete Python installation for extraction
+        if: matrix.language == 'python'
+        uses: actions/setup-python@v7.1.0
+        with:
+          python-version: '3.15.3'
+
       - name: Initialize CodeQL
         uses: github/codeql-action/init@v4.39.7
         with:
@@ -76,20 +92,49 @@ jobs:
 
       - name: Analyze
         uses: github/codeql-action/analyze@v4.39.7
+        env:
+          CODEQL_ACTION_EXTRA_OPTIONS: >-
+            {"database":{"interpret-results":["--logdir=${{ github.workspace }}/codeql-results/interpreter"]}}
+        with:
+          output: codeql-results
 
-  # `actions/dependency-review-action` was tried here first and fails with
-  # "Dependency review is not supported on this repository. Please ensure that
-  # Dependency graph is enabled." That is a repository/organisation setting, not
-  # something a pull request can change, and a job that can only ever fail is
-  # worse than no job. The four ecosystem audits below cover the same ground
-  # with tools that work today; see dev/log/issues/41/pulls/42/ANALYSIS.md 9.7.
+      - name: Reject findings and incomplete CodeQL analysis
+        run: python3 scripts/check_codeql_results.py codeql-results
+
+  # The graph is a repository setting. Always run all four independent
+  # registry audits, including when a PR token cannot access the graph.
+  dependency-review:
+    name: Check dependency graph and review changes
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check graph access
+        id: graph
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before || github.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          mode=()
+          if [[ "$GITHUB_EVENT_NAME" != pull_request ]]; then mode=(--require); fi
+          bash scripts/check-dependency-graph.sh "$BASE_SHA" "$HEAD_SHA" "${mode[@]}"
+      - name: Review changed dependencies
+        if: github.event_name == 'pull_request' && steps.graph.outputs.enabled == 'true'
+        uses: actions/dependency-review-action@v5.0.1
+        with:
+          fail-on-severity: high
+
   nuget-audit:
     name: Audit NuGet dependencies
     runs-on: ubuntu-26.04
     timeout-minutes: 15
     concurrency:
-      group: check-${{ github.workflow }}-${{ github.ref }}-nuget-audit
-      cancel-in-progress: true
+      group: check-${{ github.workflow }}-${{ (github.event_name == 'pull_request' && github.event.action == 'synchronize' && github.ref) || github.run_id }}-nuget-audit
+      cancel-in-progress: ${{ github.event_name == 'pull_request' && github.event.action == 'synchronize' }}
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -119,8 +164,8 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     concurrency:
-      group: check-${{ github.workflow }}-${{ github.ref }}-npm-audit
-      cancel-in-progress: true
+      group: check-${{ github.workflow }}-${{ (github.event_name == 'pull_request' && github.event.action == 'synchronize' && github.ref) || github.run_id }}-npm-audit
+      cancel-in-progress: ${{ github.event_name == 'pull_request' && github.event.action == 'synchronize' }}
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -128,7 +173,7 @@ jobs:
 
       - uses: actions/setup-node@v7.2.0
         with:
-          node-version: '26.15.0'
+          node-version: '26.15.1'
           package-manager-cache: false
 
       - name: Install locked release tools and npm
@@ -139,7 +184,7 @@ jobs:
 
       # Audit both committed npm trees, including private release tools.
       # npm's latest official bundle needs an upstream release. Only PRs may
-      # defer the two recorded findings; main fails with repair instructions.
+      # defer the recorded bundle findings; main fails with repair instructions.
       # The helper keeps enforcing application findings and all new advisories.
       - name: Test audit enforcement and the PR-only upstream deferral
         run: node --test scripts/audit-npm-locks.test.mjs
@@ -152,8 +197,8 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 15
     concurrency:
-      group: check-${{ github.workflow }}-${{ github.ref }}-cargo-audit
-      cancel-in-progress: true
+      group: check-${{ github.workflow }}-${{ (github.event_name == 'pull_request' && github.event.action == 'synchronize' && github.ref) || github.run_id }}-cargo-audit
+      cancel-in-progress: ${{ github.event_name == 'pull_request' && github.event.action == 'synchronize' }}
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -165,25 +210,29 @@ jobs:
           # The `stable` branch ref supplied this default; it is restated because
           # the action is hash-pinned to a master commit (issue #75: the stable
           # branch is rebuilt per release, so its old commits turn unreachable).
-          toolchain: '1.100.1'
+          toolchain: '1.101.0'
 
       - name: Install cargo-audit
         run: cargo install cargo-audit --version 0.23.0 --locked
 
       - name: Audit every Rust lockfile
         run: |
+          git ls-files 'rust/Cargo.lock' 'experiments/**/Cargo.lock' > "$RUNNER_TEMP/locks"
+          test -s "$RUNNER_TEMP/locks"
+          failed=0
           while IFS= read -r lock; do
             echo "Auditing $lock"
-            cargo audit --file "$lock" --deny warnings
-          done < <(git ls-files 'rust/Cargo.lock' 'experiments/**/Cargo.lock')
+            cargo audit --file "$lock" --deny warnings || failed=1
+          done < "$RUNNER_TEMP/locks"
+          exit "$failed"
 
   pip-audit:
     name: Audit Python dependencies
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     concurrency:
-      group: check-${{ github.workflow }}-${{ github.ref }}-pip-audit
-      cancel-in-progress: true
+      group: check-${{ github.workflow }}-${{ (github.event_name == 'pull_request' && github.event.action == 'synchronize' && github.ref) || github.run_id }}-pip-audit
+      cancel-in-progress: ${{ github.event_name == 'pull_request' && github.event.action == 'synchronize' }}
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -215,8 +264,8 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     concurrency:
-      group: check-${{ github.workflow }}-${{ github.ref }}-secrets-scan
-      cancel-in-progress: true
+      group: check-${{ github.workflow }}-${{ (github.event_name == 'pull_request' && github.event.action == 'synchronize' && github.ref) || github.run_id }}-secrets-scan
+      cancel-in-progress: ${{ github.event_name == 'pull_request' && github.event.action == 'synchronize' }}
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -237,6 +286,9 @@ jobs:
             | tar xz gitleaks
           ./gitleaks version
 
+      - name: Test secret detection against synthetic session logs
+        run: bash scripts/test-gitleaks.sh
+
       # Scans the working tree and the full git history. Findings are redacted
       # so a real secret is never echoed into the public log (best practice #11:
       # "Never log environment variables or token values").
@@ -245,3 +297,19 @@ jobs:
 
       - name: Scan git history
         run: ./gitleaks git . --no-banner --redact --config .gitleaks.toml
+
+  pipeline-status:
+    name: Pipeline Status
+    if: ${{ !cancelled() }}
+    needs: [codeql, dependency-review, nuget-audit, npm-audit, cargo-audit, pip-audit, secrets-scan]
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    steps:
+      - name: Require successful checks
+        env:
+          RESULTS: ${{ toJSON(needs.*.result) }}
+        run: |
+          if ! jq -e 'length > 0 and all(.[]; . == "success")' <<< "$RESULTS"; then
+            echo "::error title=Pipeline incomplete::A dependency failed or was cancelled. Inspect the workflow jobs."
+            exit 1
+          fi

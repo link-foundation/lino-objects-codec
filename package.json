@@ -5,17 +5,17 @@
   "devEngines": {
     "runtime": {
       "name": "node",
-      "version": ">=26.15.0",
+      "version": ">=26.15.1",
       "onFail": "error"
     }
   },
   "devDependencies": {
-    "command-stream": "4.0.1",
+    "command-stream": "4.0.3",
     "lino-arguments": "0.4.1",
     "npm": "12.2.3"
   },
   "overrides": {
-    "links-notation": "0.33.0",
+    "links-notation": "0.36.0",
     "peggy": "5.1.1",
     "source-map-generator": "2.0.7",
     "semver": "7.8.6"

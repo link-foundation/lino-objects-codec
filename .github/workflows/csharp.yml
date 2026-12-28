@@ -6,6 +6,11 @@ on:
       - main
     paths:
       - 'csharp/**'
+      - 'fixtures/**'
+      - 'codecov.yml'
+      - 'scripts/simulate-fresh-merge.sh'
+      - 'scripts/wait-for-registry.mjs'
+      - 'scripts/release-notes.mjs'
       - 'package.json'
       - 'package-lock.json'
       - 'scripts/release-tools.mjs'
@@ -14,6 +19,11 @@ on:
     types: [opened, synchronize, reopened]
     paths:
       - 'csharp/**'
+      - 'fixtures/**'
+      - 'codecov.yml'
+      - 'scripts/simulate-fresh-merge.sh'
+      - 'scripts/wait-for-registry.mjs'
+      - 'scripts/release-notes.mjs'
       - 'package.json'
       - 'package-lock.json'
       - 'scripts/release-tools.mjs'
@@ -43,11 +53,31 @@ permissions:
   contents: read
 
 env:
+  GIT_CONFIG_COUNT: '1'
+  GIT_CONFIG_KEY_0: init.defaultBranch
+  GIT_CONFIG_VALUE_0: main
   DOTNET_NOLOGO: true
   DOTNET_CLI_TELEMETRY_OPTOUT: true
   DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
 
 jobs:
+  release-preflight:
+    name: Check csharp release credentials
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Require the NuGet credential before building
+        env:
+          HAS_KEY: ${{ secrets.NUGET_API_KEY != '' }}
+        run: |
+          if [[ "$HAS_KEY" != true ]]; then
+            echo "::error::Set NUGET_API_KEY in Actions secrets to publish Lino.Objects.Codec."
+            exit 1
+          fi
+
   # === CHANGE DETECTION ===
   # Template parity: the JavaScript and Rust pipelines gated their expensive
   # jobs on what actually changed, while Python and C# ran everything for a
@@ -58,8 +88,8 @@ jobs:
     timeout-minutes: 10
     # Read-only check: a newer run supersedes this one.
     concurrency:
-      group: check-${{ github.workflow }}-${{ github.ref }}-detect-changes
-      cancel-in-progress: true
+      group: check-${{ github.workflow }}-${{ (github.event_name == 'pull_request' && github.event.action == 'synchronize' && github.ref) || github.run_id }}-detect-changes
+      cancel-in-progress: ${{ github.event_name == 'pull_request' && github.event.action == 'synchronize' }}
     name: Detect Changes
     runs-on: ubuntu-26.04
     if: github.event_name != 'workflow_dispatch'
@@ -79,7 +109,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v7.2.0
         with:
-          node-version: '26.15.0'
+          node-version: '26.15.1'
           package-manager-cache: false
 
       - name: Install locked release tools and npm
@@ -102,8 +132,8 @@ jobs:
     timeout-minutes: 15
     # Read-only check: a newer run supersedes this one.
     concurrency:
-      group: check-${{ github.workflow }}-${{ github.ref }}-lint
-      cancel-in-progress: true
+      group: check-${{ github.workflow }}-${{ (github.event_name == 'pull_request' && github.event.action == 'synchronize' && github.ref) || github.run_id }}-lint
+      cancel-in-progress: ${{ github.event_name == 'pull_request' && github.event.action == 'synchronize' }}
     name: Lint and Format Check
     runs-on: ubuntu-26.04
     needs: [detect-changes]
@@ -149,7 +179,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v7.2.0
         with:
-          node-version: '26.15.0'
+          node-version: '26.15.1'
           package-manager-cache: false
 
       - name: Install locked release tools and npm
@@ -188,8 +218,8 @@ jobs:
     timeout-minutes: 30
     # Read-only check: a newer run supersedes this one.
     concurrency:
-      group: check-${{ github.workflow }}-${{ github.ref }}-test-${{ matrix.os }}
-      cancel-in-progress: true
+      group: check-${{ github.workflow }}-${{ (github.event_name == 'pull_request' && github.event.action == 'synchronize' && github.ref) || github.run_id }}-test-${{ matrix.os }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' && github.event.action == 'synchronize' }}
     name: Test (.NET on ${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     needs: [detect-changes]
@@ -207,10 +237,12 @@ jobs:
       needs.detect-changes.outputs.workflow-changed == 'true'
       )
       }}
+    # Use the separate Intel pool on PRs and retries during hosted arm64
+    # shortages. Keep native Apple Silicon on first main and manual runs.
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-26.04, macos-26, windows-2025]
+        os: [ubuntu-26.04, "${{ (github.event_name == 'pull_request' || github.run_attempt > 1) && 'macos-26-intel' || 'macos-26' }}", windows-2025]
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -251,11 +283,45 @@ jobs:
         working-directory: ./csharp/examples
         run: dotnet run
 
-      - name: Upload coverage (Ubuntu only)
+      - name: Verify Cobertura report
+        id: coverage
         if: matrix.os == 'ubuntu-26.04'
-        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        env:
+          HAS_TOKEN: ${{ secrets.CODECOV_TOKEN != '' }}
+        run: |
+          report=(csharp/TestResults/*.cobertura.xml)
+          test "${#report[@]}" = 1 && test -s "${report[0]}" || exit 1
+          python3 -c 'import sys, xml.etree.ElementTree as ET; sys.exit(ET.parse(sys.argv[1]).find(".//line") is None)' "${report[0]}"
+          echo "path=${report[0]}" >> "$GITHUB_OUTPUT"
+          echo "authorized=$HAS_TOKEN" >> "$GITHUB_OUTPUT"
+
+      - name: Retain coverage
+        if: matrix.os == 'ubuntu-26.04'
+        uses: actions/upload-artifact@v7.0.2
         with:
-          fail_ci_if_error: false
+          name: csharp-coverage
+          path: ${{ steps.coverage.outputs.path }}
+          if-no-files-found: error
+
+      - name: Explain missing Codecov credentials
+        if: steps.coverage.outputs.authorized == 'false'
+        run: |
+          if [[ "$GITHUB_REF" == refs/heads/main ]]; then
+            echo "::error::Set CODECOV_TOKEN in Actions secrets to upload csharp coverage."
+            exit 1
+          fi
+          echo "::notice::CODECOV_TOKEN unavailable. See the csharp-coverage artifact."
+
+      - name: Upload coverage to Codecov
+        if: steps.coverage.outputs.authorized == 'true'
+        uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
+        timeout-minutes: 5
+        with:
+          files: ${{ steps.coverage.outputs.path }}
+          disable_search: true
+          flags: csharp
+          plugins: noop
+          fail_ci_if_error: true
           token: ${{ secrets.CODECOV_TOKEN }}
 
   # Build NuGet package
@@ -263,16 +329,16 @@ jobs:
     timeout-minutes: 20
     # Read-only check: a newer run supersedes this one.
     concurrency:
-      group: check-${{ github.workflow }}-${{ github.ref }}-build
-      cancel-in-progress: true
+      group: check-${{ github.workflow }}-${{ (github.event_name == 'pull_request' && github.event.action == 'synchronize' && github.ref) || github.run_id }}-build
+      cancel-in-progress: ${{ github.event_name == 'pull_request' && github.event.action == 'synchronize' }}
     name: Build Package
     runs-on: ubuntu-26.04
-    needs: [lint, test]
+    needs: [release-preflight, lint, test]
     # Skipped together with lint and test when nothing relevant changed.
     if: >-
       ${{
       !cancelled() &&
-      needs.lint.result == 'success' &&
+      (github.event_name == 'pull_request' || needs.release-preflight.result == 'success') && needs.lint.result == 'success' &&
       needs.test.result == 'success'
       }}
     steps:
@@ -314,6 +380,7 @@ jobs:
       - name: Upload artifacts
         uses: actions/upload-artifact@v7.0.2
         with:
+          if-no-files-found: error
           name: nuget-package
           path: csharp/artifacts/*.nupkg
 
@@ -322,8 +389,8 @@ jobs:
     timeout-minutes: 10
     # Read-only check: a newer run supersedes this one.
     concurrency:
-      group: check-${{ github.workflow }}-${{ github.ref }}-changeset-check
-      cancel-in-progress: true
+      group: check-${{ github.workflow }}-${{ (github.event_name == 'pull_request' && github.event.action == 'synchronize' && github.ref) || github.run_id }}-changeset-check
+      cancel-in-progress: ${{ github.event_name == 'pull_request' && github.event.action == 'synchronize' }}
     name: Changeset Check
     runs-on: ubuntu-26.04
     if: github.event_name == 'pull_request'
@@ -348,7 +415,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v7.2.0
         with:
-          node-version: '26.15.0'
+          node-version: '26.15.1'
           package-manager-cache: false
 
       - name: Install locked release tools and npm
@@ -380,7 +447,7 @@ jobs:
       cancel-in-progress: false
       queue: max
     name: Auto Release
-    needs: [lint, test, build]
+    needs: [release-preflight, lint, test, build]
     # `!cancelled()` plus an explicit result check: detect-changes is skipped
     # on workflow_dispatch, and a skipped ancestor makes the implicit
     # `success()` skip this job even when lint, test and build passed (issue #71).
@@ -389,7 +456,7 @@ jobs:
       !cancelled() &&
       github.event_name == 'push' &&
       github.ref == 'refs/heads/main' &&
-      needs.build.result == 'success'
+      needs.release-preflight.result == 'success' && needs.build.result == 'success'
       }}
     runs-on: ubuntu-26.04
     permissions:
@@ -411,7 +478,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v7.2.0
         with:
-          node-version: '26.15.0'
+          node-version: '26.15.1'
           package-manager-cache: false
 
       - name: Install locked release tools and npm
@@ -544,7 +611,7 @@ jobs:
       cancel-in-progress: false
       queue: max
     name: Manual Release
-    needs: [lint, test, build]
+    needs: [release-preflight, lint, test, build]
     # `!cancelled()` plus an explicit result check: detect-changes is skipped
     # on workflow_dispatch, and a skipped ancestor makes the implicit
     # `success()` skip this job even when lint, test and build passed (issue #71).
@@ -552,7 +619,7 @@ jobs:
       ${{
       !cancelled() &&
       github.event_name == 'workflow_dispatch' &&
-      needs.build.result == 'success'
+      needs.release-preflight.result == 'success' && needs.build.result == 'success'
       }}
     runs-on: ubuntu-26.04
     permissions:
@@ -575,7 +642,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v7.2.0
         with:
-          node-version: '26.15.0'
+          node-version: '26.15.1'
           package-manager-cache: false
 
       - name: Install locked release tools and npm
@@ -682,3 +749,19 @@ jobs:
             --repository "${GITHUB_REPOSITORY}" \
             --tag-prefix "csharp_v" \
             --language "C#"
+
+  pipeline-status:
+    name: Pipeline Status
+    if: ${{ !cancelled() }}
+    needs: [release-preflight, detect-changes, lint, test, build, changeset-check, auto-release, manual-release]
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    steps:
+      - name: Require successful checks
+        env:
+          RESULTS: ${{ toJSON(needs.*.result) }}
+        run: |
+          if ! jq -e 'length > 0 and all(.[]; . == "success" or . == "skipped")' <<< "$RESULTS"; then
+            echo "::error title=Pipeline incomplete::A dependency failed or was cancelled. Inspect the workflow jobs."
+            exit 1
+          fi

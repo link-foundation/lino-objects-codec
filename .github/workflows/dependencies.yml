@@ -17,11 +17,14 @@ permissions:
 # dispatch) gate on it; push and the weekly schedule only warn, so a fresh
 # upstream release can no longer turn main red for a commit that broke nothing.
 env:
+  GIT_CONFIG_COUNT: '1'
+  GIT_CONFIG_KEY_0: init.defaultBranch
+  GIT_CONFIG_VALUE_0: main
   FRESHNESS_MODE: ${{ (github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch') && 'gate' || 'report' }}
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ (github.event_name == 'pull_request' && github.event.action == 'synchronize' && github.ref) || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' && github.event.action == 'synchronize' }}
 
 jobs:
   direct:
@@ -43,7 +46,7 @@ jobs:
         run: python scripts/check_dependency_freshness.py
 
   locks:
-    name: Lockfiles have no pending compatible updates
+    name: npm lockfiles have no pending compatible updates
     runs-on: ubuntu-26.04
     timeout-minutes: 15
     steps:
@@ -52,7 +55,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@v7.2.0
         with:
-          node-version: '26.15.0'
+          node-version: '26.15.1'
           package-manager-cache: false
 
       - name: Install locked release tools and npm
@@ -61,35 +64,63 @@ jobs:
           npm ci --ignore-scripts
           echo "$GITHUB_WORKSPACE/node_modules/.bin" >> "$GITHUB_PATH"
 
+      - name: Check both npm lockfiles
+        run: |
+          npm ci --prefix js --ignore-scripts
+          node scripts/check-npm-freshness.mjs
+
+  cargo-locks:
+    name: Cargo lockfiles have no pending compatible updates
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
       - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master branch @ 2026-12-10
         with:
           # The `stable` branch ref supplied this default; it is restated because
           # the action is hash-pinned to a master commit (issue #75: the stable
           # branch is rebuilt per release, so its old commits turn unreachable).
-          toolchain: '1.100.1'
-      - name: Check npm resolved versions
-        run: |
-          npm ci --prefix js
-          if ! { npm outdated && npm outdated --prefix js; }; then
-            if [ "$FRESHNESS_MODE" = report ]; then
-              echo '::warning title=Stale npm lockfile::npm lockfiles have newer direct releases available; run npm update.'
-            else
-              echo '::error title=Stale npm lockfile::npm lockfiles have newer direct releases available; run npm update.'
-              exit 1
-            fi
-          fi
+          toolchain: '1.101.0'
       - name: Check every Cargo lockfile
         shell: bash
         run: |
+          git ls-files 'rust/Cargo.lock' 'experiments/**/Cargo.lock' > "$RUNNER_TEMP/locks"
+          test -s "$RUNNER_TEMP/locks"
+          failed=0
           while IFS= read -r lock; do
             manifest="${lock%Cargo.lock}Cargo.toml"
-            cargo update --manifest-path "$manifest" --dry-run --color never 2>&1 | tee cargo-update.log
-            if grep -E '^[[:space:]]*(Updating .+ ->|Adding |Removing |Locking [1-9])' cargo-update.log; then
+            # This isolated checkout is discarded. Compare actual resolver
+            # output instead of parsing localized dry-run progress messages.
+            if ! cargo update --manifest-path "$manifest"; then
+              echo "::error::Could not verify $lock."
+              failed=1
+              continue
+            fi
+            if ! git diff --exit-code -- "$lock"; then
               if [ "$FRESHNESS_MODE" = report ]; then
                 echo "::warning title=Stale Cargo lockfile::$lock has pending updates; run cargo update."
               else
                 echo "::error title=Stale Cargo lockfile::$lock has pending updates; run cargo update."
-                exit 1
+                failed=1
               fi
             fi
-          done < <(git ls-files 'rust/Cargo.lock' 'experiments/**/Cargo.lock')
+          done < "$RUNNER_TEMP/locks"
+          exit "$failed"
+
+  pipeline-status:
+    name: Pipeline Status
+    if: ${{ !cancelled() }}
+    needs: [direct, locks, cargo-locks]
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    steps:
+      - name: Require successful checks
+        env:
+          RESULTS: ${{ toJSON(needs.*.result) }}
+        run: |
+          if ! jq -e 'length > 0 and all(.[]; . == "success")' <<< "$RESULTS"; then
+            echo "::error title=Pipeline incomplete::A dependency failed or was cancelled. Inspect the workflow jobs."
+            exit 1
+          fi

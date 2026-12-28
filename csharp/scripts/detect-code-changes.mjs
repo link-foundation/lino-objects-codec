@@ -152,7 +152,7 @@ export function toPackagePaths(changedFiles, prefix) {
  */
 export function isWorkflowFile(filePath) {
   return filePath.startsWith('.github/workflows/') ||
-    ['package.json', 'package-lock.json', 'rust-toolchain.toml', 'scripts/release-tools.mjs'].includes(filePath);
+    ['package.json', 'package-lock.json', 'rust-toolchain.toml', 'scripts/release-tools.mjs', 'scripts/simulate-fresh-merge.sh', 'scripts/wait-for-registry.mjs', 'scripts/release-notes.mjs'].includes(filePath);
 }
 
 /** Project and solution files that describe how the C# code is built. */
@@ -194,6 +194,9 @@ export function isExcludedFromCodeChanges(filePath) {
 export function classifyChanges(changedFiles, prefix) {
   const packageFiles = toPackagePaths(changedFiles, prefix);
   const workflowFiles = changedFiles.filter(isWorkflowFile);
+  const sharedChecks = changedFiles.some(
+    (file) => file.startsWith('fixtures/') || file === 'codecov.yml'
+  );
 
   // Code changes are judged on package-relative paths, so the documented
   // `examples/`, `experiments/`, `docs/` and `.changeset/` exclusions apply.
@@ -218,7 +221,7 @@ export function classifyChanges(changedFiles, prefix) {
       ),
       'mjs-changed': String(packageFiles.some((f) => f.endsWith('.mjs'))),
       'docs-changed': String(packageFiles.some((f) => f.endsWith('.md'))),
-      'workflow-changed': String(workflowFiles.length > 0),
+      'workflow-changed': String(workflowFiles.length > 0 || sharedChecks),
       'any-code-changed': String(codeChanged),
     },
   };

@@ -20,3 +20,23 @@ useDefault = true
       '''docs/case-studies/.*''',
       '''dev/log/.*''',
     ]
+
+# gitleaks/gitleaks#1898: a keyword anywhere in a diff can turn unrelated
+# Git revisions, public key fingerprints and tool hashes into token findings.
+# Only exempt bare hashes in generated session transcripts. Keep the bundled
+# rule for prefixed tokens and check legacy assignments separately below.
+[[rules]]
+  id = "sourcegraph-access-token"
+  [[rules.allowlists]]
+    description = "Bare hashes in archived development sessions"
+    condition = "AND"
+    paths = ['''^dev/log/issues/[0-9]+/pulls/[0-9]+/sessions/[^/]+/[^/]+\.(jsonl|log)$''']
+    regexes = ['''(?i)^[a-f0-9]{40}$''']
+
+[[rules]]
+  id = "session-sourcegraph-credential"
+  description = "Legacy Sourcegraph token near a credential label in a session transcript"
+  path = '''^dev/log/issues/[0-9]+/pulls/[0-9]+/sessions/[^/]+/[^/]+\.(jsonl|log)$'''
+  regex = '''(?i)(?:sourcegraph|token|authorization|password|secret|bearer)[\w. -]{0,32}[\s:="'\\]{1,12}([a-f0-9]{40})\b'''
+  secretGroup = 1
+  entropy = 3

@@ -98,3 +98,9 @@ test('shared locked release tooling triggers package checks', () => {
     assert.equal(outputs['any-code-changed'], 'true', file);
   }
 });
+
+test('shared fixtures trigger checks without a release', () => {
+  const { outputs } = classifyChanges(['fixtures/readable-format/cases.json'], 'csharp/');
+  assert.equal(outputs['workflow-changed'], 'true');
+  assert.equal(outputs['any-code-changed'], 'false');
+});

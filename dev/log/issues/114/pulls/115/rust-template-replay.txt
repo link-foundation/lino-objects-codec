@@ -1,0 +1,3 @@
+2 CodeQL gate problem(s):
+Incomplete CodeQL analysis diagnostic: "/tmp/replay/reports/rust.sarif", run 1, invocation 1, toolExecutionNotifications: "rust/diagnostics/ast-consistency-counts" ("warning") "?":"?": "Missing toString"
+Incomplete CodeQL analysis diagnostic: "/tmp/replay/reports/rust.sarif", run 1, invocation 1, toolExecutionNotifications: "rust/diagnostics/data-flow-consistency-counts" ("warning") "?":"?": "Node should have one toString"

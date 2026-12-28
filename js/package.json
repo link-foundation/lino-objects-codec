@@ -36,7 +36,7 @@
     "url": "https://github.com/link-foundation/lino-objects-codec.git"
   },
   "dependencies": {
-    "links-notation": "^0.33.0"
+    "links-notation": "^0.36.0"
   },
   "files": [
     "src/",
@@ -49,7 +49,7 @@
   "devEngines": {
     "runtime": {
       "name": "node",
-      "version": ">=26.15.0",
+      "version": ">=26.15.1",
       "onFail": "error"
     },
     "packageManager": {
@@ -65,8 +65,8 @@
     "eslint-config-prettier": "^10.2.0",
     "eslint-plugin-prettier": "^5.5.7",
     "husky": "^9.1.7",
-    "jscpd": "^5.4.3",
-    "lint-staged": "^17.7.0",
+    "jscpd": "^5.5.0",
+    "lint-staged": "^17.7.1",
     "prettier": "^3.10.3"
   },
   "lint-staged": {
