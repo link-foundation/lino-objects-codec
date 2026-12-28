@@ -95,12 +95,33 @@ jobs:
       - name: Reject findings and incomplete CodeQL analysis
         run: python3 scripts/check_codeql_results.py codeql-results
 
-  # `actions/dependency-review-action` was tried here first and fails with
-  # "Dependency review is not supported on this repository. Please ensure that
-  # Dependency graph is enabled." That is a repository/organisation setting, not
-  # something a pull request can change, and a job that can only ever fail is
-  # worse than no job. The four ecosystem audits below cover the same ground
-  # with tools that work today; see dev/log/issues/41/pulls/42/ANALYSIS.md 9.7.
+  # The graph is a repository setting. Always run all four independent
+  # registry audits, including when a PR token cannot access the graph.
+  dependency-review:
+    name: Check dependency graph and review changes
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check graph access
+        id: graph
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before || github.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          mode=()
+          if [[ "$GITHUB_EVENT_NAME" != pull_request ]]; then mode=(--require); fi
+          bash scripts/check-dependency-graph.sh "$BASE_SHA" "$HEAD_SHA" "${mode[@]}"
+      - name: Review changed dependencies
+        if: github.event_name == 'pull_request' && steps.graph.outputs.enabled == 'true'
+        uses: actions/dependency-review-action@v5.0.1
+        with:
+          fail-on-severity: high
+
   nuget-audit:
     name: Audit NuGet dependencies
     runs-on: ubuntu-26.04
@@ -267,7 +288,7 @@ jobs:
   pipeline-status:
     name: Pipeline Status
     if: ${{ !cancelled() }}
-    needs: [codeql, nuget-audit, npm-audit, cargo-audit, pip-audit, secrets-scan]
+    needs: [codeql, dependency-review, nuget-audit, npm-audit, cargo-audit, pip-audit, secrets-scan]
     runs-on: ubuntu-26.04
     timeout-minutes: 5
     steps:
