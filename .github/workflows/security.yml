@@ -286,6 +286,9 @@ jobs:
             | tar xz gitleaks
           ./gitleaks version
 
+      - name: Test secret detection against synthetic session logs
+        run: bash scripts/test-gitleaks.sh
+
       # Scans the working tree and the full git history. Findings are redacted
       # so a real secret is never echoed into the public log (best practice #11:
       # "Never log environment variables or token values").
