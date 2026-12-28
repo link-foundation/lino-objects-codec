@@ -232,7 +232,7 @@ jobs:
       # pure-Python package, so use the latest interpreter on Linux.
       - name: Upload coverage to Codecov
         if: matrix.os == 'ubuntu-26.04' && matrix.python == '3.15'
-        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
         with:
           files: ./python/coverage.xml
           fail_ci_if_error: false
@@ -397,7 +397,7 @@ jobs:
         # release jobs need Node even though the package itself is Python.
         uses: actions/setup-node@v7.2.0
         with:
-          node-version: '26.15.0'
+          node-version: '26.15.1'
           # Release jobs never restore a cache: a cache written by any PR run
           # would otherwise feed files into the job that publishes (zizmor
           # cache-poisoning). Release tools are installed from the committed lockfile below.
@@ -569,7 +569,7 @@ jobs:
         # The post-publish registry readback is a shared Node helper.
         uses: actions/setup-node@v7.2.0
         with:
-          node-version: '26.15.0'
+          node-version: '26.15.1'
           # Release jobs never restore a cache: a cache written by any PR run
           # would otherwise feed files into the job that publishes (zizmor
           # cache-poisoning). Release tools are installed from the committed lockfile below.
