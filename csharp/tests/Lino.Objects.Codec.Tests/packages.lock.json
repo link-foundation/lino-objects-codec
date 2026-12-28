@@ -124,9 +124,9 @@
       },
       "Microsoft.IdentityModel.Abstractions": {
         "type": "Direct",
-        "requested": "[8.25.0, )",
-        "resolved": "8.25.0",
-        "contentHash": "Su5wiPvKLl+KdDKA1X7+Wz7LvFGA+h2c9xoJ1MmeHZ7VET81gn1eTSfgHDYz2FuAMJAAmd03/Nr+Xo//x9oWYw=="
+        "requested": "[8.26.0, )",
+        "resolved": "8.26.0",
+        "contentHash": "/G1RNRS5FF3IoRnNp9w9cHYUoEqetl4E2VxNdlANDu34xBxzd1iySl7kJc2IG6YwwfucGMCPbrY0PnnS013wtw=="
       },
       "Microsoft.NET.Test.Sdk": {
         "type": "Direct",
@@ -236,9 +236,9 @@
       },
       "System.ClientModel": {
         "type": "Direct",
-        "requested": "[1.17.1, )",
-        "resolved": "1.17.1",
-        "contentHash": "ltK6IgyDvC4LYOFzKyOVUWr3U44zMkqZI/v5KGENU7efNNKXHxneEzFBcQVY7tyP+otCdeknIwofK21Yl685fA==",
+        "requested": "[1.18.0, )",
+        "resolved": "1.18.0",
+        "contentHash": "saRtKWlST2CDZ0FrUIrGm/4xTEtn5hWbgc54f/0T0lAblRjr9H7mIrUClCQ/BWIAZt4/UxuATx0YHEal9rRqag==",
         "dependencies": {
           "System.Memory.Data": "10.0.10"
         }
@@ -282,8 +282,8 @@
       },
       "links-notation": {
         "type": "Transitive",
-        "resolved": "0.33.0",
-        "contentHash": "pfneF6Ts+FQlpQ1ZW/68VzyuIxmCZSbdSb1QtrRX4lowcWntx8FWyqTfwNh2667T/ac/oGIZ+NYr3m3DB/qGcA==",
+        "resolved": "0.36.0",
+        "contentHash": "MjxYAUupbWo16J6A3tYewoC76xsiq5esTQhXM8iizFG1JcPzLSql/HgtFC8GCgmrwEpIyMTUNgRQx+g62wQUnw==",
         "dependencies": {
           "Pegasus": "4.1.0",
           "Platform.Collections": "0.4.0"
@@ -448,7 +448,7 @@
       "lino.objects.codec": {
         "type": "Project",
         "dependencies": {
-          "links-notation": "[0.33.0, )"
+          "links-notation": "[0.36.0, )"
         }
       }
     }

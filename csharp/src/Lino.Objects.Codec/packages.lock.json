@@ -4,9 +4,9 @@
     "net11.0": {
       "links-notation": {
         "type": "Direct",
-        "requested": "[0.33.0, )",
-        "resolved": "0.33.0",
-        "contentHash": "pfneF6Ts+FQlpQ1ZW/68VzyuIxmCZSbdSb1QtrRX4lowcWntx8FWyqTfwNh2667T/ac/oGIZ+NYr3m3DB/qGcA==",
+        "requested": "[0.36.0, )",
+        "resolved": "0.36.0",
+        "contentHash": "MjxYAUupbWo16J6A3tYewoC76xsiq5esTQhXM8iizFG1JcPzLSql/HgtFC8GCgmrwEpIyMTUNgRQx+g62wQUnw==",
         "dependencies": {
           "Pegasus": "4.1.0",
           "Platform.Collections": "0.4.0"
