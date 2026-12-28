@@ -1,5 +1,11 @@
 # lino-objects-codec
 
+## 1.3.4
+
+### Patch Changes
+
+- adb2e54: Verify the version commit before publishing and bind the release tag to that commit.
+
 ## 1.3.3
 
 ### Patch Changes
