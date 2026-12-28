@@ -156,7 +156,10 @@ jobs:
             dotnet package list --project "$project" --vulnerable --include-transitive \
               --format json > nuget-audit.json
             cat nuget-audit.json
-            python3 -c 'import json; d=json.load(open("nuget-audit.json")); assert not any(p.get("vulnerabilities") for project in d["projects"] for f in project.get("frameworks", []) for key in ("topLevelPackages", "transitivePackages") for p in f.get(key, [])), "Vulnerable NuGet packages found"'
+            jq -e -f ../scripts/check-nuget-audit.jq nuget-audit.json || {
+              echo "::error::Incomplete NuGet audit or vulnerable dependencies in $project"
+              exit 1
+            }
           done
 
   npm-audit:
@@ -248,14 +251,14 @@ jobs:
           python -m pip install pip==26.3.1
           python -m pip install --require-hashes -r python/requirements-dev.lock
 
-      # `--skip-editable` leaves out this repository's own editable install,
-      # which has no PyPI record to audit; `--strict` cannot be used with it
-      # because the skip itself is reported as an error.
+      # Audit every installed dependency before adding the unpublished local
+      # project. This lets --strict catch any dependency the service skipped.
       - name: Audit installed dependencies
         working-directory: ./python
         run: |
+          pip-audit --strict --progress-spinner off
           python -m pip install --no-build-isolation --no-deps -e .
-          pip-audit --skip-editable --progress-spinner off
+          python -m pip check
 
   # === SECRETS DETECTION (best practice #11) ===
   # Nothing scanned this repository for committed credentials before issue #41.

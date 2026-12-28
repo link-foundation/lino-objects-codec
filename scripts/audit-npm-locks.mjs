@@ -93,6 +93,7 @@ export function isKnownNpmBundleReport(report, lock) {
   const npm = lock?.packages?.["node_modules/npm"];
   if (
     npm?.version !== "12.2.3" ||
+    npm.integrity !== "sha512-ovmNRRe76Jvcp1E6iOePQ6H9Zr4XMOrqgfaeGNhtRvP3XSl2Lo/a9C1N5/jRlLLrsqCem/omgGdZHpZ5a6yn1Q==" ||
     npm.resolved !== "https://registry.npmjs.org/npm/-/npm-12.2.3.tgz"
   )
     return false;
@@ -169,6 +170,7 @@ export function auditNpmLocks({
       [
         join(ROOT, "node_modules/npm/bin/npm-cli.js"),
         "audit",
+        "--audit-level=low",
         "--package-lock-only",
         "--json",
       ],

@@ -12,6 +12,7 @@ on:
       - 'scripts/release-notes.mjs'
       - 'package.json'
       - 'package-lock.json'
+      - 'scripts/changed-files.mjs'
       - 'scripts/release-tools.mjs'
       - '.github/workflows/js.yml'
   pull_request:
@@ -24,6 +25,7 @@ on:
       - 'scripts/release-notes.mjs'
       - 'package.json'
       - 'package-lock.json'
+      - 'scripts/changed-files.mjs'
       - 'scripts/release-tools.mjs'
       - '.github/workflows/js.yml'
   workflow_dispatch:
@@ -112,8 +114,8 @@ jobs:
         working-directory: ./js
         env:
           GITHUB_EVENT_NAME: ${{ github.event_name }}
-          GITHUB_BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          GITHUB_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          GITHUB_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          GITHUB_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: node scripts/detect-code-changes.mjs
 
   # === VERSION CHANGE CHECK ===
@@ -136,6 +138,7 @@ jobs:
       - name: Check for version changes in package.json
         working-directory: ./js
         env:
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
           GITHUB_HEAD_REF: ${{ github.head_ref }}
           GITHUB_BASE_REF: ${{ github.base_ref }}
         run: node scripts/check-version.mjs
@@ -290,8 +293,8 @@ jobs:
     needs: [detect-changes, changeset-check]
     # Run if: push event, OR changeset-check succeeded, OR changeset-check was skipped (docs-only PR)
     if: ${{ !cancelled() && (github.event_name == 'push' || github.event_name == 'workflow_dispatch' || needs.changeset-check.result == 'success' || needs.changeset-check.result == 'skipped') }}
-    # Use the separate Intel pool on PRs and retries during hosted arm64
-    # shortages. Keep native Apple Silicon on first main and manual runs.
+    # Automatic checks and retries use Intel during the arm64 shortage.
+    # Keep native Apple Silicon available on the first manual attempt.
     strategy:
       fail-fast: false
       matrix:
@@ -300,7 +303,7 @@ jobs:
         # (js/scripts/consumer-engines.test.mjs checks this).
         node: ['22.0.0', '22', '24', '26']
         include:
-          - os: "${{ (github.event_name == 'pull_request' || github.run_attempt > 1) && 'macos-26-intel' || 'macos-26' }}"
+          - os: "${{ github.event_name == 'workflow_dispatch' && github.run_attempt == 1 && 'macos-26' || 'macos-26-intel' }}"
             node: '26'
           - os: windows-2025
             node: '26'
@@ -489,13 +492,6 @@ jobs:
         working-directory: ./js
         run: node scripts/check-changesets.mjs
 
-      - name: Merge multiple changesets
-        if: steps.check_changesets.outputs.has_changesets == 'true' && steps.check_changesets.outputs.changeset_count > 1
-        working-directory: ./js
-        run: |
-          echo "Multiple changesets detected, merging..."
-          node scripts/merge-changesets.mjs
-
       - name: Version packages and commit to main
         if: steps.check_changesets.outputs.has_changesets == 'true'
         id: version
@@ -507,7 +503,7 @@ jobs:
         if: steps.version.outputs.version_committed == 'true' || steps.version.outputs.already_released == 'true'
         id: publish
         working-directory: ./js
-        run: node scripts/publish-to-npm.mjs --should-pull
+        run: node scripts/publish-to-npm.mjs
 
       - name: Create GitHub Release
         if: steps.publish.outputs.published == 'true'
@@ -543,6 +539,7 @@ jobs:
       !cancelled() &&
       github.event_name == 'workflow_dispatch' &&
       github.event.inputs.release_mode == 'instant' &&
+      github.ref == 'refs/heads/main' &&
       needs.release-preflight.result == 'success' && needs.lint.result == 'success' &&
       needs.test.result == 'success' &&
       needs.consumer-install.result == 'success'
@@ -663,7 +660,7 @@ jobs:
         working-directory: ./js
         run: |
           # Run Prettier on the changeset file to ensure it matches project style
-          npx prettier --write ".changeset/*.md" || true
+          npx prettier --write ".changeset/*.md"
 
           echo "Formatted changeset files"
 

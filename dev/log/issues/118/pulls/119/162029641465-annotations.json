@@ -1,0 +1,26 @@
+[
+  {
+    "path": ".github",
+    "blob_href": "https://github.com/link-foundation/lino-objects-codec/blob/ff75a1bb561638f28c997ba41ad19bd434260c5d/.github",
+    "start_line": 18,
+    "start_column": null,
+    "end_line": 18,
+    "end_column": null,
+    "annotation_level": "failure",
+    "title": "",
+    "message": "Process completed with exit code 1.",
+    "raw_details": ""
+  },
+  {
+    "path": ".github",
+    "blob_href": "https://github.com/link-foundation/lino-objects-codec/blob/ff75a1bb561638f28c997ba41ad19bd434260c5d/.github",
+    "start_line": 17,
+    "start_column": null,
+    "end_line": 17,
+    "end_column": null,
+    "annotation_level": "failure",
+    "title": "",
+    "message": "Set CODECOV_TOKEN in Actions secrets to upload csharp coverage.",
+    "raw_details": ""
+  }
+]

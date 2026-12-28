@@ -103,18 +103,27 @@ def get_changed_files() -> list[str]:
     base_ref = os.environ.get("GITHUB_BASE_REF") or "main"
     print(f"Comparing against origin/{base_ref}...HEAD")
 
-    try:
+    def changed(*options: str) -> list[str]:
         output = subprocess.run(
-            ["git", "diff", "--name-only", "--relative", f"origin/{base_ref}...HEAD"],
+            [
+                "git",
+                "diff",
+                "--no-renames",
+                "--name-only",
+                "-z",
+                "--relative",
+                *options,
+                f"origin/{base_ref}...HEAD",
+                "--",
+            ],
             capture_output=True,
             text=True,
             check=True,
-        ).stdout.strip()
-    except (subprocess.CalledProcessError, OSError) as error:
-        print(f"Git diff failed: {error}", file=sys.stderr)
-        return []
+        ).stdout
+        return [name for name in output.split("\0") if name]
 
-    return [line for line in output.split("\n") if line]
+    added = set(changed("--find-renames=100%", "--diff-filter=A"))
+    return [name for name in changed() if not is_fragment(name) or name in added]
 
 
 def get_fragment_files(changelog_dir: Path) -> list[Path]:
@@ -174,7 +183,9 @@ def validate_fragment_content(fragment_path: Path) -> tuple[bool, str]:
 
 def main() -> int:
     """Main entry point."""
-    if is_release_branch(os.environ.get("HEAD_REF")):
+    if os.environ.get("PR_AUTHOR") == "github-actions[bot]" and is_release_branch(
+        os.environ.get("HEAD_REF")
+    ):
         print("Automated release PR detected; skipping the changelog check.")
         return 0
     author = os.environ.get("PR_AUTHOR")

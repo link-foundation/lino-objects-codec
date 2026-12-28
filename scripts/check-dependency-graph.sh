@@ -40,7 +40,7 @@ classify() {
     echo retry
   elif printf '%s' "$response" | grep -Eqi 'dependency graph (is|has been) (disabled|not enabled)'; then
     echo disabled
-  elif [[ "$response" == *"(HTTP 403)"* ]]; then
+  elif grep -Eqi '(^|})gh: (Forbidden|Resource not accessible by (integration|personal access token)) \(HTTP 403\)' <<< "$response"; then
     echo denied
   elif printf '%s' "$response" | grep -Eq '\(HTTP 4[0-9][0-9]\)'; then
     echo unavailable
@@ -55,7 +55,10 @@ for attempt in $(seq 1 "$ATTEMPTS"); do
   status=0
   response="$(gh api --paginate --slurp "repos/$REPO/dependency-graph/compare/$BASE...$HEAD" 2>&1)" || status=$?
   verdict="$(classify "$status" "$response")"
-  debug "attempt $attempt/$ATTEMPTS: exit $status, verdict $verdict"
+  if [ "${DEPENDENCY_GRAPH_DEBUG:-0}" = 1 ]; then
+    http=$(grep -Eo 'HTTP [0-9]{3}' <<< "$response" | tail -1 || true)
+    debug "attempt $attempt/$ATTEMPTS: exit $status, ${http:-no HTTP error code}, verdict $verdict"
+  fi
   if [ "$verdict" != retry ]; then
     state="$verdict"
     break

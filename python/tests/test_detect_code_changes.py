@@ -83,3 +83,11 @@ def test_shared_fixtures_trigger_checks_without_a_release() -> None:
     outputs, _ = classify_changes(["fixtures/readable-format/cases.json"], "python/")
     assert outputs["workflow-changed"] == "true"
     assert outputs["any-code-changed"] == "false"
+
+
+def test_shared_release_writer_is_a_python_workflow_input() -> None:
+    workflow = (Path(__file__).resolve().parents[2] / ".github/workflows/python.yml").read_text()
+    for file in ["scripts/release-tools.mjs", "package.json", "package-lock.json"]:
+        assert workflow.count(f"- '{file}'") == 2
+        outputs, _ = classify_changes([file], "python/")
+        assert outputs["any-code-changed"] == "true"

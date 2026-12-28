@@ -5,7 +5,6 @@ import {
   buildNuGetVersionBadge,
   buildReleaseTag,
   buildReleaseTitle,
-  isAlreadyExistingReleaseError,
   normalizeReleaseVersionForBadge,
 } from './release-format-helpers.mjs';
 
@@ -30,18 +29,4 @@ test('buildReleaseTitle produces "[C#] X.Y.Z"', () => {
 test('buildReleaseTag joins prefix with bare semver', () => {
   assert.equal(buildReleaseTag('csharp_v', '0.2.0'), 'csharp_v0.2.0');
   assert.equal(buildReleaseTag('csharp_v', 'csharp-v0.2.0'), 'csharp_v0.2.0');
-});
-
-test('isAlreadyExistingReleaseError matches GitHub already_exists responses', () => {
-  assert.equal(
-    isAlreadyExistingReleaseError(
-      '{"errors":[{"resource":"Release","code":"already_exists"}]}'
-    ),
-    true
-  );
-  assert.equal(
-    isAlreadyExistingReleaseError('Validation Failed'),
-    true
-  );
-  assert.equal(isAlreadyExistingReleaseError('some other error'), false);
 });

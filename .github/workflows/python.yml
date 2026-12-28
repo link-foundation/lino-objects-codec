@@ -10,6 +10,9 @@ on:
       - 'codecov.yml'
       - 'scripts/simulate-fresh-merge.sh'
       - 'scripts/wait-for-registry.mjs'
+      - 'scripts/release-tools.mjs'
+      - 'package.json'
+      - 'package-lock.json'
       - '.github/workflows/python.yml'
   pull_request:
     types: [opened, synchronize, reopened]
@@ -19,6 +22,9 @@ on:
       - 'codecov.yml'
       - 'scripts/simulate-fresh-merge.sh'
       - 'scripts/wait-for-registry.mjs'
+      - 'scripts/release-tools.mjs'
+      - 'package.json'
+      - 'package-lock.json'
       - '.github/workflows/python.yml'
   workflow_dispatch:
     inputs:
@@ -121,8 +127,8 @@ jobs:
         working-directory: ./python
         env:
           GITHUB_EVENT_NAME: ${{ github.event_name }}
-          GITHUB_BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          GITHUB_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          GITHUB_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          GITHUB_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: python scripts/detect_code_changes.py
 
   # Linting and formatting
@@ -222,15 +228,15 @@ jobs:
       needs.detect-changes.outputs.workflow-changed == 'true'
       )
       }}
-    # Use the separate Intel pool on PRs and retries during hosted arm64
-    # shortages. Keep native Apple Silicon on first main and manual runs.
+    # Automatic checks and retries use Intel during the arm64 shortage.
+    # Keep native Apple Silicon available on the first manual attempt.
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-26.04]
         python: ['3.11', '3.12', '3.13', '3.14', '3.15']
         include:
-          - os: "${{ (github.event_name == 'pull_request' || github.run_attempt > 1) && 'macos-26-intel' || 'macos-26' }}"
+          - os: "${{ github.event_name == 'workflow_dispatch' && github.run_attempt == 1 && 'macos-26' || 'macos-26-intel' }}"
             python: '3.15'
           - os: windows-2025
             python: '3.15'
@@ -275,7 +281,7 @@ jobs:
         id: coverage
         if: matrix.os == 'ubuntu-26.04' && matrix.python == '3.15'
         env:
-          HAS_TOKEN: ${{ secrets.CODECOV_TOKEN != '' }}
+          HAS_TOKEN: ${{ github.ref != 'refs/heads/main' && secrets.CODECOV_TOKEN != '' }}
         run: |
           report=(python/coverage.xml)
           test "${#report[@]}" = 1 && test -s "${report[0]}" || exit 1
@@ -292,13 +298,8 @@ jobs:
           if-no-files-found: error
 
       - name: Explain missing Codecov credentials
-        if: steps.coverage.outputs.authorized == 'false'
-        run: |
-          if [[ "$GITHUB_REF" == refs/heads/main ]]; then
-            echo "::error::Set CODECOV_TOKEN in Actions secrets to upload python coverage."
-            exit 1
-          fi
-          echo "::notice::CODECOV_TOKEN unavailable. See the python-coverage artifact."
+        if: github.ref != 'refs/heads/main' && steps.coverage.outputs.authorized == 'false'
+        run: echo "::notice::CODECOV_TOKEN unavailable. See the python-coverage artifact."
 
       - name: Upload coverage to Codecov
         if: steps.coverage.outputs.authorized == 'true'
@@ -312,6 +313,43 @@ jobs:
           fail_ci_if_error: true
           token: ${{ secrets.CODECOV_TOKEN }}
 
+  # Keep OIDC out of the test matrix and never grant it to PR code.
+  coverage:
+    name: Upload validated coverage
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    needs: [test]
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && needs.test.result == 'success' }}
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8.0.2
+        with:
+          name: python-coverage
+          path: reports
+      - name: Locate the single validated report
+        id: coverage
+        run: |
+          report=(reports/coverage.xml)
+          test "${#report[@]}" = 1 && test -s "${report[0]}" || exit 1
+          echo "path=${report[0]}" >> "$GITHUB_OUTPUT"
+
+      - name: Upload coverage to Codecov
+        uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
+        timeout-minutes: 5
+        with:
+          files: ${{ steps.coverage.outputs.path }}
+          disable_search: true
+          flags: python
+          plugins: noop
+          fail_ci_if_error: true
+          use_oidc: ${{ secrets.CODECOV_TOKEN == '' }}
+          token: ${{ secrets.CODECOV_TOKEN }}
+
   # Build package - only runs if lint and test pass
   build:
     timeout-minutes: 20
@@ -321,13 +359,14 @@ jobs:
       cancel-in-progress: ${{ github.event_name == 'pull_request' && github.event.action == 'synchronize' }}
     name: Build Package
     runs-on: ubuntu-26.04
-    needs: [release-preflight, lint, test]
+    needs: [release-preflight, lint, test, coverage]
     # Skipped together with lint and test when nothing relevant changed.
     if: >-
       ${{
       !cancelled() &&
       (github.event_name == 'pull_request' || needs.release-preflight.result == 'success') && needs.lint.result == 'success' &&
-      needs.test.result == 'success'
+      needs.test.result == 'success' &&
+      (github.ref != 'refs/heads/main' || needs.coverage.result == 'success')
       }}
     steps:
       - uses: actions/checkout@v7.0.1
@@ -514,9 +553,12 @@ jobs:
           if [ "$STATUS" = "200" ]; then
             echo "Version ${PACKAGE_NAME}@${CURRENT_VERSION} already on PyPI, skipping publish"
             echo "should_release=false" >> "$GITHUB_OUTPUT"
-          else
+          elif [ "$STATUS" = "404" ]; then
             echo "Version ${PACKAGE_NAME}@${CURRENT_VERSION} is NOT on PyPI, will publish"
             echo "should_release=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::error::Cannot determine release state from PyPI HTTP $STATUS"
+            exit 1
           fi
 
       - name: Download artifacts
@@ -620,6 +662,7 @@ jobs:
       ${{
       !cancelled() &&
       github.event_name == 'workflow_dispatch' &&
+      github.ref == 'refs/heads/main' &&
       !inputs.publish_current &&
       needs.release-preflight.result == 'success' && needs.build.result == 'success'
       }}
@@ -832,7 +875,7 @@ jobs:
   pipeline-status:
     name: Pipeline Status
     if: ${{ !cancelled() }}
-    needs: [release-preflight, detect-changes, lint, test, build, changelog, auto-release, manual-release, publish-current]
+    needs: [release-preflight, detect-changes, lint, test, coverage, build, changelog, auto-release, manual-release, publish-current]
     runs-on: ubuntu-26.04
     timeout-minutes: 5
     steps:

@@ -23,28 +23,16 @@
  *   - 1: Manual version changes detected
  */
 
-import { execSync } from 'child_process';
-
-/**
- * Execute a shell command and return trimmed output
- * @param {string} command - The command to execute
- * @returns {string} - The trimmed command output
- */
-function exec(command) {
-  try {
-    return execSync(command, { encoding: 'utf-8' }).trim();
-  } catch (error) {
-    console.error(`Error executing command: ${command}`);
-    console.error(error.message);
-    return '';
-  }
-}
+import { git } from '../../scripts/changed-files.mjs';
 
 /**
  * Check if this is an automated release PR that should skip version check
  * @returns {boolean} True if version check should be skipped
  */
 function shouldSkipVersionCheck() {
+  if (process.env.PR_AUTHOR !== 'github-actions[bot]') {
+    return false;
+  }
   const headRef = process.env.GITHUB_HEAD_REF || '';
 
   // Skip check for automated release PRs created by changeset
@@ -69,7 +57,7 @@ function shouldSkipVersionCheck() {
  * @returns {string|undefined} The version, or undefined if it is missing
  */
 function readPackageVersion(revision) {
-  const text = exec(`git show ${revision}:./package.json`);
+  const text = git('show', `${revision}:./package.json`);
   return text ? JSON.parse(text).version : undefined;
 }
 
@@ -79,11 +67,7 @@ function readPackageVersion(revision) {
  */
 function getVersionDiff() {
   const baseRef = process.env.GITHUB_BASE_REF || 'main';
-  const mergeBase = exec(`git merge-base origin/${baseRef} HEAD`);
-  if (!mergeBase) {
-    return '';
-  }
-
+  const mergeBase = git('merge-base', `origin/${baseRef}`, 'HEAD');
   const before = readPackageVersion(mergeBase);
   const after = readPackageVersion('HEAD');
   return before === after

@@ -1,0 +1,2 @@
+✖ new advisories, severities, bundle versions and nonbundled copies fail closed (0.584542ms)
+✖ only access refusals can defer the graph check on PRs (65.514333ms)

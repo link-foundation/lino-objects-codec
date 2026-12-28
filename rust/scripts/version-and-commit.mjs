@@ -14,7 +14,6 @@
 import { readFileSync, writeFileSync, appendFileSync, readdirSync, unlinkSync } from 'fs';
 import { join } from 'path';
 
-import { $ } from 'command-stream';
 import { makeConfig } from 'lino-arguments';
 
 // Parse CLI arguments using lino-arguments
@@ -207,57 +206,16 @@ function collectChangelog(version, fragments) {
   }
 }
 
+import { prepareRelease, commitRelease, syncCargoLocks } from '../../scripts/release-tools.mjs';
+
 async function main() {
   try {
-    // Configure git
-    await $`git config user.name "github-actions[bot]"`;
-    await $`git config user.email "github-actions[bot]@users.noreply.github.com"`;
-
-    // Check if remote main has advanced (handles re-runs after partial success)
-    console.log('Checking for remote changes...');
-    await $`git fetch origin main`;
-
-    const localHeadResult = await $`git rev-parse HEAD`.run({ capture: true });
-    const localHead = localHeadResult.stdout.trim();
-
-    const remoteHeadResult = await $`git rev-parse origin/main`.run({
-      capture: true,
-    });
-    const remoteHead = remoteHeadResult.stdout.trim();
-
-    if (localHead !== remoteHead) {
-      console.log(
-        `Remote main has advanced (local: ${localHead}, remote: ${remoteHead})`
-      );
-      console.log('This may indicate a previous attempt partially succeeded.');
-
-      // Get the remote Cargo.toml version
-      const remoteCargoResult = await $`git show origin/main:rust/Cargo.toml`.run({
-        capture: true,
-      });
-      const remoteVersionMatch = remoteCargoResult.stdout.match(
-        /^version = "([^"]+)"/m
-      );
-      const remoteVersion = remoteVersionMatch ? remoteVersionMatch[1] : null;
-
-      console.log(`Remote version: ${remoteVersion}`);
-
-      // Check if there are changelog fragments to process
-      const fragments = getChangelogFragments();
-
-      if (fragments.length === 0) {
-        console.log('No changelog fragments to process and remote has advanced.');
-        console.log(
-          'Assuming version bump was already completed in a previous attempt.'
-        );
-        setOutput('version_committed', 'false');
-        setOutput('already_released', 'true');
-        setOutput('new_version', remoteVersion);
-        return;
-      } else {
-        console.log('Rebasing on remote main to incorporate changes...');
-        await $`git rebase origin/main`;
-      }
+    const resumed = prepareRelease('rust');
+    if (resumed) {
+      setOutput('version_committed', 'false');
+      setOutput('already_released', 'true');
+      setOutput('new_version', resumed);
+      return;
     }
 
     // Get current version before bump
@@ -288,7 +246,7 @@ async function main() {
     console.log('Updated Cargo.toml');
 
     // Update Cargo.lock
-    await $`cargo update --package lino-objects-codec`;
+    syncCargoLocks(oldVersion, newVersion);
     console.log('Updated Cargo.lock');
 
     // Collect changelog fragments
@@ -322,31 +280,10 @@ async function main() {
       console.log('Updated CHANGELOG.md with description');
     }
 
+    commitRelease('rust', newVersion);
     setOutput('new_version', newVersion);
-
-    // Check if there are changes to commit
-    const statusResult = await $`git status --porcelain`.run({ capture: true });
-    const status = statusResult.stdout.trim();
-
-    if (status) {
-      console.log('Changes detected, committing...');
-
-      // Stage all changes
-      await $`git add -A`;
-
-      // Commit with version number as message
-      const commitMessage = `rust-v${newVersion}`;
-      await $`git commit -m "${commitMessage}"`;
-
-      // Push directly to main
-      await $`git push origin main`;
-
-      console.log('\u2705 Version bump committed and pushed to main');
-      setOutput('version_committed', 'true');
-    } else {
-      console.log('No changes to commit');
-      setOutput('version_committed', 'false');
-    }
+    setOutput('version_committed', 'true');
+    console.log('Version bump committed and pushed to main');
   } catch (error) {
     console.error('Error:', error.message);
     process.exit(1);

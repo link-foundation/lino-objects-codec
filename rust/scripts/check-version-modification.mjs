@@ -25,27 +25,16 @@
  *   - 1: Manual version changes detected
  */
 
-import { execSync } from 'child_process';
-
-/**
- * Execute a shell command and return trimmed output
- * @param {string} command - The command to execute
- * @returns {string} - The trimmed command output
- */
-function exec(command) {
-  try {
-    return execSync(command, { encoding: 'utf-8' }).trim();
-  } catch (error) {
-    // Return empty string for commands that fail (like git diff with no changes)
-    return '';
-  }
-}
+import { git } from '../../scripts/changed-files.mjs';
 
 /**
  * Check if the current branch should skip version checking
  * @returns {boolean} True if version check should be skipped
  */
 function shouldSkipVersionCheck() {
+  if (process.env.PR_AUTHOR !== 'github-actions[bot]') {
+    return false;
+  }
   const headRef = process.env.GITHUB_HEAD_REF || '';
 
   // Skip for automated release PRs
@@ -73,16 +62,7 @@ function shouldSkipVersionCheck() {
 function getCargoTomlDiff() {
   const baseRef = process.env.GITHUB_BASE_REF || 'main';
 
-  // Ensure we have the base branch
-  try {
-    execSync(`git fetch origin ${baseRef} --depth=1`, { stdio: 'ignore' });
-  } catch {
-    // Ignore fetch errors - base might already be available
-  }
-
-  // Get the diff for Cargo.toml
-  const diff = exec(`git diff origin/${baseRef}...HEAD -- Cargo.toml`);
-  return diff;
+  return git('diff', `origin/${baseRef}...HEAD`, '--', 'Cargo.toml');
 }
 
 /**

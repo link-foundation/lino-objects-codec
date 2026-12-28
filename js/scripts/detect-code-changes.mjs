@@ -8,7 +8,7 @@
  *
  * Key behavior:
  * - For PRs: compares PR head against base branch
- * - For pushes: compares HEAD against HEAD^
+ * - For pushes: compares the entire push range
  * - Excludes certain folders and file types from "code changes" detection
  *
  * Excluded from code changes (don't require changesets):
@@ -35,24 +35,11 @@
  *   - any-code-changed: 'true' if any code files changed (excludes docs, changesets, experiments, examples)
  */
 
-import { execSync } from 'child_process';
+import { git, getChangedFiles } from '../../scripts/changed-files.mjs';
 import { appendFileSync } from 'fs';
 import { pathToFileURL } from 'url';
 
-/**
- * Execute a shell command and return trimmed output
- * @param {string} command - The command to execute
- * @returns {string} - The trimmed command output
- */
-function exec(command) {
-  try {
-    return execSync(command, { encoding: 'utf-8' }).trim();
-  } catch (error) {
-    console.error(`Error executing command: ${command}`);
-    console.error(error.message);
-    return '';
-  }
-}
+export { getChangedFiles };
 
 /**
  * Write output to GitHub Actions output file
@@ -65,48 +52,6 @@ function setOutput(name, value) {
     appendFileSync(outputFile, `${name}=${value}\n`);
   }
   console.log(`${name}=${value}`);
-}
-
-/**
- * Get the list of changed files between two commits
- * @returns {string[]} Array of changed file paths
- */
-export function getChangedFiles() {
-  const eventName = process.env.GITHUB_EVENT_NAME || 'local';
-
-  if (eventName === 'pull_request') {
-    const baseSha = process.env.GITHUB_BASE_SHA;
-    const headSha = process.env.GITHUB_HEAD_SHA;
-
-    if (baseSha && headSha) {
-      console.log(`Comparing PR: ${baseSha}...${headSha}`);
-      try {
-        // Ensure we have the base commit
-        try {
-          execSync(`git cat-file -e ${baseSha}`, { stdio: 'ignore' });
-        } catch {
-          console.log('Base commit not available locally, attempting fetch...');
-          execSync(`git fetch origin ${baseSha}`, { stdio: 'inherit' });
-        }
-        const output = exec(`git diff --name-only ${baseSha} ${headSha}`);
-        return output ? output.split('\n').filter(Boolean) : [];
-      } catch (error) {
-        console.error(`Git diff failed: ${error.message}`);
-      }
-    }
-  }
-
-  // For push events or fallback
-  console.log('Comparing HEAD^ to HEAD');
-  try {
-    const output = exec('git diff --name-only HEAD^ HEAD');
-    return output ? output.split('\n').filter(Boolean) : [];
-  } catch {
-    // If HEAD^ doesn't exist (first commit), list all files in HEAD
-    console.log('HEAD^ not available, listing all files in HEAD');
-    const output = exec('git ls-tree --name-only -r HEAD');
-    return output ? output.split('\n').filter(Boolean) : [];
-  }
 }
 
 /**
@@ -124,7 +69,7 @@ export function getChangedFiles() {
  * @returns {string} The prefix, ending with `/`, or `''` at the repository root
  */
 export function getPathPrefix() {
-  return exec('git rev-parse --show-prefix');
+  return git('rev-parse', '--show-prefix');
 }
 
 /**
@@ -157,6 +102,7 @@ export function isWorkflowFile(filePath) {
       'package.json',
       'package-lock.json',
       'rust-toolchain.toml',
+      'scripts/changed-files.mjs',
       'scripts/release-tools.mjs',
       'scripts/simulate-fresh-merge.sh',
       'scripts/wait-for-registry.mjs',

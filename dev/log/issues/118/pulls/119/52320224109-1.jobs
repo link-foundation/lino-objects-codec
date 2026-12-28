@@ -1,0 +1,19 @@
+161812777473	Check js release credentials	success
+161812778862	Detect Changes	success
+161812780260	Check for Manual Version Changes	skipped
+161812780524	Create Changeset PR	skipped
+161812916622	Lint and Format Check	success
+161812918193	Packed install (Node.js 24, engine-strict)	success
+161812918398	Packed install (Node.js 22, engine-strict)	success
+161812918503	Packed install (Node.js 26, engine-strict)	success
+161812918559	Packed install (Node.js 22.0.0, engine-strict)	success
+161812918589	Test (Node.js 22.0.0 on ubuntu-26.04)	success
+161812918612	Test (Node.js 22 on ubuntu-26.04)	success
+161812918705	Test (Node.js 26 on ubuntu-26.04)	success
+161812918822	Test (Node.js 26 on macos-26)	cancelled
+161812918837	Test (Node.js 26 on windows-2025)	success
+161812919866	Test (Node.js 24 on ubuntu-26.04)	success
+161812920000	Check for Changesets	skipped
+161828011814	Pipeline Status	failure
+161828013062	Release	skipped
+161828014222	Instant Release	skipped

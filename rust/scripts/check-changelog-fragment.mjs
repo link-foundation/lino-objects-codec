@@ -19,7 +19,7 @@
  *   - 1: Check failed (source changes without changelog fragment)
  */
 
-import { execSync } from 'child_process';
+import { packageChanges } from '../../scripts/changed-files.mjs';
 
 /**
  * Logins whose PRs cannot write a changelog fragment. Dependabot bumps
@@ -30,44 +30,11 @@ import { execSync } from 'child_process';
 const BOT_AUTHORS = ['dependabot[bot]'];
 
 /**
- * Execute a shell command and return trimmed output
- * @param {string} command - The command to execute
- * @returns {string} - The trimmed command output
- */
-function exec(command) {
-  try {
-    return execSync(command, { encoding: 'utf-8' }).trim();
-  } catch (error) {
-    console.error(`Error executing command: ${command}`);
-    console.error(error.message);
-    return '';
-  }
-}
-
-/**
  * Get the list of changed files in the PR
  * @returns {string[]} Array of changed file paths
  */
 function getChangedFiles() {
-  const baseRef = process.env.GITHUB_BASE_REF || 'main';
-  console.log(`Comparing against origin/${baseRef}...HEAD`);
-
-  // `--relative` makes git report paths relative to the current working
-  // directory (the language package, e.g. `rust/`, because the CI step sets
-  // `working-directory`). Without it git prints repo-root-relative paths like
-  // `rust/src/lib.rs`, which never match the `^src/`, `^tests/`, `^scripts/`,
-  // `^Cargo.toml$` and `changelog.d/` patterns below. In a monorepo that both
-  // silently disables the check for real source changes and, worse, makes an
-  // unrelated repo-root `scripts/` change trip it. See issue #39.
-  try {
-    const output = exec(
-      `git diff --name-only --relative origin/${baseRef}...HEAD`
-    );
-    return output ? output.split('\n').filter(Boolean) : [];
-  } catch (error) {
-    console.error(`Git diff failed: ${error.message}`);
-    return [];
-  }
+  return packageChanges(isChangelogFragment);
 }
 
 /**

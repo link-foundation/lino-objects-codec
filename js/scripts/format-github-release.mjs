@@ -50,18 +50,15 @@ const tag = `${tagPrefix}${version}`;
 
 try {
   // Get the release ID for this version
-  let releaseId = '';
-  try {
-    const result =
-      await $`gh api "repos/${repository}/releases/tags/${tag}" --jq '.id'`.run(
-        { capture: true }
-      );
-    releaseId = result.stdout.trim();
-  } catch {
-    console.log(`\u26A0\uFE0F Could not find release for ${tag}`);
-    process.exit(0);
+  const result =
+    await $`gh api repos/${repository}/releases/tags/${tag} --jq '.id'`.run({
+      capture: true,
+      mirror: false,
+    });
+  const releaseId = result.stdout.trim();
+  if (!/^\d+$/.test(releaseId)) {
+    throw new Error('Missing GitHub release ID');
   }
-
   if (releaseId) {
     console.log(`Formatting release notes for ${tag}...`);
     // Pass the trigger commit SHA for PR detection

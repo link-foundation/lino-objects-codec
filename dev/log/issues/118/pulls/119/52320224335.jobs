@@ -1,0 +1,16 @@
+161812777990	Check python release credentials	success
+161812778759	Detect Changes	success
+161812781046	Changelog Fragment Check	skipped
+161813206065	Lint and Format Check	success
+161813206545	Test (Python 3.12 on ubuntu-26.04)	success
+161813206581	Test (Python 3.13 on ubuntu-26.04)	success
+161813206726	Test (Python 3.11 on ubuntu-26.04)	success
+161813206740	Test (Python 3.15 on macos-26)	success
+161813206783	Test (Python 3.15 on windows-2025)	success
+161813206804	Test (Python 3.14 on ubuntu-26.04)	success
+161813206964	Test (Python 3.15 on ubuntu-26.04)	failure
+161825061105	Pipeline Status	failure
+161825061824	Build Package	skipped
+161825062490	Manual Release	skipped
+161825063308	Auto Release	skipped
+161825063911	Publish Current Version	skipped

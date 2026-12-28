@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 3,
+  "collectedAt": "2026-12-28T22:12:30.946Z",
+  "issueNumber": 118,
+  "prNumber": "119",
+  "branchName": "issue-118-0bac22aa50dc",
+  "tool": "codex",
+  "sessionId": "01a2be81-ece9-7cd2-973a-a5e00abbd175",
+  "rawCommand": "/home/box/.nvm/versions/node/v26.15.1/bin/node /home/box/.bun/install/global/node_modules/@link-assistant/hive-mind/src/cli/solve.mjs https://github.com/link-foundation/lino-objects-codec/issues/118 --development-log --deep-analysis --auto-merge --think high --attach-logs --verbose --no-tool-check --disable-report-issue --language en",
+  "developmentLogDirectory": "./dev/log/issues/118/pulls/119",
+  "caseStudyDirectory": "./docs/case-studies/issue-118",
+  "artifacts": {
+    "solveLog": "./dev/log/issues/118/pulls/119/sessions/01a2be81-ece9-7cd2-973a-a5e00abbd175/solve.log",
+    "solveLogRange": {
+      "startByte": 0,
+      "endByte": 1823310
+    },
+    "sessionFiles": [
+      "./dev/log/issues/118/pulls/119/sessions/01a2be81-ece9-7cd2-973a-a5e00abbd175/codex-01a2be81-ece9-7cd2-973a-a5e00abbd175.jsonl"
+    ]
+  }
+}

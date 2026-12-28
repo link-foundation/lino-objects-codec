@@ -72,3 +72,42 @@ test('locked configuration parser reads a lenv file and preserves CLI priority',
     rmSync(cwd, { recursive: true, force: true });
   }
 });
+
+test('nonzero release commands reject even with captured output', async () => {
+  const { $ } = await loadReleaseTools({ configuration: false });
+  await assert.rejects(async () =>
+    $`node -e "process.exit(3)"`.run({ capture: true, mirror: false })
+  );
+});
+
+test('GitHub release creation pins the commit and checks duplicates', async () => {
+  const { createGitHubRelease } = await import('./release-tools.mjs');
+  const head = execFileSync('git', ['rev-parse', 'HEAD'], {
+    encoding: 'utf8',
+  }).trim();
+  function release(error, target) {
+    createGitHubRelease(
+      'owner/repo',
+      'v1',
+      'title',
+      'body',
+      (cmd, args, options) => {
+        assert.equal(cmd, 'gh');
+        if (options.input) {
+          assert.equal(JSON.parse(options.input).target_commitish, head);
+          return { status: error ? 1 : 0, stdout: error, stderr: error };
+        }
+        return { status: 0, stdout: args.includes('.sha') ? target : 'v1' };
+      }
+    );
+  }
+  const duplicate = JSON.stringify({
+    errors: [
+      { resource: 'Release', field: 'tag_name', code: 'already_exists' },
+    ],
+  });
+  release('', head);
+  release(duplicate, head);
+  assert.throws(() => release('Validation Failed', head), /failed/);
+  assert.throws(() => release(duplicate, 'wrong'), /Cannot confirm/);
+});

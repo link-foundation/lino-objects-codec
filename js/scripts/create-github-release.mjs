@@ -18,6 +18,8 @@
  * - lino-arguments: Unified configuration from CLI args, env vars, and .lenv files
  */
 
+import { extractChangelogEntry } from '../../scripts/release-notes.mjs';
+import { createGitHubRelease } from '../../scripts/release-tools.mjs';
 import { readFileSync } from 'fs';
 import {
   buildReleaseTag,
@@ -27,7 +29,7 @@ import {
 
 import { loadReleaseTools, releaseArguments } from './release-tools.mjs';
 
-const { $, makeConfig } = await loadReleaseTools();
+const { makeConfig } = await loadReleaseTools();
 
 // Parse CLI arguments using lino-arguments
 // Note: Using --release-version instead of --version to avoid conflict with yargs' built-in --version flag
@@ -70,52 +72,10 @@ try {
   // Read CHANGELOG.md
   const changelog = readFileSync('./CHANGELOG.md', 'utf8');
 
-  // Extract changelog entry for this version
-  // Read from CHANGELOG.md between this version header and the next version header
-  const versionHeaderRegex = new RegExp(`## ${semver}[\\s\\S]*?(?=## \\d|$)`);
-  const match = changelog.match(versionHeaderRegex);
+  const releaseNotes =
+    extractChangelogEntry(changelog, semver) || `Release ${semver}`;
 
-  let releaseNotes = '';
-  if (match) {
-    // Remove the version header itself and trim
-    releaseNotes = match[0].replace(`## ${semver}`, '').trim();
-  }
-
-  if (!releaseNotes) {
-    releaseNotes = `Release ${semver}`;
-  }
-
-  // Create release using GitHub API with JSON input
-  // This avoids shell escaping issues that occur when passing text via command-line arguments
-  // (Previously caused apostrophes like "didn't" to appear as "didn'''" in releases)
-  const payload = JSON.stringify({
-    tag_name: tag,
-    name: title,
-    body: releaseNotes,
-  });
-
-  const result =
-    await $`gh api repos/${repository}/releases -X POST --input -`.run({
-      stdin: payload,
-      capture: true,
-    });
-
-  if (result.stdout) {
-    console.log(result.stdout);
-  }
-  if (result.stderr) {
-    console.error(result.stderr);
-  }
-
-  if (result.code && result.code !== 0) {
-    const output = `${result.stdout || ''}\n${result.stderr || ''}`;
-    if (/already_exists/i.test(output)) {
-      console.log(`GitHub release already exists: ${tag}. Skipping creation.`);
-      process.exit(0);
-    }
-    throw new Error(`gh api exited with code ${result.code}`);
-  }
-
+  createGitHubRelease(repository, tag, title, releaseNotes);
   console.log(`✅ Created GitHub release: ${tag}`);
 } catch (error) {
   console.error('Error creating release:', error.message);

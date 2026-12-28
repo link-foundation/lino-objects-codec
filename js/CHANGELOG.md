@@ -1,5 +1,13 @@
 # lino-objects-codec
 
+## 1.3.3
+
+### Patch Changes
+
+- Preserve lone surrogates in in-memory references and indented values containing all three quote delimiters. UTF-8 reference literals still require valid Unicode.
+
+  Update `links-notation` to 0.36.0 across all four implementations.
+
 ## 1.3.2
 
 ### Patch Changes

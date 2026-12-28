@@ -1,0 +1,14 @@
+161826818367	Check rust release credentials	success
+161826818817	Version Modification Check	skipped
+161826819426	Create Changelog PR	skipped
+161826820390	Test (Rust on macos-26-intel)	success
+161826821010	Changelog Fragment Check	skipped
+161826821120	Lint and Format Check	success
+161826822472	Test (Rust on ubuntu-26.04)	success
+161826823169	Test (Rust on windows-2025)	success
+161826901675	Detect Changes	success
+161830779378	Build Package	success
+161841252654	Auto Release	failure
+161841254319	Release Pending Check	skipped
+161841255075	Instant Release	skipped
+161851607629	Pipeline Status	failure

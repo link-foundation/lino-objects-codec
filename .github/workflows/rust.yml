@@ -12,6 +12,7 @@ on:
       - 'scripts/release-notes.mjs'
       - 'package.json'
       - 'package-lock.json'
+      - 'scripts/changed-files.mjs'
       - 'scripts/release-tools.mjs'
       - 'rust-toolchain.toml'
       - '.github/workflows/rust.yml'
@@ -25,6 +26,7 @@ on:
       - 'scripts/release-notes.mjs'
       - 'package.json'
       - 'package-lock.json'
+      - 'scripts/changed-files.mjs'
       - 'scripts/release-tools.mjs'
       - 'rust-toolchain.toml'
       - '.github/workflows/rust.yml'
@@ -134,8 +136,8 @@ jobs:
         working-directory: ./rust
         env:
           GITHUB_EVENT_NAME: ${{ github.event_name }}
-          GITHUB_BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          GITHUB_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          GITHUB_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          GITHUB_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: node scripts/detect-code-changes.mjs
 
   # === CHANGELOG CHECK - only runs on PRs with code changes ===
@@ -222,6 +224,7 @@ jobs:
         working-directory: ./rust
         env:
           GITHUB_EVENT_NAME: ${{ github.event_name }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
           GITHUB_HEAD_REF: ${{ github.head_ref }}
           GITHUB_BASE_REF: ${{ github.base_ref }}
         run: node scripts/check-version-modification.mjs
@@ -330,12 +333,12 @@ jobs:
     needs: [detect-changes, changelog]
     # Run if: push event, OR changelog succeeded, OR changelog was skipped (docs-only PR)
     if: ${{ !cancelled() && (github.event_name == 'push' || github.event_name == 'workflow_dispatch' || needs.changelog.result == 'success' || needs.changelog.result == 'skipped') }}
-    # Use the separate Intel pool on PRs and retries during hosted arm64
-    # shortages. Keep native Apple Silicon on first main and manual runs.
+    # Automatic checks and retries use Intel during the arm64 shortage.
+    # Keep native Apple Silicon available on the first manual attempt.
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-26.04, "${{ (github.event_name == 'pull_request' || github.run_attempt > 1) && 'macos-26-intel' || 'macos-26' }}", windows-2025]
+        os: [ubuntu-26.04, "${{ github.event_name == 'workflow_dispatch' && github.run_attempt == 1 && 'macos-26' || 'macos-26-intel' }}", windows-2025]
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -755,6 +758,7 @@ jobs:
       !cancelled() &&
       github.event_name == 'workflow_dispatch' &&
       github.event.inputs.release_mode == 'instant' &&
+      github.ref == 'refs/heads/main' &&
       needs.release-preflight.result == 'success' && needs.build.result == 'success'
       }}
     runs-on: ubuntu-26.04
@@ -795,10 +799,6 @@ jobs:
       - name: Configure git
         working-directory: ./rust
         run: node scripts/git-config.mjs
-
-      - name: Collect changelog fragments
-        working-directory: ./rust
-        run: node scripts/collect-changelog.mjs
 
       - name: Version and commit
         id: version

@@ -9,7 +9,7 @@ JavaScript, Rust and C# siblings in this repository.
 Key behaviour:
 
 - For pull requests: compares the pull request head against its base.
-- For pushes: compares ``HEAD`` against ``HEAD^``.
+- For pushes: compares the entire push range.
 - Paths are judged *relative to this package*. ``git diff --name-only`` prints
   repository-root paths, so in this monorepo the real paths are
   ``python/examples/demo.py``; without stripping the ``python/`` prefix the
@@ -59,7 +59,7 @@ WORKFLOW_PREFIX = ".github/workflows/"
 
 
 def exec_command(command: list[str]) -> str:
-    """Run a command and return its trimmed stdout, or an empty string."""
+    """Run a command and return its trimmed stdout, raising on Git failures."""
     try:
         result = subprocess.run(  # noqa: S603 - fixed argument lists only
             command,
@@ -70,8 +70,8 @@ def exec_command(command: list[str]) -> str:
     except (OSError, subprocess.CalledProcessError) as error:
         print(f"Error executing command: {' '.join(command)}")
         print(error)
-        return ""
-    return result.stdout.strip()
+        raise
+    return result.stdout.removesuffix("\n")
 
 
 def set_output(name: str, value: str) -> None:
@@ -96,26 +96,22 @@ def get_changed_files() -> list[str]:
     """Return the repository-root-relative paths changed by this event."""
     event_name = os.environ.get("GITHUB_EVENT_NAME", "local")
 
-    if event_name == "pull_request":
-        base_sha = os.environ.get("GITHUB_BASE_SHA")
-        head_sha = os.environ.get("GITHUB_HEAD_SHA")
-        if base_sha and head_sha:
-            print(f"Comparing PR: {base_sha}...{head_sha}")
-            if not exec_command(["git", "cat-file", "-t", base_sha]):
-                print("Base commit not available locally, attempting fetch...")
-                exec_command(["git", "fetch", "origin", base_sha])
-            output = exec_command(["git", "diff", "--name-only", base_sha, head_sha])
-            return [f for f in output.split("\n") if f]
-
-    print("Comparing HEAD^ to HEAD")
-    output = exec_command(["git", "diff", "--name-only", "HEAD^", "HEAD"])
-    if output:
-        return [f for f in output.split("\n") if f]
-
-    # First commit in the repository: there is no HEAD^ to compare against.
-    print("HEAD^ not available, listing all files in HEAD")
-    output = exec_command(["git", "ls-tree", "--name-only", "-r", "HEAD"])
-    return [f for f in output.split("\n") if f]
+    base = os.environ.get("GITHUB_BASE_SHA")
+    head = os.environ.get("GITHUB_HEAD_SHA")
+    revisions = ""
+    if event_name in {"pull_request", "push"}:
+        if not base or not head:
+            raise ValueError("Missing event revisions")
+        if base.strip("0"):
+            separator = "..." if event_name == "pull_request" else ".."
+            revisions = f"{base}{separator}{head}"
+    elif " " in exec_command(["git", "rev-list", "--parents", "-1", "HEAD"]):
+        revisions = "HEAD^..HEAD"
+    if revisions:
+        output = exec_command(["git", "diff", "--no-renames", "--name-only", "-z", revisions, "--"])
+    else:
+        output = exec_command(["git", "ls-tree", "-rz", "--full-tree", "--name-only", "HEAD"])
+    return [path for path in output.split("\0") if path]
 
 
 def to_package_paths(changed_files: list[str], prefix: str) -> list[str]:
@@ -130,6 +126,9 @@ def is_workflow_file(file_path: str) -> bool:
     return file_path.startswith(WORKFLOW_PREFIX) or file_path in {
         "scripts/simulate-fresh-merge.sh",
         "scripts/wait-for-registry.mjs",
+        "scripts/release-tools.mjs",
+        "package.json",
+        "package-lock.json",
     }
 
 

@@ -32,24 +32,29 @@ test('release output appends values and is harmless outside GitHub Actions', () 
   }
 });
 
-test('release loader requests configuration only for commands that need it', async () => {
+test('release loader enables strict exits with and without configuration', async () => {
   const calls = [];
+  const shell = { errexit: (enabled) => calls.push({ errexit: enabled }) };
   const importModule = async (name) => {
     calls.push(name);
     return name === 'command-stream'
-      ? { $: 'shell' }
+      ? { $: 'shell', shell }
       : { makeConfig: 'config' };
   };
   assert.deepEqual(await loadReleaseTools({}, importModule), {
     $: 'shell',
     makeConfig: 'config',
   });
-  assert.deepEqual(calls.splice(0), ['command-stream', 'lino-arguments']);
+  assert.deepEqual(calls.splice(0), [
+    'command-stream',
+    { errexit: true },
+    'lino-arguments',
+  ]);
   assert.deepEqual(
     await loadReleaseTools({ configuration: false }, importModule),
     { $: 'shell' }
   );
-  assert.deepEqual(calls, ['command-stream']);
+  assert.deepEqual(calls, ['command-stream', { errexit: true }]);
 });
 
 test('release arguments retain environment defaults and do not shadow --version', () => {
