@@ -19,7 +19,11 @@ export function checkLocks(run, mode, log = console.log) {
       result.error ||
       !entries ||
       result.status !== (entries.length ? 1 : 0) ||
-      entries.some(([, value]) => !value?.latest || !value.wanted)
+      entries.some(([, value]) =>
+        [value?.current, value?.wanted, value?.latest].some(
+          (version) => typeof version !== "string" || !version.trim(),
+        ),
+      )
     ) {
       log(
         `::error::Cannot verify ${directory}/package-lock.json with npm outdated`,

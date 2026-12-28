@@ -22,7 +22,13 @@ test("both trees report drift even when the first is stale", () => {
 });
 
 test("unavailable or malformed evidence fails even in report mode", () => {
-  for (const stdout of ["", "{}", "[]", '{"error":{"code":"E401"}}']) {
+  for (const stdout of [
+    "",
+    "{}",
+    "[]",
+    '{"tool":{"latest":true,"wanted":"1"}}',
+    '{"error":{"code":"E401"}}',
+  ]) {
     assert.equal(
       checkLocks(
         () => ({ status: 1, stdout }),

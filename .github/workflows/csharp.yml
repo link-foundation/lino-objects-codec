@@ -7,6 +7,7 @@ on:
     paths:
       - 'csharp/**'
       - 'fixtures/**'
+      - 'codecov.yml'
       - 'scripts/simulate-fresh-merge.sh'
       - 'scripts/wait-for-registry.mjs'
       - 'scripts/release-notes.mjs'
@@ -19,6 +20,7 @@ on:
     paths:
       - 'csharp/**'
       - 'fixtures/**'
+      - 'codecov.yml'
       - 'scripts/simulate-fresh-merge.sh'
       - 'scripts/wait-for-registry.mjs'
       - 'scripts/release-notes.mjs'

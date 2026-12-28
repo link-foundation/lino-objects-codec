@@ -152,12 +152,14 @@ def classify_changes(changed_files: list[str], prefix: str) -> tuple[dict[str, s
         f.endswith(CODE_EXTENSIONS) for f in code_changed_files
     )
 
-    fixtures_changed = any(f.startswith("fixtures/") for f in changed_files)
+    shared_checks = any(
+        f.startswith("fixtures/") or f == "codecov.yml" for f in changed_files
+    )
     outputs = {
         "py-changed": str(any(f.endswith(".py") for f in package_files)).lower(),
         "toml-changed": str(any(f.endswith(".toml") for f in package_files)).lower(),
         "docs-changed": str(any(f.endswith(".md") for f in package_files)).lower(),
-        "workflow-changed": str(bool(workflow_files) or fixtures_changed).lower(),
+        "workflow-changed": str(bool(workflow_files) or shared_checks).lower(),
         "any-code-changed": str(code_changed).lower(),
     }
     return outputs, code_changed_files
