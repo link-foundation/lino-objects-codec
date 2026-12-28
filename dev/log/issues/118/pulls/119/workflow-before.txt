@@ -1,0 +1,6 @@
+✖ js automatic checks avoid the unacquired ARM pool (1.000042ms)
+✖ rust automatic checks avoid the unacquired ARM pool (0.651042ms)
+✖ python automatic checks avoid the unacquired ARM pool (0.669583ms)
+✖ csharp automatic checks avoid the unacquired ARM pool (0.427875ms)
+✖ python uses OIDC without a static token only in a trusted upload job (3.207292ms)
+✖ csharp uses OIDC without a static token only in a trusted upload job (0.272ms)

@@ -1,0 +1,26 @@
+[
+  {
+    "path": ".github",
+    "blob_href": "https://github.com/link-foundation/lino-objects-codec/blob/ff75a1bb561638f28c997ba41ad19bd434260c5d/.github",
+    "start_line": 855,
+    "start_column": null,
+    "end_line": 855,
+    "end_column": null,
+    "annotation_level": "failure",
+    "title": "",
+    "message": "Process completed with exit code 1.",
+    "raw_details": ""
+  },
+  {
+    "path": ".github",
+    "blob_href": "https://github.com/link-foundation/lino-objects-codec/blob/ff75a1bb561638f28c997ba41ad19bd434260c5d/.github",
+    "start_line": 830,
+    "start_column": null,
+    "end_line": 830,
+    "end_column": null,
+    "annotation_level": "failure",
+    "title": "",
+    "message": "package-lock.json: npm maintainers must publish a CLI with patched bundled glob, minimatch, postcss-selector-parser, promzard and tar (https://github.com/npm/cli/issues/10299, https://github.com/npm/cli/issues/10404, https://github.com/npm/cli/issues/10575). A repository maintainer must then update npm in package.json, js/package.json devEngines (read by js/scripts/npm-version-helpers.mjs) and package-lock.json, remove this temporary deferral, and re-run Security. No repository secret or permission can repair the published bundle.",
+    "raw_details": ""
+  }
+]

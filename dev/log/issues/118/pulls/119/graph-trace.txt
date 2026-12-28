@@ -1,0 +1,2 @@
+[debug] attempt 1/1: exit 1, HTTP 403, verdict denied
+::notice::Could not tell whether the dependency graph of link-foundation/lino-objects-codec is enabled: the GitHub API could not confirm access. Check "Dependency graph" at https://github.com/link-foundation/lino-objects-codec/settings/security_analysis and verify that the workflow token has repository contents access. Set DEPENDENCY_GRAPH_DEBUG=1 to trace attempts. Skipping dependency review for this pull request.

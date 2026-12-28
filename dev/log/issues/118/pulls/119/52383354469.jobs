@@ -1,0 +1,11 @@
+162029264219	Check csharp release credentials	success
+162029264818	Detect Changes	success
+162029266812	Changeset Check	skipped
+162029641369	Lint and Format Check	success
+162029641465	Test (.NET on ubuntu-26.04)	failure
+162029641511	Test (.NET on macos-26)	cancelled
+162029641544	Test (.NET on windows-2025)	success
+162038611924	Build Package	skipped
+162038612197	Pipeline Status	failure
+162038612876	Manual Release	skipped
+162038613358	Auto Release	skipped

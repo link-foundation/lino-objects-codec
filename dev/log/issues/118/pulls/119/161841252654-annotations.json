@@ -1,0 +1,50 @@
+[
+  {
+    "path": ".github",
+    "blob_href": "https://github.com/link-foundation/lino-objects-codec/blob/866c9f08bfb079378f21a3b731c9fbf68189d422/.github",
+    "start_line": 15,
+    "start_column": null,
+    "end_line": 15,
+    "end_column": null,
+    "annotation_level": "failure",
+    "title": "",
+    "message": "Process completed with exit code 1.",
+    "raw_details": ""
+  },
+  {
+    "path": ".github",
+    "blob_href": "https://github.com/link-foundation/lino-objects-codec/blob/866c9f08bfb079378f21a3b731c9fbf68189d422/.github",
+    "start_line": 14,
+    "start_column": null,
+    "end_line": 14,
+    "end_column": null,
+    "annotation_level": "failure",
+    "title": "Trusted publishing needs attention",
+    "message": "The release used a fallback token. Check the exchange failure above. For missing configuration, register GitHub owner link-foundation, repository lino-objects-codec, workflow rust.yml, no environment at https://crates.io/crates/lino-objects-codec/settings. Do not republish the version.",
+    "raw_details": ""
+  },
+  {
+    "path": ".github",
+    "blob_href": "https://github.com/link-foundation/lino-objects-codec/blob/866c9f08bfb079378f21a3b731c9fbf68189d422/.github",
+    "start_line": 76,
+    "start_column": null,
+    "end_line": 76,
+    "end_column": null,
+    "annotation_level": "notice",
+    "title": "Using crates.io fallback",
+    "message": "OIDC token exchange outcome: failure. Falling back to the CARGO_REGISTRY_TOKEN / CARGO_TOKEN secret. To publish without a long-lived token, register the trusted publisher at https://crates.io/crates/lino-objects-codec/settings (Trusted Publishing -> Add -> GitHub: owner link-foundation, repository lino-objects-codec, workflow rust.yml, no environment).",
+    "raw_details": ""
+  },
+  {
+    "path": ".github",
+    "blob_href": "https://github.com/link-foundation/lino-objects-codec/blob/866c9f08bfb079378f21a3b731c9fbf68189d422/.github",
+    "start_line": 16,
+    "start_column": null,
+    "end_line": 16,
+    "end_column": null,
+    "annotation_level": "failure",
+    "title": "",
+    "message": "Failed to retrieve token from Cargo registry. Status: 400. Error: No Trusted Publishing config found for repository `link-foundation/lino-objects-codec`.",
+    "raw_details": ""
+  }
+]
