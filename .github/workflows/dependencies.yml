@@ -86,11 +86,19 @@ jobs:
       - name: Check every Cargo lockfile
         shell: bash
         run: |
+          git ls-files 'rust/Cargo.lock' 'experiments/**/Cargo.lock' > "$RUNNER_TEMP/locks"
+          test -s "$RUNNER_TEMP/locks"
           failed=0
           while IFS= read -r lock; do
             manifest="${lock%Cargo.lock}Cargo.toml"
-            cargo update --manifest-path "$manifest" --dry-run --color never 2>&1 | tee cargo-update.log
-            if grep -E '^[[:space:]]*(Updating .+ ->|Adding |Removing |Locking [1-9])' cargo-update.log; then
+            # This isolated checkout is discarded. Compare actual resolver
+            # output instead of parsing localized dry-run progress messages.
+            if ! cargo update --manifest-path "$manifest"; then
+              echo "::error::Could not verify $lock."
+              failed=1
+              continue
+            fi
+            if ! git diff --exit-code -- "$lock"; then
               if [ "$FRESHNESS_MODE" = report ]; then
                 echo "::warning title=Stale Cargo lockfile::$lock has pending updates; run cargo update."
               else
@@ -98,7 +106,7 @@ jobs:
                 failed=1
               fi
             fi
-          done < <(git ls-files 'rust/Cargo.lock' 'experiments/**/Cargo.lock')
+          done < "$RUNNER_TEMP/locks"
           exit "$failed"
 
   pipeline-status:

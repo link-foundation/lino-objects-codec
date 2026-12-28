@@ -217,10 +217,14 @@ jobs:
 
       - name: Audit every Rust lockfile
         run: |
+          git ls-files 'rust/Cargo.lock' 'experiments/**/Cargo.lock' > "$RUNNER_TEMP/locks"
+          test -s "$RUNNER_TEMP/locks"
+          failed=0
           while IFS= read -r lock; do
             echo "Auditing $lock"
-            cargo audit --file "$lock" --deny warnings
-          done < <(git ls-files 'rust/Cargo.lock' 'experiments/**/Cargo.lock')
+            cargo audit --file "$lock" --deny warnings || failed=1
+          done < "$RUNNER_TEMP/locks"
+          exit "$failed"
 
   pip-audit:
     name: Audit Python dependencies
