@@ -158,6 +158,9 @@ export function isWorkflowFile(filePath) {
       'package-lock.json',
       'rust-toolchain.toml',
       'scripts/release-tools.mjs',
+      'scripts/simulate-fresh-merge.sh',
+      'scripts/wait-for-registry.mjs',
+      'scripts/release-notes.mjs',
     ].includes(filePath)
   );
 }
@@ -198,6 +201,9 @@ export function isExcludedFromCodeChanges(filePath) {
 export function classifyChanges(changedFiles, prefix) {
   const packageFiles = toPackagePaths(changedFiles, prefix);
   const workflowFiles = changedFiles.filter(isWorkflowFile);
+  const fixturesChanged = changedFiles.some((file) =>
+    file.startsWith('fixtures/')
+  );
 
   // Code changes are judged on package-relative paths, so the documented
   // `examples/`, `experiments/`, `docs/` and `.changeset/` exclusions apply.
@@ -220,7 +226,7 @@ export function classifyChanges(changedFiles, prefix) {
       'js-changed': String(packageFiles.some((f) => f.endsWith('.js'))),
       'package-changed': String(packageFiles.includes('package.json')),
       'docs-changed': String(packageFiles.some((f) => f.endsWith('.md'))),
-      'workflow-changed': String(workflowFiles.length > 0),
+      'workflow-changed': String(workflowFiles.length > 0 || fixturesChanged),
       'any-code-changed': String(codeChanged),
     },
   };

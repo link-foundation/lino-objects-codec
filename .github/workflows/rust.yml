@@ -6,6 +6,10 @@ on:
       - main
     paths:
       - 'rust/**'
+      - 'fixtures/**'
+      - 'scripts/simulate-fresh-merge.sh'
+      - 'scripts/wait-for-registry.mjs'
+      - 'scripts/release-notes.mjs'
       - 'package.json'
       - 'package-lock.json'
       - 'scripts/release-tools.mjs'
@@ -15,6 +19,10 @@ on:
     types: [opened, synchronize, reopened]
     paths:
       - 'rust/**'
+      - 'fixtures/**'
+      - 'scripts/simulate-fresh-merge.sh'
+      - 'scripts/wait-for-registry.mjs'
+      - 'scripts/release-notes.mjs'
       - 'package.json'
       - 'package-lock.json'
       - 'scripts/release-tools.mjs'

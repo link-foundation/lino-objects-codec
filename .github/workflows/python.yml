@@ -6,11 +6,17 @@ on:
       - main
     paths:
       - 'python/**'
+      - 'fixtures/**'
+      - 'scripts/simulate-fresh-merge.sh'
+      - 'scripts/wait-for-registry.mjs'
       - '.github/workflows/python.yml'
   pull_request:
     types: [opened, synchronize, reopened]
     paths:
       - 'python/**'
+      - 'fixtures/**'
+      - 'scripts/simulate-fresh-merge.sh'
+      - 'scripts/wait-for-registry.mjs'
       - '.github/workflows/python.yml'
   workflow_dispatch:
     inputs:
