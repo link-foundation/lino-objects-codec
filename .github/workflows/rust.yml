@@ -330,10 +330,12 @@ jobs:
     needs: [detect-changes, changelog]
     # Run if: push event, OR changelog succeeded, OR changelog was skipped (docs-only PR)
     if: ${{ !cancelled() && (github.event_name == 'push' || github.event_name == 'workflow_dispatch' || needs.changelog.result == 'success' || needs.changelog.result == 'skipped') }}
+    # Use the separate Intel pool on PRs and retries during hosted arm64
+    # shortages. Keep native Apple Silicon on first main and manual runs.
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-26.04, macos-26, windows-2025]
+        os: [ubuntu-26.04, "${{ (github.event_name == 'pull_request' || github.run_attempt > 1) && 'macos-26-intel' || 'macos-26' }}", windows-2025]
     steps:
       - uses: actions/checkout@v7.0.1
         with:

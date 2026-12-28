@@ -235,10 +235,12 @@ jobs:
       needs.detect-changes.outputs.workflow-changed == 'true'
       )
       }}
+    # Use the separate Intel pool on PRs and retries during hosted arm64
+    # shortages. Keep native Apple Silicon on first main and manual runs.
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-26.04, macos-26, windows-2025]
+        os: [ubuntu-26.04, "${{ (github.event_name == 'pull_request' || github.run_attempt > 1) && 'macos-26-intel' || 'macos-26' }}", windows-2025]
     steps:
       - uses: actions/checkout@v7.0.1
         with:
