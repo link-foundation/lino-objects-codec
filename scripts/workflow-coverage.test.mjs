@@ -137,3 +137,12 @@ test("all coverage and package downloads verify the raw archive before extractio
   assert.match(action, /skip-decompress: true/);
   assert.match(action, /digest-mismatch: error/);
 });
+
+for (const language of ["python", "csharp"]) {
+  test(`${language} discovers the public repository before the first Codecov upload`, () => {
+    const workflow = read(language + ".yml");
+    assert.equal(workflow.match(/prepare-codecov.sh/g)?.length, 2);
+    assert.equal(workflow.match(/slug: \$\{\{ github.repository \}\}/g)?.length, 2);
+    assert.match(workflow, /failure\(\).*steps.upload.outcome == 'failure'/);
+  });
+}

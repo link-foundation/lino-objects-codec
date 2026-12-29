@@ -8,6 +8,7 @@ on:
       - 'python/**'
       - 'fixtures/**'
       - 'codecov.yml'
+      - 'scripts/prepare-codecov.sh'
       - '.github/actions/download-artifact/**'
       - 'scripts/extract_artifact.py'
       - 'scripts/simulate-fresh-merge.sh'
@@ -22,6 +23,7 @@ on:
       - 'python/**'
       - 'fixtures/**'
       - 'codecov.yml'
+      - 'scripts/prepare-codecov.sh'
       - '.github/actions/download-artifact/**'
       - 'scripts/extract_artifact.py'
       - 'scripts/simulate-fresh-merge.sh'
@@ -317,17 +319,34 @@ jobs:
         if: github.ref != 'refs/heads/main' && steps.coverage.outputs.authorized == 'false'
         run: echo "::notice::CODECOV_TOKEN unavailable. See the python-coverage artifact."
 
+      - name: Discover Codecov repository and prepare uploader verification
+        id: codecov
+        if: github.ref != 'refs/heads/main' && steps.coverage.outputs.path != ''
+        env:
+          VISIBILITY: ${{ github.event.repository.visibility }}
+          CODECOV_DEBUG: ${{ vars.CODECOV_DEBUG }}
+        run: bash scripts/prepare-codecov.sh
+
       - name: Upload coverage to Codecov
+        id: upload
+        env:
+          GNUPGHOME: ${{ steps.codecov.outputs.home }}
         if: steps.coverage.outputs.authorized == 'true'
         uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
         timeout-minutes: 5
         with:
           files: ${{ steps.coverage.outputs.path }}
+          slug: ${{ github.repository }}
           disable_search: true
           flags: python
           plugins: noop
           fail_ci_if_error: true
           token: ${{ secrets.CODECOV_TOKEN }}
+
+      - name: Explain Codecov setup on upload failure
+        if: failure() && steps.upload.outcome == 'failure'
+        run: |
+          echo "::error::If Codecov reports Repository not found, grant the Codecov GitHub App access to $GITHUB_REPOSITORY and sync https://app.codecov.io/gh/$GITHUB_REPOSITORY. Verify OIDC or set the repository CODECOV_TOKEN in Actions secrets, then rerun failed jobs. The coverage artifact is retained."
 
   # Keep OIDC out of the test matrix and never grant it to PR code.
   coverage:
@@ -354,17 +373,33 @@ jobs:
           test "${#report[@]}" = 1 && test -s "${report[0]}" || exit 1
           echo "path=${report[0]}" >> "$GITHUB_OUTPUT"
 
+      - name: Discover Codecov repository and prepare uploader verification
+        id: codecov
+        env:
+          VISIBILITY: ${{ github.event.repository.visibility }}
+          CODECOV_DEBUG: ${{ vars.CODECOV_DEBUG }}
+        run: bash scripts/prepare-codecov.sh
+
       - name: Upload coverage to Codecov
+        id: upload
+        env:
+          GNUPGHOME: ${{ steps.codecov.outputs.home }}
         uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
         timeout-minutes: 5
         with:
           files: ${{ steps.coverage.outputs.path }}
+          slug: ${{ github.repository }}
           disable_search: true
           flags: python
           plugins: noop
           fail_ci_if_error: true
           use_oidc: ${{ secrets.CODECOV_TOKEN == '' }}
           token: ${{ secrets.CODECOV_TOKEN }}
+
+      - name: Explain Codecov setup on upload failure
+        if: failure() && steps.upload.outcome == 'failure'
+        run: |
+          echo "::error::If Codecov reports Repository not found, grant the Codecov GitHub App access to $GITHUB_REPOSITORY and sync https://app.codecov.io/gh/$GITHUB_REPOSITORY. Verify OIDC or set the repository CODECOV_TOKEN in Actions secrets, then rerun failed jobs. The coverage artifact is retained."
 
   # Build package - only runs if lint and test pass
   build:
