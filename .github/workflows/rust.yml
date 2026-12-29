@@ -32,6 +32,10 @@ on:
       - '.github/workflows/rust.yml'
   workflow_dispatch:
     inputs:
+      checks_only:
+        description: 'Run checks without release credentials, uploads to Codecov or publication'
+        type: boolean
+        default: false
       release_mode:
         description: 'Manual release mode'
         required: true
@@ -72,7 +76,7 @@ env:
 jobs:
   release-preflight:
     name: Check rust release credentials
-    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.release_mode == 'instant')
+    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && !inputs.checks_only && inputs.release_mode == 'instant')
     runs-on: ubuntu-26.04
     timeout-minutes: 5
     permissions:
@@ -397,7 +401,7 @@ jobs:
     name: Build Package
     runs-on: ubuntu-26.04
     needs: [release-preflight, lint, test]
-    if: ${{ !cancelled() && (github.event_name == 'pull_request' || needs.release-preflight.result == 'success') && needs.lint.result == 'success' && needs.test.result == 'success' }}
+    if: ${{ !cancelled() && (github.event_name == 'pull_request' || inputs.checks_only || needs.release-preflight.result == 'success') && needs.lint.result == 'success' && needs.test.result == 'success' }}
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -746,7 +750,7 @@ jobs:
     if: >-
       ${{
       !cancelled() &&
-      github.event_name == 'workflow_dispatch' &&
+      github.event_name == 'workflow_dispatch' && !inputs.checks_only &&
       github.event.inputs.release_mode == 'instant' &&
       github.ref == 'refs/heads/main' &&
       needs.release-preflight.result == 'success' && needs.build.result == 'success'
@@ -932,7 +936,7 @@ jobs:
       cancel-in-progress: false
       queue: max
     name: Create Changelog PR
-    if: github.event_name == 'workflow_dispatch' && github.event.inputs.release_mode == 'changelog-pr'
+    if: github.event_name == 'workflow_dispatch' && !inputs.checks_only && github.event.inputs.release_mode == 'changelog-pr'
     runs-on: ubuntu-26.04
     permissions:
       contents: write
@@ -1011,7 +1015,7 @@ jobs:
       - name: Require successful checks
         env:
           CHECKS: >-
-            ${{ needs.lint.result == 'success' && needs.test.result == 'success' && (needs.build.result == 'success' || (github.event_name == 'workflow_dispatch' && inputs.release_mode == 'changelog-pr' && needs.changelog-pr.result == 'success')) &&
+            ${{ needs.lint.result == 'success' && needs.test.result == 'success' && (needs.build.result == 'success' || (github.event_name == 'workflow_dispatch' && !inputs.checks_only && inputs.release_mode == 'changelog-pr' && needs.changelog-pr.result == 'success')) &&
                 (github.event_name != 'push' || needs.auto-release.result == 'success') }}
           RESULTS: ${{ toJSON(needs.*.result) }}
         run: |

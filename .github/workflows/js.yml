@@ -30,6 +30,10 @@ on:
       - '.github/workflows/js.yml'
   workflow_dispatch:
     inputs:
+      checks_only:
+        description: 'Run checks without release credentials, uploads to Codecov or publication'
+        type: boolean
+        default: false
       release_mode:
         description: 'Manual release mode'
         required: true
@@ -68,7 +72,7 @@ env:
 jobs:
   release-preflight:
     name: Check js release credentials
-    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.release_mode == 'instant')
+    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && !inputs.checks_only && inputs.release_mode == 'instant')
     runs-on: ubuntu-26.04
     timeout-minutes: 5
     permissions:
@@ -528,7 +532,7 @@ jobs:
     if: >-
       ${{
       !cancelled() &&
-      github.event_name == 'workflow_dispatch' &&
+      github.event_name == 'workflow_dispatch' && !inputs.checks_only &&
       github.event.inputs.release_mode == 'instant' &&
       github.ref == 'refs/heads/main' &&
       needs.release-preflight.result == 'success' && needs.lint.result == 'success' &&
@@ -611,7 +615,7 @@ jobs:
       cancel-in-progress: false
       queue: max
     name: Create Changeset PR
-    if: github.event_name == 'workflow_dispatch' && github.event.inputs.release_mode == 'changeset-pr'
+    if: github.event_name == 'workflow_dispatch' && !inputs.checks_only && github.event.inputs.release_mode == 'changeset-pr'
     runs-on: ubuntu-26.04
     permissions:
       contents: write

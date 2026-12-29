@@ -162,3 +162,18 @@ for (const lang of ["js", "python", "rust", "csharp"]) {
     assert.ok(status.includes('[[ "$CHECKS" != true ]]'));
   });
 }
+
+for (const lang of ["js", "python", "rust", "csharp"]) {
+  test(`${lang} manual checks can run without release credentials or publishing`, () => {
+    const workflow = read(lang + ".yml");
+    assert.match(workflow, /checks_only:\n[^\n]+\n +type: boolean\n +default: false/);
+    const jobs = workflow.split(/^  (?=[\w-]+:$)/m);
+    for (const job of jobs) {
+      const condition = job.split("    steps:")[0];
+      if (/^(release-preflight|coverage|instant-release|changeset-pr|changelog-pr|manual-release|publish-current):/.test(job))
+        assert.match(condition, /!inputs\.checks_only/, job.split("\n")[0]);
+      if (job.startsWith("build:"))
+        assert.match(condition, /inputs\.checks_only \|\| needs\.release-preflight/);
+    }
+  });
+}

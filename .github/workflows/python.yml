@@ -34,6 +34,10 @@ on:
       - '.github/workflows/python.yml'
   workflow_dispatch:
     inputs:
+      checks_only:
+        description: 'Run checks without release credentials, uploads to Codecov or publication'
+        type: boolean
+        default: false
       bump_type:
         description: 'Version bump type'
         required: true
@@ -69,7 +73,7 @@ env:
 jobs:
   release-preflight:
     name: Check python release credentials
-    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && !inputs.checks_only)
     runs-on: ubuntu-26.04
     timeout-minutes: 5
     permissions:
@@ -262,7 +266,7 @@ jobs:
         id: coverage
         if: matrix.os == 'ubuntu-26.04' && matrix.python == '3.15'
         env:
-          HAS_TOKEN: ${{ github.ref != 'refs/heads/main' && secrets.CODECOV_TOKEN != '' }}
+          HAS_TOKEN: ${{ !inputs.checks_only && github.ref != 'refs/heads/main' && secrets.CODECOV_TOKEN != '' }}
         run: |
           report=(python/coverage.xml)
           test "${#report[@]}" = 1 && test -s "${report[0]}" || exit 1
@@ -291,12 +295,12 @@ jobs:
         run: cmp "$REPORT" "reports/${REPORT##*/}"
 
       - name: Explain missing Codecov credentials
-        if: github.ref != 'refs/heads/main' && steps.coverage.outputs.authorized == 'false'
+        if: github.ref != 'refs/heads/main' && !inputs.checks_only && steps.coverage.outputs.authorized == 'false'
         run: echo "::notice::CODECOV_TOKEN unavailable. See the python-coverage artifact."
 
       - name: Discover Codecov repository and prepare uploader verification
         id: codecov
-        if: github.ref != 'refs/heads/main' && steps.coverage.outputs.path != ''
+        if: github.ref != 'refs/heads/main' && !inputs.checks_only && steps.coverage.outputs.path != ''
         env:
           VISIBILITY: ${{ github.event.repository.visibility }}
           CODECOV_DEBUG: ${{ vars.CODECOV_DEBUG }}
@@ -329,7 +333,7 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     needs: [test]
-    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && needs.test.result == 'success' }}
+    if: ${{ !cancelled() && !inputs.checks_only && github.ref == 'refs/heads/main' && needs.test.result == 'success' }}
     permissions:
       contents: read
       id-token: write
@@ -386,13 +390,12 @@ jobs:
     name: Build Package
     runs-on: ubuntu-26.04
     needs: [release-preflight, lint, test, coverage]
-    # Skipped together with lint and test when nothing relevant changed.
     if: >-
       ${{
       !cancelled() &&
-      (github.event_name == 'pull_request' || needs.release-preflight.result == 'success') && needs.lint.result == 'success' &&
+      (github.event_name == 'pull_request' || inputs.checks_only || needs.release-preflight.result == 'success') && needs.lint.result == 'success' &&
       needs.test.result == 'success' &&
-      (github.ref != 'refs/heads/main' || needs.coverage.result == 'success')
+      (github.ref != 'refs/heads/main' || inputs.checks_only || needs.coverage.result == 'success')
       }}
     steps:
       - uses: actions/checkout@v7.0.1
@@ -687,7 +690,7 @@ jobs:
     if: >-
       ${{
       !cancelled() &&
-      github.event_name == 'workflow_dispatch' &&
+      github.event_name == 'workflow_dispatch' && !inputs.checks_only &&
       github.ref == 'refs/heads/main' &&
       !inputs.publish_current &&
       needs.release-preflight.result == 'success' && needs.build.result == 'success'
@@ -845,7 +848,7 @@ jobs:
     if: >-
       ${{
       !cancelled() &&
-      github.event_name == 'workflow_dispatch' &&
+      github.event_name == 'workflow_dispatch' && !inputs.checks_only &&
       inputs.publish_current &&
       needs.release-preflight.result == 'success' && needs.build.result == 'success'
       }}
