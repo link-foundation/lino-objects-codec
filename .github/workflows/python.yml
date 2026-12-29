@@ -18,7 +18,7 @@ on:
       - 'package-lock.json'
       - '.github/workflows/python.yml'
   pull_request:
-    types: [opened, synchronize, reopened]
+    types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - 'python/**'
       - 'fixtures/**'
@@ -97,11 +97,6 @@ jobs:
   # These jobs ensure code quality and tests pass before any release
 
   # === CHANGE DETECTION ===
-  # Template parity: the JavaScript and Rust pipelines gated their expensive
-  # jobs on what actually changed, while Python and C# ran everything for a
-  # documentation-only pull request. The workflow-level `paths:` filter only
-  # decides whether this workflow runs at all; this job decides which jobs
-  # inside it are worth running.
   detect-changes:
     timeout-minutes: 10
     # Read-only check: a newer run supersedes this one.
@@ -147,19 +142,9 @@ jobs:
     name: Lint and Format Check
     runs-on: ubuntu-26.04
     needs: [detect-changes]
-    # `!cancelled()` is required because detect-changes is skipped on
-    # workflow_dispatch; it still propagates a real workflow cancellation.
-    if: >-
-      ${{
-      !cancelled() && (
-      github.event_name == 'push' ||
-      github.event_name == 'workflow_dispatch' ||
-      needs.detect-changes.outputs.py-changed == 'true' ||
-      needs.detect-changes.outputs.toml-changed == 'true' ||
-      needs.detect-changes.outputs.docs-changed == 'true' ||
-      needs.detect-changes.outputs.workflow-changed == 'true'
-      )
-      }}
+    # The workflow paths already select this package. Extension filters miss
+    # lockfiles, tool configuration and scripts written in other languages.
+    if: ${{ !cancelled() && (github.event_name == 'workflow_dispatch' || needs.detect-changes.result == 'success') }}
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -221,19 +206,9 @@ jobs:
     name: Test (Python ${{ matrix.python }} on ${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     needs: [detect-changes]
-    # `!cancelled()` is required because detect-changes is skipped on
-    # workflow_dispatch; it still propagates a real workflow cancellation.
-    if: >-
-      ${{
-      !cancelled() && (
-      github.event_name == 'push' ||
-      github.event_name == 'workflow_dispatch' ||
-      needs.detect-changes.outputs.py-changed == 'true' ||
-      needs.detect-changes.outputs.toml-changed == 'true' ||
-      needs.detect-changes.outputs.docs-changed == 'true' ||
-      needs.detect-changes.outputs.workflow-changed == 'true'
-      )
-      }}
+    # The workflow paths already select this package. Extension filters miss
+    # lockfiles, tool configuration and scripts written in other languages.
+    if: ${{ !cancelled() && (github.event_name == 'workflow_dispatch' || needs.detect-changes.result == 'success') }}
     # Automatic checks and retries use Intel during the arm64 shortage.
     # Keep native Apple Silicon available on the first manual attempt.
     strategy:
@@ -527,7 +502,7 @@ jobs:
 
   # Automatic release on push to main (if version changed)
   auto-release:
-    timeout-minutes: 45
+    timeout-minutes: 30
     # Writer: every job in the repository that pushes commits, tags or
     # packages shares this group, so releases queue instead of racing, and a
     # started release is never cancelled mid-publish.
@@ -696,7 +671,7 @@ jobs:
 
   # Manual release via workflow_dispatch - only after CI passes
   manual-release:
-    timeout-minutes: 45
+    timeout-minutes: 30
     # Writer: every job in the repository that pushes commits, tags or
     # packages shares this group, so releases queue instead of racing, and a
     # started release is never cancelled mid-publish.
@@ -932,9 +907,12 @@ jobs:
     steps:
       - name: Require successful checks
         env:
+          CHECKS: >-
+            ${{ needs.lint.result == 'success' && needs.test.result == 'success' && needs.build.result == 'success' &&
+                (github.event_name != 'push' || needs.auto-release.result == 'success') }}
           RESULTS: ${{ toJSON(needs.*.result) }}
         run: |
-          if ! jq -e 'length > 0 and all(.[]; . == "success" or . == "skipped")' <<< "$RESULTS"; then
-            echo "::error title=Pipeline incomplete::A dependency failed or was cancelled. Inspect the workflow jobs."
+          if [[ "$CHECKS" != true ]] || ! jq -e 'length > 0 and all(.[]; . == "success" or . == "skipped")' <<< "$RESULTS"; then
+            echo "::error title=Pipeline incomplete::A required job failed, was cancelled or was skipped. Inspect the workflow jobs."
             exit 1
           fi

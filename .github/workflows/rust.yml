@@ -17,7 +17,7 @@ on:
       - 'rust-toolchain.toml'
       - '.github/workflows/rust.yml'
   pull_request:
-    types: [opened, synchronize, reopened]
+    types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - 'rust/**'
       - 'fixtures/**'
@@ -240,19 +240,9 @@ jobs:
     name: Lint and Format Check
     runs-on: ubuntu-26.04
     needs: [detect-changes]
-    # Note: !cancelled() is required because detect-changes is skipped on workflow_dispatch
-    if: >-
-      ${{
-      !cancelled() && (
-      github.event_name == 'push' ||
-      github.event_name == 'workflow_dispatch' ||
-      needs.detect-changes.outputs.rs-changed == 'true' ||
-      needs.detect-changes.outputs.toml-changed == 'true' ||
-      needs.detect-changes.outputs.mjs-changed == 'true' ||
-      needs.detect-changes.outputs.docs-changed == 'true' ||
-      needs.detect-changes.outputs.workflow-changed == 'true'
-      )
-      }}
+    # The workflow paths already select this package. Extension filters miss
+    # lockfiles, tool configuration and scripts written in other languages.
+    if: ${{ !cancelled() && (github.event_name == 'workflow_dispatch' || needs.detect-changes.result == 'success') }}
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -323,7 +313,7 @@ jobs:
   # === TEST ===
   # Test runs independently of changelog check
   test:
-    timeout-minutes: 45
+    timeout-minutes: 30
     # Read-only check: a newer run supersedes this one.
     concurrency:
       group: check-${{ github.workflow }}-${{ (github.event_name == 'pull_request' && github.event.action == 'synchronize' && github.ref) || github.run_id }}-test-${{ matrix.os }}
@@ -465,7 +455,7 @@ jobs:
   # === AUTO RELEASE ===
   # Automatic release on push to main using changelog fragments
   auto-release:
-    timeout-minutes: 60
+    timeout-minutes: 30
     # Writer: every job in the repository that pushes commits, tags or
     # packages shares this group, so releases queue instead of racing, and a
     # started release is never cancelled mid-publish.
@@ -743,7 +733,7 @@ jobs:
   # === MANUAL INSTANT RELEASE ===
   # Manual release via workflow_dispatch - only after CI passes
   manual-release:
-    timeout-minutes: 60
+    timeout-minutes: 30
     # Writer: every job in the repository that pushes commits, tags or
     # packages shares this group, so releases queue instead of racing, and a
     # started release is never cancelled mid-publish.
@@ -1020,9 +1010,12 @@ jobs:
     steps:
       - name: Require successful checks
         env:
+          CHECKS: >-
+            ${{ needs.lint.result == 'success' && needs.test.result == 'success' && (needs.build.result == 'success' || (github.event_name == 'workflow_dispatch' && inputs.release_mode == 'changelog-pr' && needs.changelog-pr.result == 'success')) &&
+                (github.event_name != 'push' || needs.auto-release.result == 'success') }}
           RESULTS: ${{ toJSON(needs.*.result) }}
         run: |
-          if ! jq -e 'length > 0 and all(.[]; . == "success" or . == "skipped")' <<< "$RESULTS"; then
-            echo "::error title=Pipeline incomplete::A dependency failed or was cancelled. Inspect the workflow jobs."
+          if [[ "$CHECKS" != true ]] || ! jq -e 'length > 0 and all(.[]; . == "success" or . == "skipped")' <<< "$RESULTS"; then
+            echo "::error title=Pipeline incomplete::A required job failed, was cancelled or was skipped. Inspect the workflow jobs."
             exit 1
           fi

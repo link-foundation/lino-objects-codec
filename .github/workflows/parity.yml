@@ -7,7 +7,7 @@ name: Cross-Language Parity
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened, edited]
+    types: [opened, synchronize, reopened, ready_for_review, edited]
   workflow_dispatch:
 
 # Least-privilege default, mirroring the security workflow in the language
