@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.7] - 2026-12-29
+
+### Fixed
+
+- Require successful package validation even for lockfile-only pull requests.
+- Refresh the locked bitflags dependency to 2.13.3.
+
 ## [1.1.6] - 2026-12-28
 
 ### Fixed
