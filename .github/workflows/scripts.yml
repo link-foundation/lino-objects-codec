@@ -56,5 +56,7 @@ jobs:
       - name: Run shared script tests
         run: node --test scripts/*.test.mjs
 
-      - name: Test CodeQL evidence checks
-        run: python3 -m unittest discover -s scripts -p 'test_codeql_results.py'
+      - name: Test CodeQL evidence and artifact extraction
+        run: |
+          python3 -m unittest discover -s scripts -p 'test_codeql_results.py'
+          python3 -m unittest discover -s scripts -p 'test_extract_artifact.py'

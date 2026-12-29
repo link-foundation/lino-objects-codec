@@ -8,6 +8,8 @@ on:
       - 'python/**'
       - 'fixtures/**'
       - 'codecov.yml'
+      - '.github/actions/download-artifact/**'
+      - 'scripts/extract_artifact.py'
       - 'scripts/simulate-fresh-merge.sh'
       - 'scripts/wait-for-registry.mjs'
       - 'scripts/release-tools.mjs'
@@ -20,6 +22,8 @@ on:
       - 'python/**'
       - 'fixtures/**'
       - 'codecov.yml'
+      - '.github/actions/download-artifact/**'
+      - 'scripts/extract_artifact.py'
       - 'scripts/simulate-fresh-merge.sh'
       - 'scripts/wait-for-registry.mjs'
       - 'scripts/release-tools.mjs'
@@ -297,6 +301,18 @@ jobs:
           path: ${{ steps.coverage.outputs.path }}
           if-no-files-found: error
 
+      - name: Exercise the release downloader on pull requests
+        if: github.event_name == 'pull_request' && steps.coverage.outputs.path != ''
+        uses: ./.github/actions/download-artifact # zizmor: ignore[self-repository]
+        with:
+          name: python-coverage
+          path: reports
+      - name: Compare downloaded coverage with the original
+        if: github.event_name == 'pull_request' && steps.coverage.outputs.path != ''
+        env:
+          REPORT: ${{ steps.coverage.outputs.path }}
+        run: cmp "$REPORT" "reports/${REPORT##*/}"
+
       - name: Explain missing Codecov credentials
         if: github.ref != 'refs/heads/main' && steps.coverage.outputs.authorized == 'false'
         run: echo "::notice::CODECOV_TOKEN unavailable. See the python-coverage artifact."
@@ -327,7 +343,7 @@ jobs:
       - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/download-artifact@v8.0.2
+      - uses: ./.github/actions/download-artifact # zizmor: ignore[self-repository]
         with:
           name: python-coverage
           path: reports
@@ -563,7 +579,7 @@ jobs:
 
       - name: Download artifacts
         if: steps.version_check.outputs.should_release == 'true'
-        uses: actions/download-artifact@v8.0.2
+        uses: ./.github/actions/download-artifact # zizmor: ignore[self-repository]
         with:
           name: dist
           path: python/dist/
@@ -836,7 +852,7 @@ jobs:
         with:
           python-version: '3.11'
 
-      - uses: actions/download-artifact@v8.0.2
+      - uses: ./.github/actions/download-artifact # zizmor: ignore[self-repository]
         with:
           name: dist
           path: python/dist/

@@ -117,10 +117,23 @@ for (const language of ["python", "csharp"]) {
     assert.match(upload, /github.ref == 'refs\/heads\/main'/);
     assert.match(upload, /needs.test.result == 'success'/);
     assert.match(upload, /id-token: write/);
-    assert.match(upload, /uses: actions\/download-artifact@/);
+    assert.ok(upload.includes("uses: ./.github/actions/download-artifact"));
     assert.match(upload, /use_oidc: \$\{\{ secrets.CODECOV_TOKEN == '' \}\}/);
     assert.match(upload, /fail_ci_if_error: true/);
     assert.doesNotMatch(job("test"), /id-token: write|::error::Set CODECOV_TOKEN/);
     assert.match(job("build"), /needs.coverage.result == 'success'/);
   });
 }
+
+test("all coverage and package downloads verify the raw archive before extraction", () => {
+  for (const language of ["python", "csharp"]) {
+    const workflow = read(language + ".yml");
+    assert.equal(workflow.includes("actions/download-artifact@"), false);
+    assert.equal(workflow.match(/uses: \.\/\.github\/actions\/download-artifact/g).length, language === "python" ? 4 : 3);
+    assert.match(workflow, /cmp .*reports/);
+  }
+  const action = read("../actions/download-artifact/action.yml");
+  assert.match(action, /NODE_OPTIONS: --throw-deprecation/);
+  assert.match(action, /skip-decompress: true/);
+  assert.match(action, /digest-mismatch: error/);
+});
