@@ -88,6 +88,27 @@ const DEFERRABLE_SEVERITIES = new Set(["moderate", "high"]);
 
 export const MANUAL_ACTION = `npm maintainers must publish a CLI with patched bundled glob, minimatch, postcss-selector-parser, promzard and tar (${UPSTREAM.join(", ")}). A repository maintainer must then update npm in package.json, js/package.json devEngines (read by js/scripts/npm-version-helpers.mjs) and package-lock.json, remove this temporary deferral, and re-run Security. No repository secret or permission can repair the published bundle.`;
 
+// Both committed locks have dependencies. An empty tree (e.g. dev packages
+// omitted) or conflicting severity totals are not evidence of a clean audit.
+function completeReport(report) {
+  const counts = report.metadata?.vulnerabilities;
+  const total = report.metadata?.dependencies?.total;
+  const findings = report.vulnerabilities;
+  if (
+    report.error ||
+    report.auditReportVersion !== 2 ||
+    !Number.isInteger(total) || total <= 0 ||
+    !findings || typeof findings !== "object" || Array.isArray(findings)
+  ) return false;
+  const expected = { info: 0, low: 0, moderate: 0, high: 0, critical: 0 };
+  for (const finding of Object.values(findings)) {
+    if (!Object.hasOwn(expected, finding?.severity)) return false;
+    expected[finding.severity]++;
+  }
+  return counts?.total === Object.keys(findings).length &&
+    Object.entries(expected).every(([key, value]) => counts[key] === value);
+}
+
 /** Only the recorded advisories in the exact official npm bundle qualify. */
 export function isKnownNpmBundleReport(report, lock) {
   const npm = lock?.packages?.["node_modules/npm"];
@@ -101,14 +122,8 @@ export function isKnownNpmBundleReport(report, lock) {
     const entry = lock.packages[`node_modules/npm/node_modules/${name}`];
     if (entry?.version !== version || entry.inBundle !== true) return false;
   }
-  const findings = Object.values(report.vulnerabilities ?? {});
-  if (
-    report.error ||
-    report.auditReportVersion !== 2 ||
-    !findings.length ||
-    report.metadata?.vulnerabilities?.total !== findings.length
-  )
-    return false;
+  if (!completeReport(report)) return false;
+  const findings = Object.values(report.vulnerabilities);
   const seen = new Set();
   for (const [name, finding] of Object.entries(report.vulnerabilities)) {
     if (
@@ -172,6 +187,7 @@ export function auditNpmLocks({
         "audit",
         "--audit-level=low",
         "--package-lock-only",
+        "--include=dev",
         "--json",
       ],
       { cwd, encoding: "utf8" },
@@ -190,14 +206,7 @@ export function auditNpmLocks({
     let report;
     try {
       report = JSON.parse(result.stdout);
-      if (
-        report.error ||
-        report.auditReportVersion !== 2 ||
-        !report.vulnerabilities ||
-        typeof report.vulnerabilities !== "object" ||
-        Array.isArray(report.vulnerabilities) ||
-        !Number.isInteger(report.metadata?.vulnerabilities?.total)
-      )
+      if (!completeReport(report))
         throw new Error("Incomplete npm audit report");
     } catch {
       log(
