@@ -1,0 +1,5 @@
+Codecov public repository lookup HTTP 200
+Codecov recognizes link-foundation/lino-objects-codec.
+gpg: keybox '/tmp/ci120/codecov.RUffaP/pubring.kbx' created
+gpg: /tmp/ci120/codecov.RUffaP/trustdb.gpg: trustdb created
+gpg: inserting ownertrust of 6

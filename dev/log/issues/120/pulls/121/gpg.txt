@@ -1,0 +1,19 @@
+gpg: keybox '/tmp/ci120/fresh.rINm/pubring.kbx' created
+gpg: /tmp/ci120/fresh.rINm/trustdb.gpg: trustdb created
+gpg: key 806BB28AED779869: public key "Codecov Uploader (Codecov Uploader Verification Key) <security@codecov.io>" imported
+gpg: Total number processed: 1
+gpg:               imported: 1
+gpg: Signature made Tue Dec 22 16:47:36 2026 UTC
+gpg:                using RSA key 27034E7FDB850E0BBC2C62FF806BB28AED779869
+gpg: Good signature from "Codecov Uploader (Codecov Uploader Verification Key) <security@codecov.io>" [unknown]
+gpg: WARNING: This key is not certified with a trusted signature!
+gpg:          There is no indication that the signature belongs to the owner.
+Primary key fingerprint: 2703 4E7F DB85 0E0B BC2C  62FF 806B B28A ED77 9869
+gpg: key 806BB28AED779869: public key "Codecov Uploader (Codecov Uploader Verification Key) <security@codecov.io>" imported
+gpg: Total number processed: 1
+gpg:               imported: 1
+gpg: marginals needed: 3  completes needed: 1  trust model: pgp
+gpg: depth: 0  valid:   1  signed:   0  trust: 0-, 0q, 0n, 0m, 0f, 1u
+gpg: Signature made Tue Dec 22 16:47:36 2026 UTC
+gpg:                using RSA key 27034E7FDB850E0BBC2C62FF806BB28AED779869
+gpg: Good signature from "Codecov Uploader (Codecov Uploader Verification Key) <security@codecov.io>" [ultimate]

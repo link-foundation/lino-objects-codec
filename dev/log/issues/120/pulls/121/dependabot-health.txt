@@ -1,0 +1,3 @@
+::error::https://github.com/link-foundation/lino-objects-codec/pull/106 has been open for 17 days with 0 rebase banners. Review and merge the current update or close the superseded PR so Dependabot can proceed.
+::error::https://github.com/link-foundation/lino-objects-codec/pull/92 has been open for 38 days with 6 rebase banners. Review and merge the current update or close the superseded PR so Dependabot can proceed.
+Found 2 Dependabot PRs over 14 days old or with more than two rebase banners.
