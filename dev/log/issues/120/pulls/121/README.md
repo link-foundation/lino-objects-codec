@@ -49,6 +49,10 @@ The [guide](https://github.com/link-assistant/hive-mind/blob/1132d938bef7f0fab8d
 - Sections 6–10 and 16. Keep fragments, fresh merge simulation, project hooks, preflight, serialized writers and readback. Add a checks_only boolean to each manual package workflow. It bypasses release credentials, publication, release PR creation and external Codecov uploads. False preserves existing manual release defaults. Ready runs use their own concurrency keys.
 - Sections 11–13, 15 and 17. Keep secret scanning, link validation, CodeQL and independent audits. Disable immutable TRAP cache writes as in the templates. Preserve explicit main failures where human intervention is required. No container image, Pages deployment or new registry is called for.
 
+## Archive verification
+
+All ten runs for 98b187f completed successfully, including the Rust status job at 01:42:24. The 524259*.log.gz files record this first verification batch. While the GitHub artifacts remain available, run `bash experiments/issue-120/replay-artifacts.sh` with authenticated gh access. The manifest in artifacts.jsonl records the original Python and C# coverage assets plus their PR equivalents and both PR package archives. The script checks each archive against its recorded digest before extraction. Compare the output to artifact-replay.txt for individual file hashes. This exercises the real wheel, source distribution and NuGet layouts without publishing or executing their contents.
+
 ## Focused reproduction
 
 Use Node 26 with locked tooling installed by `npm ci --ignore-scripts`. The before logs preserve the failing assertions during development. after.log.gz contains 64 Node and 22 Python passes. Its final example blocker is output from a test fixture. Run from the repository root.
