@@ -15,7 +15,7 @@ on:
     branches:
       - main
   pull_request:
-    types: [opened, synchronize, reopened]
+    types: [opened, synchronize, reopened, ready_for_review]
   workflow_dispatch:
 
 # Least privilege: this workflow only ever reads the repository.
@@ -56,5 +56,7 @@ jobs:
       - name: Run shared script tests
         run: node --test scripts/*.test.mjs
 
-      - name: Test CodeQL evidence checks
-        run: python3 -m unittest discover -s scripts -p 'test_codeql_results.py'
+      - name: Test CodeQL evidence and artifact extraction
+        run: |
+          python3 -m unittest discover -s scripts -p 'test_codeql_results.py'
+          python3 -m unittest discover -s scripts -p 'test_extract_artifact.py'

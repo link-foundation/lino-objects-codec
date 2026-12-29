@@ -1,0 +1,13 @@
+Verified and extracted 18093626025
+60fd5d9a5ea1fc1759d61d4247b48f797067c07589a4bd78c0637151ff132b2f  coverage.xml
+Verified and extracted 18093292837
+07941cd9c42eed4b340186071edeae2e2ffdecb4e19fb928b399dd314af07d5e  e1f634bb-c5ab-4c87-81c1-4df5b3188511.cobertura.xml
+Verified and extracted 18105675575
+29a0aee4f3a46dac930b60ddceb7abfba911624077ee1b5ea8f5b11a60231721  coverage.xml
+Verified and extracted 18105656153
+51b05fc64b0c296eb91531a418200b70c2064386144c7926628b686a2ba43851  lino_objects_codec-0.3.3-py3-none-any.whl
+2d1ab5db2829a4f5e6d6860e9bfc3ee050e0be6ead61a538016dd15dfd8fd3d6  lino_objects_codec-0.3.3.tar.gz
+Verified and extracted 18104772850
+85665aecd293c9ec04edeeeea8a2cf3e006f383b1c3d2ecfdcdcba248d53a6ea  778d2565-81b0-485e-aa58-1385e636f420.cobertura.xml
+Verified and extracted 18104182877
+14d130e9903a24eb846b0a74840189e40ba32cb025d6fe075a59c703109d6da4  Lino.Objects.Codec.0.3.1.nupkg

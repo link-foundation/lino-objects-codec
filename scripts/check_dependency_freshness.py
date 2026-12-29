@@ -217,7 +217,9 @@ def declarations(root: Path = ROOT) -> list[Dependency]:
                     ),
                 )
             )
-    for path in sorted((root / ".github/workflows").glob("*.yml")):
+    workflows = (root / ".github/workflows").glob("*.yml")
+    actions = (root / ".github/actions").rglob("action.yml")
+    for path in sorted([*workflows, *actions]):
         text = path.read_text()
         for name, pattern, ecosystem in [
             ("node", r"node-version:\s*['\"]?([\d.]+)", "toolchain"),

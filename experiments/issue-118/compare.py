@@ -5,7 +5,28 @@ import subprocess
 import sys
 from pathlib import Path
 
-evidence = Path("dev/log/issues/118/pulls/119")
+evidence = Path(sys.argv[2]) if len(sys.argv) > 2 else Path("dev/log/issues/118/pulls/119")
+# In the monorepo a shared check can have a different name or implementation.
+equivalents = {
+    ".github/workflows/dependabot-health.yml": ".github/workflows/dependencies.yml",
+    ".github/workflows/docs.yml": ".github/workflows/links.yml",
+    ".github/actions/artifact/action.yml": ".github/actions/download-artifact/action.yml",
+    ".github/actions/artifact-transport/action.yml": ".github/actions/download-artifact/action.yml",
+    ".github/actions/artifact/extract.py": "scripts/extract_artifact.py",
+    ".github/actions/artifact-transport/extract.mjs": "scripts/extract_artifact.py",
+    "scripts/extract-artifacts.py": "scripts/extract_artifact.py",
+    "scripts/check_dependabot_health.py": "scripts/check-dependabot.mjs",
+    "scripts/npm-audit-report.mjs": "scripts/audit-npm-locks.mjs",
+    "scripts/audit-npm-locks.sh": "scripts/audit-npm-locks.mjs",
+    "scripts/audit-javascript.mjs": "scripts/audit-npm-locks.mjs",
+    "scripts/check-pipeline-status.sh": "scripts/workflow-coverage.test.mjs",
+    "scripts/check-status-gate-covers-all-jobs.mjs": "scripts/workflow-coverage.test.mjs",
+    "scripts/check-codeql-results.mjs": "scripts/check_codeql_results.py",
+    "scripts/check-tool-freshness.mjs": "scripts/check_dependency_freshness.py",
+    "scripts/check-workflow-tools.rs": "scripts/check_dependency_freshness.py",
+    "scripts/check-links.sh": ".github/workflows/links.yml",
+    "scripts/check-secrets.mjs": ".github/workflows/security.yml",
+}
 local = set(subprocess.check_output(["git", "ls-files"], text=True).splitlines())
 for language in ("js", "python", "rust", "csharp"):
     base = Path(sys.argv[1]) / language
@@ -30,6 +51,8 @@ for language in ("js", "python", "rust", "csharp"):
                     candidates.append(".github/workflows/security.yml")
                 if name.endswith("rerun-infrastructure-failures.yml"):
                     candidates.append(".github/workflows/rerun-unacquired.yml")
+            if name in equivalents:
+                candidates.append(equivalents[name])
             target = next((item for item in candidates if item in local), "-")
             removed = added = "-"
             if target != "-":

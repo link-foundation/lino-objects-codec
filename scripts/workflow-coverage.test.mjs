@@ -17,7 +17,11 @@ for (const file of readdirSync(directory).filter((name) =>
       .split(/^  (?=[\w-]+:$)/m)
       .slice(1);
     assert.ok(jobs.length);
-    for (const job of jobs) assert.match(job, /^    timeout-minutes: \d+$/m);
+    for (const job of jobs) {
+      const minutes = Number(job.match(/^    timeout-minutes: (\d+)$/m)?.[1]);
+      assert.ok(minutes > 0 && minutes <= 30, job.split(":")[0]);
+    }
+    if (file !== "rerun-unacquired.yml") assert.match(workflow, /ready_for_review/);
     assert.match(workflow, /GIT_CONFIG_KEY_0: init.defaultBranch/);
     assert.equal(
       retry.includes(`- "${name}"`),
@@ -117,10 +121,59 @@ for (const language of ["python", "csharp"]) {
     assert.match(upload, /github.ref == 'refs\/heads\/main'/);
     assert.match(upload, /needs.test.result == 'success'/);
     assert.match(upload, /id-token: write/);
-    assert.match(upload, /uses: actions\/download-artifact@/);
+    assert.ok(upload.includes("uses: ./.github/actions/download-artifact"));
     assert.match(upload, /use_oidc: \$\{\{ secrets.CODECOV_TOKEN == '' \}\}/);
     assert.match(upload, /fail_ci_if_error: true/);
     assert.doesNotMatch(job("test"), /id-token: write|::error::Set CODECOV_TOKEN/);
     assert.match(job("build"), /needs.coverage.result == 'success'/);
+  });
+}
+
+test("all coverage and package downloads verify the raw archive before extraction", () => {
+  for (const language of ["python", "csharp"]) {
+    const workflow = read(language + ".yml");
+    assert.equal(workflow.includes("actions/download-artifact@"), false);
+    assert.equal(workflow.match(/uses: \.\/\.github\/actions\/download-artifact/g).length, language === "python" ? 4 : 3);
+    assert.match(workflow, /cmp .*reports/);
+  }
+  const action = read("../actions/download-artifact/action.yml");
+  assert.match(action, /NODE_OPTIONS: --throw-deprecation/);
+  assert.match(action, /skip-decompress: true/);
+  assert.match(action, /digest-mismatch: error/);
+});
+
+for (const language of ["python", "csharp"]) {
+  test(`${language} discovers the public repository before the first Codecov upload`, () => {
+    const workflow = read(language + ".yml");
+    assert.equal(workflow.match(/run: bash scripts\/prepare-codecov\.sh/g)?.length, 2);
+    assert.equal(workflow.match(/slug: \$\{\{ github.repository \}\}/g)?.length, 2);
+    assert.match(workflow, /failure\(\).*steps.upload.outcome == 'failure'/);
+  });
+}
+
+for (const lang of ["js", "python", "rust", "csharp"]) {
+  test(`${lang} validates lockfile-only PRs and rejects skipped checks`, () => {
+    const workflow = read(lang + ".yml");
+    assert.ok(workflow.includes(`- '${lang}/**'`));
+    assert.equal(workflow.includes("needs.detect-changes.outputs.workflow-changed"), false);
+    const status = workflow.split("\n  pipeline-status:")[1];
+    for (const name of ["lint", "test", lang === "js" ? "consumer-install" : "build"])
+      assert.ok(status.includes(`needs.${name}.result == 'success'`), name);
+    assert.ok(status.includes('[[ "$CHECKS" != true ]]'));
+  });
+}
+
+for (const lang of ["js", "python", "rust", "csharp"]) {
+  test(`${lang} manual checks can run without release credentials or publishing`, () => {
+    const workflow = read(lang + ".yml");
+    assert.match(workflow, /checks_only:\n[^\n]+\n +type: boolean\n +default: false/);
+    const jobs = workflow.split(/^  (?=[\w-]+:$)/m);
+    for (const job of jobs) {
+      const condition = job.split("    steps:")[0];
+      if (/^(release-preflight|coverage|instant-release|changeset-pr|changelog-pr|manual-release|publish-current):/.test(job))
+        assert.match(condition, /!inputs\.checks_only/, job.split("\n")[0]);
+      if (job.startsWith("build:"))
+        assert.match(condition, /inputs\.checks_only \|\| needs\.release-preflight/);
+    }
   });
 }

@@ -36,3 +36,11 @@ test("only access refusals can defer the graph check on PRs", () => {
   assert.equal(check("rate limit (HTTP 403)", 1).status, 1);
   assert.equal(check("gh: unavailable (HTTP 503)", 1).status, 1);
 });
+
+test("main distinguishes an access refusal from a graph outage", () => {
+  const result = check("gh: Forbidden (HTTP 403)", 1, "--require");
+  assert.equal(result.status, 1);
+  assert.match(result.stdout, /HTTP 403/);
+  assert.match(result.stdout, /Advanced Security/);
+  assert.doesNotMatch(result.stdout, /\[debug\]/);
+});

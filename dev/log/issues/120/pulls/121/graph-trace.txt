@@ -1,0 +1,3 @@
+[debug] attempt 1/3: exit 1, HTTP 403, verdict denied
+[debug] SBOM unavailable, HTTP 404
+::error::GitHub refused the dependency comparison for link-foundation/lino-objects-codec (HTTP 403). An administrator must verify Dependency graph under Settings > Advanced Security (https://github.com/link-foundation/lino-objects-codec/settings/security_analysis), allow repository contents read access for Actions and rerun Security. Set the DEPENDENCY_GRAPH_DEBUG Actions variable to 1 for compare and SBOM diagnostics.

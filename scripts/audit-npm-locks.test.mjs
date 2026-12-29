@@ -23,7 +23,7 @@ function fixture() {
       name,
       severity: name === "tar" ? "high" : "moderate",
       nodes: [path],
-      via: [...advisories].map((url) => ({ name, url })),
+      via: [...advisories].map((url) => ({ name, url, severity: name === "tar" ? "high" : "moderate" })),
     };
   }
   vulnerabilities.npm = {
@@ -37,7 +37,10 @@ function fixture() {
     report: {
       auditReportVersion: 2,
       vulnerabilities,
-      metadata: { vulnerabilities: { total: BUNDLED.size + 1 } },
+      metadata: {
+        dependencies: { total: BUNDLED.size + 1 },
+        vulnerabilities: { info: 0, low: 0, moderate: BUNDLED.size - 1, high: 2, critical: 0, total: BUNDLED.size + 1 },
+      },
     },
   };
 }
@@ -45,7 +48,10 @@ function fixture() {
 const clean = {
   auditReportVersion: 2,
   vulnerabilities: {},
-  metadata: { vulnerabilities: { total: 0 } },
+  metadata: {
+    dependencies: { total: 2 },
+    vulnerabilities: { info: 0, low: 0, moderate: 0, high: 0, critical: 0, total: 0 },
+  },
 };
 const response = (report, status = 1) => ({
   status,
@@ -117,6 +123,9 @@ test("new advisories, severities, bundle versions and nonbundled copies fail clo
     },
     ({ report }) => {
       report.vulnerabilities.tar.severity = "critical";
+    },
+    ({ report }) => {
+      report.vulnerabilities.tar.via[0].severity = "critical";
     },
     ({ report }) => {
       report.vulnerabilities.tar.via.pop();
@@ -204,4 +213,19 @@ test("clean audits pass on main and on pull requests", () => {
       check(event, [response(clean, 0), response(clean, 0)]).status,
       0,
     );
+});
+
+test("an empty scan or inconsistent severity counts cannot certify a lockfile", () => {
+  for (const metadata of [
+    { vulnerabilities: { total: 0 } },
+    { ...clean.metadata, dependencies: { total: 0 } },
+    { ...clean.metadata, vulnerabilities: { ...clean.metadata.vulnerabilities, critical: 1 } },
+  ]) {
+    const result = check("pull_request", [
+      response({ ...clean, metadata }, 0),
+      response(clean, 0),
+    ]);
+    assert.equal(result.status, 1);
+    assert.equal(result.calls, 2);
+  }
 });

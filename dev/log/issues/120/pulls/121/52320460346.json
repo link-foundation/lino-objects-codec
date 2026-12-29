@@ -1,0 +1,1 @@
+{"attempt":1,"conclusion":"success","createdAt":"2026-12-28T14:57:24Z","headSha":"866c9f08bfb079378f21a3b731c9fbf68189d422","jobs":[{"conclusion":"success","databaseId":161813608717,"name":"Dependabot","steps":[]}],"name":"pre_commit in /python for links-notation - Update #1830739135","updatedAt":"2026-12-28T14:58:21Z"}
