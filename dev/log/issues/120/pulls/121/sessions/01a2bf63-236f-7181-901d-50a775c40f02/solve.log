@@ -2019,3 +2019,506 @@ remote:
 [2026-12-29T02:16:46.298Z] [INFO]    Solve resume mode:   "/home/box/.nvm/versions/node/v26.15.1/bin/node" "/home/box/.bun/install/global/node_modules/@link-assistant/hive-mind/src/cli/solve.mjs" "https://github.com/link-foundation/lino-objects-codec/issues/120" --resume "01a2bf63-236f-7181-901d-50a775c40f02" --tool "codex" --model "gpt-6.3-astra" --fallback-model "gpt-6.2-sol" --working-directory "/tmp/gh-issue-solver-1798507134659"
 [2026-12-29T02:16:46.299Z] [INFO] 
 [2026-12-29T02:16:46.300Z] [INFO] 🔍 Development log finalize: issue #120, PR #121, branch issue-120-76e5a695186e, session 01a2bf63-236f-7181-901d-50a775c40f02, log slice from byte 0
+[2026-12-29T02:16:48.353Z] [INFO]   🔒 Sanitized 2 secrets:
+[2026-12-29T02:16:48.365Z] [INFO]       • Known tokens: 0
+[2026-12-29T02:16:48.366Z] [INFO]       • Secretlint: 0 detections
+[2026-12-29T02:16:48.367Z] [INFO]       • @link-foundation/sensitive-data-sanitizer: 0 detections
+[2026-12-29T02:16:48.368Z] [INFO]       • Hex tokens: 2
+[2026-12-29T02:16:59.869Z] [INFO]   🔒 Sanitized 76 secrets:
+[2026-12-29T02:16:59.870Z] [INFO]       • Known tokens: 0
+[2026-12-29T02:16:59.870Z] [INFO]       • Secretlint: 0 detections
+[2026-12-29T02:16:59.871Z] [INFO]       • @link-foundation/sensitive-data-sanitizer: 76 detections
+[2026-12-29T02:16:59.872Z] [INFO]       • Hex tokens: 0
+[2026-12-29T02:17:09.146Z] [INFO]   🔒 Sanitized 22 secrets:
+[2026-12-29T02:17:09.147Z] [INFO]       • Known tokens: 0
+[2026-12-29T02:17:09.147Z] [INFO]       • Secretlint: 0 detections
+[2026-12-29T02:17:09.148Z] [INFO]       • @link-foundation/sensitive-data-sanitizer: 22 detections
+[2026-12-29T02:17:09.149Z] [INFO]       • Hex tokens: 0
+[2026-12-29T02:17:14.286Z] [INFO]   🔒 Sanitized 31 secrets:
+[2026-12-29T02:17:14.287Z] [INFO]       • Known tokens: 0
+[2026-12-29T02:17:14.288Z] [INFO]       • Secretlint: 0 detections
+[2026-12-29T02:17:14.289Z] [INFO]       • @link-foundation/sensitive-data-sanitizer: 28 detections
+[2026-12-29T02:17:14.290Z] [INFO]       • Hex tokens: 3
+[2026-12-29T02:17:17.378Z] [INFO]   🔒 Sanitized 14 secrets:
+[2026-12-29T02:17:17.378Z] [INFO]       • Known tokens: 0
+[2026-12-29T02:17:17.379Z] [INFO]       • Secretlint: 0 detections
+[2026-12-29T02:17:17.380Z] [INFO]       • @link-foundation/sensitive-data-sanitizer: 14 detections
+[2026-12-29T02:17:17.380Z] [INFO]       • Hex tokens: 0
+[2026-12-29T02:17:33.269Z] [INFO] 🧾 Development log artifacts written to dev/log/issues/120/pulls/121/sessions/01a2bf63-236f-7181-901d-50a775c40f02 (log bytes 0-1271514)
+[2026-12-29T02:17:33.269Z] [INFO] 🧾 Development log artifacts written to ./dev/log/issues/120/pulls/121
+[2026-12-29T02:17:33.361Z] [STDOUT] [issue-120-76e5a695186e 5cfc856] Add development log for issue #120 PR #121
+ 3 files changed, 3366 insertions(+)
+ create mode 100644 dev/log/issues/120/pulls/121/sessions/01a2bf63-236f-7181-901d-50a775c40f02/codex-01a2bf63-236f-7181-901d-50a775c40f02.jsonl
+ create mode 100644 dev/log/issues/120/pulls/121/sessions/01a2bf63-236f-7181-901d-50a775c40f02/metadata.json
+ create mode 100644 dev/log/issues/120/pulls/121/sessions/01a2bf63-236f-7181-901d-50a775c40f02/solve.log
+[2026-12-29T02:17:33.362Z] [INFO] ✅ Development log committed
+[2026-12-29T02:17:40.140Z] [STDOUT] To https://github.com/link-foundation/lino-objects-codec.git
+   365da10..5cfc856  issue-120-76e5a695186e -> issue-120-76e5a695186e
+[2026-12-29T02:17:40.144Z] [INFO] ✅ Development log pushed
+[2026-12-29T02:17:40.150Z] [INFO] 🔍 Checking if AI created any comments during session (--auto-attach-solution-summary)...
+[2026-12-29T02:17:41.754Z] [INFO] 🔎 Checking comments by 'konard' after session start 2026-12-29T01:20:23.811Z (PR #121, issue #120)
+[2026-12-29T02:17:44.050Z] [INFO]    📨 PR conversation comments after session start by 'konard' (excluding tool-generated): 0
+[2026-12-29T02:17:47.082Z] [INFO]    📝 PR review (inline) comments after session start by 'konard': 0
+[2026-12-29T02:17:49.968Z] [INFO]    📝 PR reviews after session start by 'konard': 0
+[2026-12-29T02:17:51.411Z] [INFO]    📨 Issue comments after session start by 'konard' (excluding tool-generated): 0
+[2026-12-29T02:17:51.412Z] [INFO] 📝 No AI comments detected, attaching working session summary...
+[2026-12-29T02:18:10.564Z] [INFO] ✅ Working session summary attached to pr #121 (id=8171524825)
+[2026-12-29T02:18:10.565Z] [INFO] 
+[2026-12-29T02:18:10.565Z] [INFO] 🔍 Searching for created pull requests or comments...
+[2026-12-29T02:18:12.311Z] [INFO] 
+[2026-12-29T02:18:12.311Z] [INFO] 🔍 Checking for pull requests from branch issue-120-76e5a695186e...
+[2026-12-29T02:18:13.898Z] [INFO]   ✅ Found pull request #121: "ci: repair coverage uploads and catch skipped checks and incomplete audits"
+[2026-12-29T02:18:46.849Z] [INFO]    🔍 PR #121 draft state: isDraft=false, state=OPEN
+[2026-12-29T02:18:46.853Z] [INFO] ✅ PR status: Already in ready for review
+[2026-12-29T02:18:46.855Z] [INFO] 
+[2026-12-29T02:18:46.855Z] [INFO] 📎 Uploading solution draft log to Pull Request...
+[2026-12-29T02:18:46.860Z] [STDOUT] [HIVE-MIND SOLVE] {"phase":"uploading-log","since":"2026-12-29T02:18:46.857Z","at":"2026-12-29T02:18:46.857Z"}
+[2026-12-29T02:18:46.862Z] [STDERR] [use-m] use('fs') joined an in-flight load (alias fs-v-latest)
+[2026-12-29T02:18:46.873Z] [INFO] 📈 Resource usage (log upload start, 1MB log):
+[2026-12-29T02:18:46.873Z] [INFO]    CPU load: 1.13 0.78 0.85 (12 CPUs)
+[2026-12-29T02:18:46.873Z] [INFO]    Memory: 3.9 GB available / 7.7 GB total (3.8 GB used)
+[2026-12-29T02:18:46.873Z] [INFO]    Process RSS: 231 MB, V8 heap: 65 MB used of 1.0 GB limit (6.3%)
+[2026-12-29T02:18:46.873Z] [INFO]    Disk (/): 365.8 GB available / 452.1 GB total (14.0% used)
+[2026-12-29T02:18:46.873Z] [INFO]    Container memory (cgroup v2): 422 MB used of 1.9 GB limit, peak 1.1 GB; processes killed by the OOM killer so far: 0
+[2026-12-29T02:18:46.873Z] [INFO] 📈 [RESOURCES] phase=log_upload_start ts=2026-12-29T02%3A18%3A46.870Z load1=1.13 load5=0.78 load15=0.85 cpuCount=12 memTotalBytes=8319238144 memAvailableBytes=4239233024 memUsedBytes=4080005120 processRssBytes=242233344 processHeapUsedBytes=68328152 processHeapTotalBytes=72323072 processExternalBytes=11196390 processHeapLimitBytes=1090256896 processHeapUsedPercent=6.267160726126699 diskPath=%2F diskTotalBytes=485473984512 diskAvailableBytes=392811806720 diskUsedBytes=67926220800 diskUsedPercent=13.991732403185239 mem=3.9%20GB%20available%20%2F%207.7%20GB%20total heap=65%20MB%20used%20of%201.0%20GB%20limit%20(6.3%25) disk=365.8%20GB%20available%20%2F%20452.1%20GB%20total cgroupVersion=2 cgroupMemLimitBytes=2079809536 cgroupMemCurrentBytes=442621952 cgroupMemPeakBytes=1162412032 cgroupOomEvents=0 cgroupOomKills=0
+[2026-12-29T02:18:46.877Z] [INFO]   🤖 Using result JSON modelUsage (1 models): gpt-6.3-astra
+[2026-12-29T02:18:56.891Z] [INFO]   🤖 Model info fetched for comment
+[2026-12-29T02:18:56.893Z] [INFO]   ⏭️  Log is 1MB — skipping inline comment construction, the log goes straight to gh-upload-log
+[2026-12-29T02:18:56.894Z] [INFO]   📁 Log file too large for inline comment (1MB), using gh-upload-log
+[2026-12-29T02:18:56.895Z] [INFO]   📎 Uploading log using gh-upload-log...
+[2026-12-29T02:18:58.579Z] [INFO]   🔍 Repository visibility: public, log upload will be public
+[2026-12-29T02:19:00.060Z] [INFO]   🔒 Sanitized 2 secrets:
+[2026-12-29T02:19:00.060Z] [INFO]       • Known tokens: 0
+[2026-12-29T02:19:00.061Z] [INFO]       • Secretlint: 0 detections
+[2026-12-29T02:19:00.061Z] [INFO]       • @link-foundation/sensitive-data-sanitizer: 0 detections
+[2026-12-29T02:19:00.062Z] [INFO]       • Hex tokens: 2
+[2026-12-29T02:19:01.939Z] [INFO]   🧼 Streamed sanitize: 1278230 bytes in 2 block(s)
+[2026-12-29T02:19:01.940Z] [INFO]   📤 Running: gh-upload-log /tmp/hive-mind-log-upload-UVJLc1/sanitized.log --public --description "Solution draft log for https://github.com/link-foundation/lino-objects-codec/pull/121" --verbose
+[2026-12-29T02:19:01.941Z] [STDERR] [use-m] use('child_process') loading (alias child_process-v-latest)
+[2026-12-29T02:19:01.941Z] [STDERR] [use-m] use('child_process') loaded in 0ms
+[2026-12-29T02:19:16.147Z] [INFO]   🔍 Fetching gist metadata for raw URL resolution (gistId=67a7926027bb5d9ac45bca2d02d24c96)
+[2026-12-29T02:19:20.041Z] [INFO]   📥 Gist metadata fetch completed (code=0)
+[2026-12-29T02:19:20.052Z] [INFO]   🧩 Gist metadata resolved owner=konard, commitSha=698b122c525fdd5bfd5eaeb9ff4ecedfd10f391f, fileName=tmp-hive-mind-log-upload-UVJLc1-sanitized.log.txt
+[2026-12-29T02:19:20.058Z] [INFO]   ✅ Upload successful: https://gist.github.com/konard/67a7926027bb5d9ac45bca2d02d24c96
+[2026-12-29T02:19:20.060Z] [INFO]   📊 Type: gist, Chunks: 1
+[2026-12-29T02:19:20.061Z] [INFO]   🔗 Raw URL: https://gist.githubusercontent.com/konard/67a7926027bb5d9ac45bca2d02d24c96/raw/698b122c525fdd5bfd5eaeb9ff4ecedfd10f391f/tmp-hive-mind-log-upload-UVJLc1-sanitized.log.txt
+[2026-12-29T02:19:20.108Z] [STDERR] [use-m] use('fs') joined an in-flight load (alias fs-v-latest)
+[2026-12-29T02:19:22.011Z] [INFO]   ✅ Solution draft log uploaded to Pull Request as public Gist (comment id=8171550146)
+[2026-12-29T02:19:22.013Z] [INFO]   🔗 Log URL: https://gist.githubusercontent.com/konard/67a7926027bb5d9ac45bca2d02d24c96/raw/698b122c525fdd5bfd5eaeb9ff4ecedfd10f391f/tmp-hive-mind-log-upload-UVJLc1-sanitized.log.txt
+[2026-12-29T02:19:22.015Z] [INFO]   📊 Log size: 1246KB
+[2026-12-29T02:19:22.023Z] [INFO] 📈 Resource usage (log upload end):
+[2026-12-29T02:19:22.023Z] [INFO]    CPU load: 1.31 0.88 0.88 (12 CPUs)
+[2026-12-29T02:19:22.023Z] [INFO]    Memory: 3.9 GB available / 7.7 GB total (3.9 GB used)
+[2026-12-29T02:19:22.023Z] [INFO]    Process RSS: 233 MB, V8 heap: 67 MB used of 1.0 GB limit (6.4%)
+[2026-12-29T02:19:22.023Z] [INFO]    Disk (/): 365.8 GB available / 452.1 GB total (14.0% used)
+[2026-12-29T02:19:22.023Z] [INFO]    Container memory (cgroup v2): 460 MB used of 1.9 GB limit, peak 1.1 GB; processes killed by the OOM killer so far: 0
+[2026-12-29T02:19:22.023Z] [INFO] 📈 [RESOURCES] phase=log_upload_end ts=2026-12-29T02%3A19%3A22.017Z load1=1.31 load5=0.88 load15=0.88 cpuCount=12 memTotalBytes=8319238144 memAvailableBytes=4179161088 memUsedBytes=4140077056 processRssBytes=244232192 processHeapUsedBytes=69769288 processHeapTotalBytes=72515584 processExternalBytes=6053547 processHeapLimitBytes=1090256896 processHeapUsedPercent=6.399343884544437 diskPath=%2F diskTotalBytes=485473984512 diskAvailableBytes=392771543040 diskUsedBytes=67966484480 diskUsedPercent=14.000026087560618 mem=3.9%20GB%20available%20%2F%207.7%20GB%20total heap=67%20MB%20used%20of%201.0%20GB%20limit%20(6.4%25) disk=365.8%20GB%20available%20%2F%20452.1%20GB%20total cgroupVersion=2 cgroupMemLimitBytes=2079809536 cgroupMemCurrentBytes=482131968 cgroupMemPeakBytes=1162412032 cgroupOomEvents=0 cgroupOomKills=0
+[2026-12-29T02:19:22.027Z] [INFO] 
+[2026-12-29T02:19:22.027Z] [INFO] 🎉 SUCCESS: A solution draft has been prepared as a pull request
+[2026-12-29T02:19:22.028Z] [INFO] 📍 URL: https://github.com/link-foundation/lino-objects-codec/pull/121
+[2026-12-29T02:19:22.029Z] [INFO] 📎 Solution draft log has been attached to the Pull Request
+[2026-12-29T02:19:22.030Z] [INFO] 
+[2026-12-29T02:19:22.030Z] [INFO] ✨ Please review the pull request for the proposed solution draft.
+[2026-12-29T02:19:22.031Z] [INFO] 
+[2026-12-29T02:19:22.031Z] [INFO] 🔄 Auto-merge mode enabled - will merge the pull request once CI passes and it is mergeable
+[2026-12-29T02:19:22.037Z] [INFO]    Completion restarts skipped: the requirements report is experimental and off by default (--requirements-report enables it)
+[2026-12-29T02:19:22.038Z] [INFO] 
+[2026-12-29T02:19:22.039Z] [INFO] 🔍 Auto-restart debug:
+[2026-12-29T02:19:22.040Z] [INFO]    argv.watch (user flag): false
+[2026-12-29T02:19:22.041Z] [INFO]    shouldRestart (auto-detected): false
+[2026-12-29T02:19:22.041Z] [INFO]    temporaryWatch (will be enabled): false
+[2026-12-29T02:19:22.042Z] [INFO]    prNumber: 121
+[2026-12-29T02:19:22.043Z] [INFO]    prBranch: null
+[2026-12-29T02:19:22.047Z] [INFO]    branchName: issue-120-76e5a695186e
+[2026-12-29T02:19:22.047Z] [INFO]    isContinueMode: false
+[2026-12-29T02:19:22.048Z] [INFO] 
+[2026-12-29T02:19:22.049Z] [INFO] 📊 startWatchMode called with:
+[2026-12-29T02:19:22.050Z] [INFO]    argv.watch: false
+[2026-12-29T02:19:22.050Z] [INFO]    params.prNumber: 121
+[2026-12-29T02:19:22.051Z] [INFO]    Watch mode not enabled - exiting startWatchMode
+[2026-12-29T02:19:22.058Z] [STDOUT] Initial commit with task details
+
+Adding .gitkeep for PR creation (default mode).
+This file will be removed when the task is complete.
+
+Issue: https://github.com/link-foundation/lino-objects-codec/issues/120
+
+[2026-12-29T02:19:22.059Z] [INFO] 🔄 Cleanup:                  Reverting .gitkeep commit
+[2026-12-29T02:19:22.059Z] [INFO]    Using saved commit hash: a39ea2e...
+[2026-12-29T02:19:24.430Z] [STDOUT] From https://github.com/link-foundation/lino-objects-codec
+ * branch            issue-120-76e5a695186e -> FETCH_HEAD
+[2026-12-29T02:19:24.440Z] [STDOUT] Already up to date.
+[2026-12-29T02:19:24.441Z] [INFO]    Synced local branch before cleanup
+[2026-12-29T02:19:24.450Z] [INFO]    .gitkeep changed after the initial auto-commit; leaving PR changes untouched
+[2026-12-29T02:19:27.169Z] [INFO]    🔍 PR #121 draft state: isDraft=false, state=OPEN
+[2026-12-29T02:19:27.170Z] [INFO]   ✅ PR status:              Already in ready for review
+[2026-12-29T02:19:27.172Z] [INFO] Auto-merge preflight monitoring active=false
+[2026-12-29T02:19:28.930Z] [VERBOSE] [VERBOSE] /merge: Merge permissions for link-foundation/lino-objects-codec: push=true, admin=true, maintain=true
+[2026-12-29T02:19:28.931Z] [VERBOSE] [VERBOSE] /merge: Can merge: true
+[2026-12-29T02:19:28.933Z] [INFO] Auto-merge monitoring active=true
+[2026-12-29T02:19:28.942Z] [INFO] 
+[2026-12-29T02:19:28.943Z] [INFO] 🔄 AUTO-RESTART-UNTIL-MERGEABLE MODE ACTIVE 
+[2026-12-29T02:19:28.944Z] [INFO]    Monitoring PR:          #121
+[2026-12-29T02:19:28.945Z] [INFO]    Mode:                   Auto-merge (will merge when ready)
+[2026-12-29T02:19:28.946Z] [INFO]    Checking interval:      120 seconds (minimum: 120s)
+[2026-12-29T02:19:28.947Z] [INFO]    Initial cooldown:       120 seconds
+[2026-12-29T02:19:28.948Z] [INFO]    Max restart iterations: 5
+[2026-12-29T02:19:28.949Z] [INFO]    Max limit resumes:      5
+[2026-12-29T02:19:28.950Z] [INFO]    Watch timeout:          24 hour(s)
+[2026-12-29T02:19:28.950Z] [INFO]    Wait for all repo actions: No (PR-scoped CI only)
+[2026-12-29T02:19:28.951Z] [INFO]    Stop conditions:        PR merged, PR closed, or becomes mergeable
+[2026-12-29T02:19:28.952Z] [INFO]    Restart triggers:       New comments and reviews, unresolved review threads, review bot findings, issue title/description edits, CI failures, merge conflicts
+[2026-12-29T02:19:28.961Z] [INFO]    Review bots:            chatgpt-codex-connector[bot], coderabbitai[bot], copilot-pull-request-reviewer[bot], gemini-code-assist[bot], sourcery-ai[bot], qodo-merge-pro[bot], cursor[bot], greptile-apps[bot] (wait up to 15 minute(s) for their review of the head commit)
+[2026-12-29T02:19:28.961Z] [INFO] 
+[2026-12-29T02:19:28.962Z] [INFO] Press Ctrl+C to stop watching manually
+[2026-12-29T02:19:28.962Z] [INFO] 
+[2026-12-29T02:19:28.963Z] [INFO] ⏳ Initial cooldown:         Waiting 120s before first check...
+[2026-12-29T02:19:28.964Z] [STDOUT] [HIVE-MIND SOLVE] {"phase":"watch","check":0,"blocker":"checking","blockerLabel":"the next GitHub check","detail":null,"since":"2026-12-29T02:19:28.933Z","deadline":"2026-12-30T02:19:28.933Z","at":"2026-12-29T02:19:28.964Z"}
+[2026-12-29T02:21:28.991Z] [INFO] ✅ Cooldown complete:        Starting monitoring loop
+[2026-12-29T02:21:28.995Z] [INFO] 
+[2026-12-29T02:21:28.999Z] [STDOUT] [HIVE-MIND SOLVE] {"phase":"watch","check":1,"blocker":"checking","blockerLabel":"the next GitHub check","detail":null,"since":"2026-12-29T02:19:28.933Z","deadline":"2026-12-30T02:19:28.933Z","at":"2026-12-29T02:21:28.998Z"}
+[2026-12-29T02:21:41.201Z] [INFO] 🔍 Check #1:                 2026-12-29T02:21:28.998Z
+[2026-12-29T02:21:47.172Z] [VERBOSE] [VERBOSE] /merge: PR #121 detailed CI status: pending
+[2026-12-29T02:21:47.195Z] [VERBOSE] [VERBOSE] /merge:   Total: 60, Passed: 26, Failed: 0, Approval required: 0, Cancelled: 0, Stale: 0, Pending: 4, Queued: 30
+[2026-12-29T02:21:47.204Z] [INFO] [VERBOSE] /merge: 34 check-run(s) still running/queued on PR #121 HEAD https://github.com/link-foundation/lino-objects-codec/pull/121/commits/5cfc8567fd9030526fdabdfd91e13f7e99461746:
+[2026-12-29T02:21:47.205Z] [VERBOSE] [2026-12-29T02:21:47.205Z] [VERBOSE] /merge: 34 check-run(s) still running/queued on PR #121 HEAD https://github.com/link-foundation/lino-objects-codec/pull/121/commits/5cfc8567fd9030526fdabdfd91e13f7e99461746:
+[2026-12-29T02:21:47.206Z] [INFO] [VERBOSE] /merge:   - Packed install (Node.js 22, engine-strict): in_progress (currently executing) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923306/job/162194413178
+[2026-12-29T02:21:47.206Z] [VERBOSE] [2026-12-29T02:21:47.206Z] [VERBOSE] /merge:   - Packed install (Node.js 22, engine-strict): in_progress (currently executing) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923306/job/162194413178
+[2026-12-29T02:21:47.208Z] [INFO] [VERBOSE] /merge:   - Test (Python 3.15 on ubuntu-26.04): in_progress (currently executing) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923348/job/162193613946
+[2026-12-29T02:21:47.208Z] [VERBOSE] [2026-12-29T02:21:47.208Z] [VERBOSE] /merge:   - Test (Python 3.15 on ubuntu-26.04): in_progress (currently executing) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923348/job/162193613946
+[2026-12-29T02:21:47.209Z] [INFO] [VERBOSE] /merge:   - Detect Changes: in_progress (currently executing) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923412/job/162193315981
+[2026-12-29T02:21:47.209Z] [VERBOSE] [2026-12-29T02:21:47.209Z] [VERBOSE] /merge:   - Detect Changes: in_progress (currently executing) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923412/job/162193315981
+[2026-12-29T02:21:47.210Z] [INFO] [VERBOSE] /merge:   - CodeQL (rust): in_progress (currently executing) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923316/job/162193315780
+[2026-12-29T02:21:47.211Z] [VERBOSE] [2026-12-29T02:21:47.210Z] [VERBOSE] /merge:   - CodeQL (rust): in_progress (currently executing) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923316/job/162193315780
+[2026-12-29T02:21:47.211Z] [INFO] [VERBOSE] /merge:   - Test (Node.js 24 on ubuntu-26.04): queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923306/job/162194413572
+[2026-12-29T02:21:47.211Z] [VERBOSE] [2026-12-29T02:21:47.211Z] [VERBOSE] /merge:   - Test (Node.js 24 on ubuntu-26.04): queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923306/job/162194413572
+[2026-12-29T02:21:47.212Z] [INFO] [VERBOSE] /merge:   - Test (Node.js 26 on macos-26-intel): queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923306/job/162194413534
+[2026-12-29T02:21:47.212Z] [VERBOSE] [2026-12-29T02:21:47.212Z] [VERBOSE] /merge:   - Test (Node.js 26 on macos-26-intel): queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923306/job/162194413534
+[2026-12-29T02:21:47.213Z] [INFO] [VERBOSE] /merge:   - Test (Node.js 22.0.0 on ubuntu-26.04): queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923306/job/162194413527
+[2026-12-29T02:21:47.213Z] [VERBOSE] [2026-12-29T02:21:47.213Z] [VERBOSE] /merge:   - Test (Node.js 22.0.0 on ubuntu-26.04): queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923306/job/162194413527
+[2026-12-29T02:21:47.213Z] [INFO] [VERBOSE] /merge:   - Test (Node.js 22 on ubuntu-26.04): queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923306/job/162194413504
+[2026-12-29T02:21:47.214Z] [VERBOSE] [2026-12-29T02:21:47.214Z] [VERBOSE] /merge:   - Test (Node.js 22 on ubuntu-26.04): queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923306/job/162194413504
+[2026-12-29T02:21:47.214Z] [INFO] [VERBOSE] /merge:   - Test (Node.js 26 on windows-2025): queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923306/job/162194413456
+[2026-12-29T02:21:47.214Z] [VERBOSE] [2026-12-29T02:21:47.214Z] [VERBOSE] /merge:   - Test (Node.js 26 on windows-2025): queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923306/job/162194413456
+[2026-12-29T02:21:47.215Z] [INFO] [VERBOSE] /merge:   - Test (Node.js 26 on ubuntu-26.04): queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923306/job/162194413368
+[2026-12-29T02:21:47.215Z] [VERBOSE] [2026-12-29T02:21:47.215Z] [VERBOSE] /merge:   - Test (Node.js 26 on ubuntu-26.04): queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923306/job/162194413368
+[2026-12-29T02:21:47.216Z] [INFO] [VERBOSE] /merge:   - Packed install (Node.js 26, engine-strict): queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923306/job/162194413365
+[2026-12-29T02:21:47.216Z] [VERBOSE] [2026-12-29T02:21:47.216Z] [VERBOSE] /merge:   - Packed install (Node.js 26, engine-strict): queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923306/job/162194413365
+[2026-12-29T02:21:47.217Z] [INFO] [VERBOSE] /merge:   - Packed install (Node.js 22.0.0, engine-strict): queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923306/job/162194413364
+[2026-12-29T02:21:47.217Z] [VERBOSE] [2026-12-29T02:21:47.217Z] [VERBOSE] /merge:   - Packed install (Node.js 22.0.0, engine-strict): queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923306/job/162194413364
+[2026-12-29T02:21:47.218Z] [INFO] [VERBOSE] /merge:   - Packed install (Node.js 24, engine-strict): queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923306/job/162194413200
+[2026-12-29T02:21:47.218Z] [VERBOSE] [2026-12-29T02:21:47.218Z] [VERBOSE] /merge:   - Packed install (Node.js 24, engine-strict): queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923306/job/162194413200
+[2026-12-29T02:21:47.218Z] [INFO] [VERBOSE] /merge:   - Test (.NET on macos-26-intel): queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923322/job/162194230237
+[2026-12-29T02:21:47.219Z] [VERBOSE] [2026-12-29T02:21:47.219Z] [VERBOSE] /merge:   - Test (.NET on macos-26-intel): queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923322/job/162194230237
+[2026-12-29T02:21:47.219Z] [INFO] [VERBOSE] /merge:   - Test (.NET on ubuntu-26.04): queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923322/job/162194230153
+[2026-12-29T02:21:47.219Z] [VERBOSE] [2026-12-29T02:21:47.219Z] [VERBOSE] /merge:   - Test (.NET on ubuntu-26.04): queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923322/job/162194230153
+[2026-12-29T02:21:47.220Z] [INFO] [VERBOSE] /merge:   - Lint and Format Check: queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923322/job/162194230138
+[2026-12-29T02:21:47.220Z] [VERBOSE] [2026-12-29T02:21:47.220Z] [VERBOSE] /merge:   - Lint and Format Check: queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923322/job/162194230138
+[2026-12-29T02:21:47.221Z] [INFO] [VERBOSE] /merge:   - Test (Python 3.13 on ubuntu-26.04): queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923348/job/162193614224
+[2026-12-29T02:21:47.221Z] [VERBOSE] [2026-12-29T02:21:47.221Z] [VERBOSE] /merge:   - Test (Python 3.13 on ubuntu-26.04): queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923348/job/162193614224
+[2026-12-29T02:21:47.221Z] [INFO] [VERBOSE] /merge:   - Test (Python 3.12 on ubuntu-26.04): queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923348/job/162193614072
+[2026-12-29T02:21:47.222Z] [VERBOSE] [2026-12-29T02:21:47.222Z] [VERBOSE] /merge:   - Test (Python 3.12 on ubuntu-26.04): queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923348/job/162193614072
+[2026-12-29T02:21:47.222Z] [INFO] [VERBOSE] /merge:   - Test (Python 3.14 on ubuntu-26.04): queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923348/job/162193613878
+[2026-12-29T02:21:47.222Z] [VERBOSE] [2026-12-29T02:21:47.222Z] [VERBOSE] /merge:   - Test (Python 3.14 on ubuntu-26.04): queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923348/job/162193613878
+[2026-12-29T02:21:47.223Z] [INFO] [VERBOSE] /merge:   - Audit npm lock: queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923316/job/162193316213
+[2026-12-29T02:21:47.223Z] [VERBOSE] [2026-12-29T02:21:47.223Z] [VERBOSE] /merge:   - Audit npm lock: queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923316/job/162193316213
+[2026-12-29T02:21:47.223Z] [INFO] [VERBOSE] /merge:   - Audit Python dependencies: queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923316/job/162193316163
+[2026-12-29T02:21:47.224Z] [VERBOSE] [2026-12-29T02:21:47.224Z] [VERBOSE] /merge:   - Audit Python dependencies: queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923316/job/162193316163
+[2026-12-29T02:21:47.225Z] [INFO] [VERBOSE] /merge:   - Scan for Committed Secrets: queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923316/job/162193316103
+[2026-12-29T02:21:47.225Z] [VERBOSE] [2026-12-29T02:21:47.225Z] [VERBOSE] /merge:   - Scan for Committed Secrets: queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923316/job/162193316103
+[2026-12-29T02:21:47.226Z] [INFO] [VERBOSE] /merge:   - Check for stalled Dependabot updates: queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923311/job/162193316022
+[2026-12-29T02:21:47.226Z] [VERBOSE] [2026-12-29T02:21:47.226Z] [VERBOSE] /merge:   - Check for stalled Dependabot updates: queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923311/job/162193316022
+[2026-12-29T02:21:47.226Z] [INFO] [VERBOSE] /merge:   - Audit Cargo lock: queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923316/job/162193316003
+[2026-12-29T02:21:47.227Z] [VERBOSE] [2026-12-29T02:21:47.227Z] [VERBOSE] /merge:   - Audit Cargo lock: queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923316/job/162193316003
+[2026-12-29T02:21:47.227Z] [INFO] [VERBOSE] /merge:   - npm lockfiles have no pending compatible updates: queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923311/job/162193315971
+[2026-12-29T02:21:47.227Z] [VERBOSE] [2026-12-29T02:21:47.227Z] [VERBOSE] /merge:   - npm lockfiles have no pending compatible updates: queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923311/job/162193315971
+[2026-12-29T02:21:47.228Z] [INFO] [VERBOSE] /merge:   - Cargo lockfiles have no pending compatible updates: queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923311/job/162193315962
+[2026-12-29T02:21:47.228Z] [VERBOSE] [2026-12-29T02:21:47.228Z] [VERBOSE] /merge:   - Cargo lockfiles have no pending compatible updates: queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923311/job/162193315962
+[2026-12-29T02:21:47.228Z] [INFO] [VERBOSE] /merge:   - CodeQL (actions): queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923316/job/162193315921
+[2026-12-29T02:21:47.229Z] [VERBOSE] [2026-12-29T02:21:47.229Z] [VERBOSE] /merge:   - CodeQL (actions): queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923316/job/162193315921
+[2026-12-29T02:21:47.229Z] [INFO] [VERBOSE] /merge:   - Implementations Pin One Parser Version: queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923314/job/162193315917
+[2026-12-29T02:21:47.229Z] [VERBOSE] [2026-12-29T02:21:47.229Z] [VERBOSE] /merge:   - Implementations Pin One Parser Version: queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923314/job/162193315917
+[2026-12-29T02:21:47.230Z] [INFO] [VERBOSE] /merge:   - CodeQL (javascript-typescript): queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923316/job/162193315851
+[2026-12-29T02:21:47.230Z] [VERBOSE] [2026-12-29T02:21:47.230Z] [VERBOSE] /merge:   - CodeQL (javascript-typescript): queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923316/job/162193315851
+[2026-12-29T02:21:47.230Z] [INFO] [VERBOSE] /merge:   - Changeset Check: queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923322/job/162193315844
+[2026-12-29T02:21:47.231Z] [VERBOSE] [2026-12-29T02:21:47.231Z] [VERBOSE] /merge:   - Changeset Check: queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923322/job/162193315844
+[2026-12-29T02:21:47.231Z] [INFO] [VERBOSE] /merge:   - CodeQL (csharp): queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923316/job/162193315776
+[2026-12-29T02:21:47.231Z] [VERBOSE] [2026-12-29T02:21:47.231Z] [VERBOSE] /merge:   - CodeQL (csharp): queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923316/job/162193315776
+[2026-12-29T02:21:47.232Z] [INFO] [VERBOSE] /merge:   - CodeQL (python): queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923316/job/162193315754
+[2026-12-29T02:21:47.232Z] [VERBOSE] [2026-12-29T02:21:47.232Z] [VERBOSE] /merge:   - CodeQL (python): queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923316/job/162193315754
+[2026-12-29T02:21:47.232Z] [INFO] [VERBOSE] /merge:   - Audit NuGet dependencies: queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923316/job/162193315753
+[2026-12-29T02:21:47.233Z] [VERBOSE] [2026-12-29T02:21:47.232Z] [VERBOSE] /merge:   - Audit NuGet dependencies: queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923316/job/162193315753
+[2026-12-29T02:21:47.233Z] [INFO] [VERBOSE] /merge:   - Languages Change Together: queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923314/job/162193315500
+[2026-12-29T02:21:47.233Z] [VERBOSE] [2026-12-29T02:21:47.233Z] [VERBOSE] /merge:   - Languages Change Together: queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923314/job/162193315500
+[2026-12-29T02:21:48.866Z] [VERBOSE] [VERBOSE] /merge: PR #121 mergeable: true, state: UNSTABLE, isDraft: false
+[2026-12-29T02:21:48.869Z] [STDOUT] [HIVE-MIND SOLVE] {"phase":"watch","check":1,"blocker":"ci_pending","blockerLabel":"CI","detail":"CI/CD checks are still running or queued","since":"2026-12-29T02:19:28.933Z","deadline":"2026-12-30T02:19:28.933Z","at":"2026-12-29T02:21:48.868Z"}
+[2026-12-29T02:22:34.222Z] [INFO]   ⏳ Waiting for CI:         CI/CD checks are still running or queued
+[2026-12-29T02:22:34.228Z] [INFO]                            Packed install (Node.js 22, engine-strict) [in_progress] — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923306/job/162194413178
+[2026-12-29T02:22:34.230Z] [INFO]                            Test (Python 3.15 on ubuntu-26.04) [in_progress] — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923348/job/162193613946
+[2026-12-29T02:22:34.232Z] [INFO]                            Detect Changes [in_progress] — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923412/job/162193315981
+[2026-12-29T02:22:34.234Z] [INFO]                            CodeQL (rust) [in_progress] — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923316/job/162193315780
+[2026-12-29T02:22:34.234Z] [INFO]                            Test (Node.js 24 on ubuntu-26.04) [queued] — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923306/job/162194413572
+[2026-12-29T02:22:34.235Z] [INFO]                            Test (Node.js 26 on macos-26-intel) [queued] — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923306/job/162194413534
+[2026-12-29T02:22:34.236Z] [INFO]                            Test (Node.js 22.0.0 on ubuntu-26.04) [queued] — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923306/job/162194413527
+[2026-12-29T02:22:34.237Z] [INFO]                            Test (Node.js 22 on ubuntu-26.04) [queued] — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923306/job/162194413504
+[2026-12-29T02:22:34.237Z] [INFO]                            Test (Node.js 26 on windows-2025) [queued] — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923306/job/162194413456
+[2026-12-29T02:22:34.239Z] [INFO]                            Test (Node.js 26 on ubuntu-26.04) [queued] — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923306/job/162194413368
+[2026-12-29T02:22:34.239Z] [INFO]                            Packed install (Node.js 26, engine-strict) [queued] — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923306/job/162194413365
+[2026-12-29T02:22:34.240Z] [INFO]                            Packed install (Node.js 22.0.0, engine-strict) [queued] — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923306/job/162194413364
+[2026-12-29T02:22:34.240Z] [INFO]                            Packed install (Node.js 24, engine-strict) [queued] — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923306/job/162194413200
+[2026-12-29T02:22:34.241Z] [INFO]                            Test (.NET on macos-26-intel) [queued] — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923322/job/162194230237
+[2026-12-29T02:22:34.241Z] [INFO]                            Test (.NET on ubuntu-26.04) [queued] — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923322/job/162194230153
+[2026-12-29T02:22:34.242Z] [INFO]                            Lint and Format Check [queued] — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923322/job/162194230138
+[2026-12-29T02:22:34.243Z] [INFO]                            Test (Python 3.13 on ubuntu-26.04) [queued] — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923348/job/162193614224
+[2026-12-29T02:22:34.243Z] [INFO]                            Test (Python 3.12 on ubuntu-26.04) [queued] — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923348/job/162193614072
+[2026-12-29T02:22:34.244Z] [INFO]                            Test (Python 3.14 on ubuntu-26.04) [queued] — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923348/job/162193613878
+[2026-12-29T02:22:34.244Z] [INFO]                            Audit npm lock [queued] — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923316/job/162193316213
+[2026-12-29T02:22:34.245Z] [INFO]                            Audit Python dependencies [queued] — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923316/job/162193316163
+[2026-12-29T02:22:34.246Z] [INFO]                            Scan for Committed Secrets [queued] — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923316/job/162193316103
+[2026-12-29T02:22:34.247Z] [INFO]                            Check for stalled Dependabot updates [queued] — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923311/job/162193316022
+[2026-12-29T02:22:34.247Z] [INFO]                            Audit Cargo lock [queued] — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923316/job/162193316003
+[2026-12-29T02:22:34.248Z] [INFO]                            npm lockfiles have no pending compatible updates [queued] — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923311/job/162193315971
+[2026-12-29T02:22:34.248Z] [INFO]                            Cargo lockfiles have no pending compatible updates [queued] — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923311/job/162193315962
+[2026-12-29T02:22:34.249Z] [INFO]                            CodeQL (actions) [queued] — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923316/job/162193315921
+[2026-12-29T02:22:34.250Z] [INFO]                            Implementations Pin One Parser Version [queued] — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923314/job/162193315917
+[2026-12-29T02:22:34.250Z] [INFO]                            CodeQL (javascript-typescript) [queued] — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923316/job/162193315851
+[2026-12-29T02:22:34.251Z] [INFO]                            Changeset Check [queued] — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923322/job/162193315844
+[2026-12-29T02:22:34.251Z] [INFO]                            CodeQL (csharp) [queued] — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923316/job/162193315776
+[2026-12-29T02:22:34.252Z] [INFO]                            CodeQL (python) [queued] — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923316/job/162193315754
+[2026-12-29T02:22:34.252Z] [INFO]                            Audit NuGet dependencies [queued] — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923316/job/162193315753
+[2026-12-29T02:22:34.253Z] [INFO]                            Languages Change Together [queued] — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923314/job/162193315500
+[2026-12-29T02:22:34.254Z] [INFO]   ⏱️ Next check in:          120 seconds...
+[2026-12-29T02:22:34.254Z] [INFO] 
+[2026-12-29T02:24:34.353Z] [STDOUT] [HIVE-MIND SOLVE] {"phase":"watch","check":2,"blocker":"checking","blockerLabel":"the next GitHub check","detail":null,"since":"2026-12-29T02:19:28.933Z","deadline":"2026-12-30T02:19:28.933Z","at":"2026-12-29T02:24:34.329Z"}
+[2026-12-29T02:24:43.797Z] [INFO] 🔍 Check #2:                 2026-12-29T02:24:34.328Z
+[2026-12-29T02:24:51.976Z] [VERBOSE] [VERBOSE] /merge: PR #121 detailed CI status: pending
+[2026-12-29T02:24:52.000Z] [VERBOSE] [VERBOSE] /merge:   Total: 65, Passed: 42, Failed: 0, Approval required: 0, Cancelled: 0, Stale: 0, Pending: 2, Queued: 21
+[2026-12-29T02:24:52.010Z] [INFO] [VERBOSE] /merge: 23 check-run(s) still running/queued on PR #121 HEAD https://github.com/link-foundation/lino-objects-codec/pull/121/commits/5cfc8567fd9030526fdabdfd91e13f7e99461746:
+[2026-12-29T02:24:52.011Z] [VERBOSE] [2026-12-29T02:24:52.011Z] [VERBOSE] /merge: 23 check-run(s) still running/queued on PR #121 HEAD https://github.com/link-foundation/lino-objects-codec/pull/121/commits/5cfc8567fd9030526fdabdfd91e13f7e99461746:
+[2026-12-29T02:24:52.012Z] [INFO] [VERBOSE] /merge:   - Changelog Fragment Check: in_progress (currently executing) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923412/job/162195165427
+[2026-12-29T02:24:52.013Z] [VERBOSE] [2026-12-29T02:24:52.013Z] [VERBOSE] /merge:   - Changelog Fragment Check: in_progress (currently executing) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923412/job/162195165427
+[2026-12-29T02:24:52.014Z] [INFO] [VERBOSE] /merge:   - Test (.NET on macos-26-intel): in_progress (currently executing) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923322/job/162194230237
+[2026-12-29T02:24:52.014Z] [VERBOSE] [2026-12-29T02:24:52.014Z] [VERBOSE] /merge:   - Test (.NET on macos-26-intel): in_progress (currently executing) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923322/job/162194230237
+[2026-12-29T02:24:52.015Z] [INFO] [VERBOSE] /merge:   - Build Package: queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923348/job/162196158462
+[2026-12-29T02:24:52.015Z] [VERBOSE] [2026-12-29T02:24:52.015Z] [VERBOSE] /merge:   - Build Package: queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923348/job/162196158462
+[2026-12-29T02:24:52.016Z] [INFO] [VERBOSE] /merge:   - Lint and Format Check: queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923412/job/162195165486
+[2026-12-29T02:24:52.016Z] [VERBOSE] [2026-12-29T02:24:52.016Z] [VERBOSE] /merge:   - Lint and Format Check: queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923412/job/162195165486
+[2026-12-29T02:24:52.017Z] [INFO] [VERBOSE] /merge:   - Test (Node.js 24 on ubuntu-26.04): queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923306/job/162194413572
+[2026-12-29T02:24:52.017Z] [VERBOSE] [2026-12-29T02:24:52.017Z] [VERBOSE] /merge:   - Test (Node.js 24 on ubuntu-26.04): queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923306/job/162194413572
+[2026-12-29T02:24:52.018Z] [INFO] [VERBOSE] /merge:   - Test (Node.js 26 on macos-26-intel): queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923306/job/162194413534
+[2026-12-29T02:24:52.018Z] [VERBOSE] [2026-12-29T02:24:52.018Z] [VERBOSE] /merge:   - Test (Node.js 26 on macos-26-intel): queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923306/job/162194413534
+[2026-12-29T02:24:52.018Z] [INFO] [VERBOSE] /merge:   - Test (Node.js 22.0.0 on ubuntu-26.04): queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923306/job/162194413527
+[2026-12-29T02:24:52.019Z] [VERBOSE] [2026-12-29T02:24:52.019Z] [VERBOSE] /merge:   - Test (Node.js 22.0.0 on ubuntu-26.04): queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923306/job/162194413527
+[2026-12-29T02:24:52.019Z] [INFO] [VERBOSE] /merge:   - Test (Node.js 22 on ubuntu-26.04): queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923306/job/162194413504
+[2026-12-29T02:24:52.020Z] [VERBOSE] [2026-12-29T02:24:52.019Z] [VERBOSE] /merge:   - Test (Node.js 22 on ubuntu-26.04): queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923306/job/162194413504
+[2026-12-29T02:24:52.020Z] [INFO] [VERBOSE] /merge:   - Test (Node.js 26 on ubuntu-26.04): queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923306/job/162194413368
+[2026-12-29T02:24:52.020Z] [VERBOSE] [2026-12-29T02:24:52.020Z] [VERBOSE] /merge:   - Test (Node.js 26 on ubuntu-26.04): queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923306/job/162194413368
+[2026-12-29T02:24:52.021Z] [INFO] [VERBOSE] /merge:   - Packed install (Node.js 26, engine-strict): queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923306/job/162194413365
+[2026-12-29T02:24:52.021Z] [VERBOSE] [2026-12-29T02:24:52.021Z] [VERBOSE] /merge:   - Packed install (Node.js 26, engine-strict): queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923306/job/162194413365
+[2026-12-29T02:24:52.021Z] [INFO] [VERBOSE] /merge:   - Packed install (Node.js 22.0.0, engine-strict): queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923306/job/162194413364
+[2026-12-29T02:24:52.022Z] [VERBOSE] [2026-12-29T02:24:52.022Z] [VERBOSE] /merge:   - Packed install (Node.js 22.0.0, engine-strict): queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923306/job/162194413364
+[2026-12-29T02:24:52.022Z] [INFO] [VERBOSE] /merge:   - Packed install (Node.js 24, engine-strict): queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923306/job/162194413200
+[2026-12-29T02:24:52.023Z] [VERBOSE] [2026-12-29T02:24:52.022Z] [VERBOSE] /merge:   - Packed install (Node.js 24, engine-strict): queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923306/job/162194413200
+[2026-12-29T02:24:52.023Z] [INFO] [VERBOSE] /merge:   - Test (.NET on ubuntu-26.04): queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923322/job/162194230153
+[2026-12-29T02:24:52.023Z] [VERBOSE] [2026-12-29T02:24:52.023Z] [VERBOSE] /merge:   - Test (.NET on ubuntu-26.04): queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923322/job/162194230153
+[2026-12-29T02:24:52.024Z] [INFO] [VERBOSE] /merge:   - Lint and Format Check: queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923322/job/162194230138
+[2026-12-29T02:24:52.024Z] [VERBOSE] [2026-12-29T02:24:52.024Z] [VERBOSE] /merge:   - Lint and Format Check: queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923322/job/162194230138
+[2026-12-29T02:24:52.025Z] [INFO] [VERBOSE] /merge:   - Audit npm lock: queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923316/job/162193316213
+[2026-12-29T02:24:52.025Z] [VERBOSE] [2026-12-29T02:24:52.025Z] [VERBOSE] /merge:   - Audit npm lock: queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923316/job/162193316213
+[2026-12-29T02:24:52.026Z] [INFO] [VERBOSE] /merge:   - Audit Python dependencies: queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923316/job/162193316163
+[2026-12-29T02:24:52.026Z] [VERBOSE] [2026-12-29T02:24:52.026Z] [VERBOSE] /merge:   - Audit Python dependencies: queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923316/job/162193316163
+[2026-12-29T02:24:52.062Z] [INFO] [VERBOSE] /merge:   - Scan for Committed Secrets: queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923316/job/162193316103
+[2026-12-29T02:24:52.063Z] [VERBOSE] [2026-12-29T02:24:52.062Z] [VERBOSE] /merge:   - Scan for Committed Secrets: queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923316/job/162193316103
+[2026-12-29T02:24:52.063Z] [INFO] [VERBOSE] /merge:   - Audit Cargo lock: queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923316/job/162193316003
+[2026-12-29T02:24:52.064Z] [VERBOSE] [2026-12-29T02:24:52.064Z] [VERBOSE] /merge:   - Audit Cargo lock: queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923316/job/162193316003
+[2026-12-29T02:24:52.065Z] [INFO] [VERBOSE] /merge:   - npm lockfiles have no pending compatible updates: queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923311/job/162193315971
+[2026-12-29T02:24:52.065Z] [VERBOSE] [2026-12-29T02:24:52.065Z] [VERBOSE] /merge:   - npm lockfiles have no pending compatible updates: queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923311/job/162193315971
+[2026-12-29T02:24:52.065Z] [INFO] [VERBOSE] /merge:   - Cargo lockfiles have no pending compatible updates: queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923311/job/162193315962
+[2026-12-29T02:24:52.066Z] [VERBOSE] [2026-12-29T02:24:52.065Z] [VERBOSE] /merge:   - Cargo lockfiles have no pending compatible updates: queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923311/job/162193315962
+[2026-12-29T02:24:52.066Z] [INFO] [VERBOSE] /merge:   - Implementations Pin One Parser Version: queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923314/job/162193315917
+[2026-12-29T02:24:52.066Z] [VERBOSE] [2026-12-29T02:24:52.066Z] [VERBOSE] /merge:   - Implementations Pin One Parser Version: queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923314/job/162193315917
+[2026-12-29T02:24:52.067Z] [INFO] [VERBOSE] /merge:   - CodeQL (javascript-typescript): queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923316/job/162193315851
+[2026-12-29T02:24:52.067Z] [VERBOSE] [2026-12-29T02:24:52.067Z] [VERBOSE] /merge:   - CodeQL (javascript-typescript): queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923316/job/162193315851
+[2026-12-29T02:24:52.067Z] [INFO] [VERBOSE] /merge:   - CodeQL (csharp): queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923316/job/162193315776
+[2026-12-29T02:24:52.068Z] [VERBOSE] [2026-12-29T02:24:52.067Z] [VERBOSE] /merge:   - CodeQL (csharp): queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923316/job/162193315776
+[2026-12-29T02:24:54.453Z] [VERBOSE] [VERBOSE] /merge: PR #121 mergeable: true, state: UNSTABLE, isDraft: false
+[2026-12-29T02:24:54.455Z] [STDOUT] [HIVE-MIND SOLVE] {"phase":"watch","check":2,"blocker":"ci_pending","blockerLabel":"CI","detail":"CI/CD checks are still running or queued","since":"2026-12-29T02:19:28.933Z","deadline":"2026-12-30T02:19:28.933Z","at":"2026-12-29T02:24:54.455Z"}
+[2026-12-29T02:25:32.205Z] [INFO]   ⏳ Waiting for CI:         CI/CD checks are still running or queued
+[2026-12-29T02:25:32.207Z] [INFO]                            Changelog Fragment Check [in_progress] — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923412/job/162195165427
+[2026-12-29T02:25:32.208Z] [INFO]                            Test (.NET on macos-26-intel) [in_progress] — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923322/job/162194230237
+[2026-12-29T02:25:32.209Z] [INFO]                            Build Package [queued] — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923348/job/162196158462
+[2026-12-29T02:25:32.211Z] [INFO]                            Lint and Format Check [queued] — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923412/job/162195165486
+[2026-12-29T02:25:32.212Z] [INFO]                            Test (Node.js 24 on ubuntu-26.04) [queued] — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923306/job/162194413572
+[2026-12-29T02:25:32.213Z] [INFO]                            Test (Node.js 26 on macos-26-intel) [queued] — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923306/job/162194413534
+[2026-12-29T02:25:32.214Z] [INFO]                            Test (Node.js 22.0.0 on ubuntu-26.04) [queued] — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923306/job/162194413527
+[2026-12-29T02:25:32.215Z] [INFO]                            Test (Node.js 22 on ubuntu-26.04) [queued] — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923306/job/162194413504
+[2026-12-29T02:25:32.216Z] [INFO]                            Test (Node.js 26 on ubuntu-26.04) [queued] — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923306/job/162194413368
+[2026-12-29T02:25:32.217Z] [INFO]                            Packed install (Node.js 26, engine-strict) [queued] — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923306/job/162194413365
+[2026-12-29T02:25:32.218Z] [INFO]                            Packed install (Node.js 22.0.0, engine-strict) [queued] — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923306/job/162194413364
+[2026-12-29T02:25:32.220Z] [INFO]                            Packed install (Node.js 24, engine-strict) [queued] — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923306/job/162194413200
+[2026-12-29T02:25:32.221Z] [INFO]                            Test (.NET on ubuntu-26.04) [queued] — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923322/job/162194230153
+[2026-12-29T02:25:32.226Z] [INFO]                            Lint and Format Check [queued] — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923322/job/162194230138
+[2026-12-29T02:25:32.228Z] [INFO]                            Audit npm lock [queued] — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923316/job/162193316213
+[2026-12-29T02:25:32.228Z] [INFO]                            Audit Python dependencies [queued] — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923316/job/162193316163
+[2026-12-29T02:25:32.229Z] [INFO]                            Scan for Committed Secrets [queued] — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923316/job/162193316103
+[2026-12-29T02:25:32.230Z] [INFO]                            Audit Cargo lock [queued] — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923316/job/162193316003
+[2026-12-29T02:25:32.230Z] [INFO]                            npm lockfiles have no pending compatible updates [queued] — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923311/job/162193315971
+[2026-12-29T02:25:32.231Z] [INFO]                            Cargo lockfiles have no pending compatible updates [queued] — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923311/job/162193315962
+[2026-12-29T02:25:32.232Z] [INFO]                            Implementations Pin One Parser Version [queued] — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923314/job/162193315917
+[2026-12-29T02:25:32.232Z] [INFO]                            CodeQL (javascript-typescript) [queued] — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923316/job/162193315851
+[2026-12-29T02:25:32.233Z] [INFO]                            CodeQL (csharp) [queued] — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923316/job/162193315776
+[2026-12-29T02:25:32.233Z] [INFO]   ⏱️ Next check in:          120 seconds...
+[2026-12-29T02:25:32.234Z] [INFO] 
+[2026-12-29T02:27:32.296Z] [STDOUT] [HIVE-MIND SOLVE] {"phase":"watch","check":3,"blocker":"checking","blockerLabel":"the next GitHub check","detail":null,"since":"2026-12-29T02:19:28.933Z","deadline":"2026-12-30T02:19:28.933Z","at":"2026-12-29T02:27:32.285Z"}
+[2026-12-29T02:27:44.837Z] [INFO] 🔍 Check #3:                 2026-12-29T02:27:32.284Z
+[2026-12-29T02:27:52.380Z] [VERBOSE] [VERBOSE] /merge: PR #121 detailed CI status: pending
+[2026-12-29T02:27:52.409Z] [VERBOSE] [VERBOSE] /merge:   Total: 74, Passed: 56, Failed: 0, Approval required: 0, Cancelled: 0, Stale: 0, Pending: 2, Queued: 16
+[2026-12-29T02:27:52.414Z] [INFO] [VERBOSE] /merge: 18 check-run(s) still running/queued on PR #121 HEAD https://github.com/link-foundation/lino-objects-codec/pull/121/commits/5cfc8567fd9030526fdabdfd91e13f7e99461746:
+[2026-12-29T02:27:52.415Z] [VERBOSE] [2026-12-29T02:27:52.414Z] [VERBOSE] /merge: 18 check-run(s) still running/queued on PR #121 HEAD https://github.com/link-foundation/lino-objects-codec/pull/121/commits/5cfc8567fd9030526fdabdfd91e13f7e99461746:
+[2026-12-29T02:27:52.415Z] [INFO] [VERBOSE] /merge:   - Test (Node.js 26 on macos-26-intel): in_progress (currently executing) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923306/job/162194413534
+[2026-12-29T02:27:52.416Z] [VERBOSE] [2026-12-29T02:27:52.416Z] [VERBOSE] /merge:   - Test (Node.js 26 on macos-26-intel): in_progress (currently executing) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923306/job/162194413534
+[2026-12-29T02:27:52.417Z] [INFO] [VERBOSE] /merge:   - Lint and Format Check: in_progress (currently executing) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923322/job/162194230138
+[2026-12-29T02:27:52.417Z] [VERBOSE] [2026-12-29T02:27:52.417Z] [VERBOSE] /merge:   - Lint and Format Check: in_progress (currently executing) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923322/job/162194230138
+[2026-12-29T02:27:52.418Z] [INFO] [VERBOSE] /merge:   - Pipeline Status: queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923311/job/162197404893
+[2026-12-29T02:27:52.419Z] [VERBOSE] [2026-12-29T02:27:52.419Z] [VERBOSE] /merge:   - Pipeline Status: queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923311/job/162197404893
+[2026-12-29T02:27:52.419Z] [INFO] [VERBOSE] /merge:   - Pipeline Status: queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923314/job/162197349923
+[2026-12-29T02:27:52.420Z] [VERBOSE] [2026-12-29T02:27:52.419Z] [VERBOSE] /merge:   - Pipeline Status: queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923314/job/162197349923
+[2026-12-29T02:27:52.420Z] [INFO] [VERBOSE] /merge:   - Pipeline Status: queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923348/job/162196848519
+[2026-12-29T02:27:52.421Z] [VERBOSE] [2026-12-29T02:27:52.420Z] [VERBOSE] /merge:   - Pipeline Status: queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923348/job/162196848519
+[2026-12-29T02:27:52.421Z] [INFO] [VERBOSE] /merge:   - Test (Rust on macos-26-intel): queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923412/job/162196518242
+[2026-12-29T02:27:52.421Z] [VERBOSE] [2026-12-29T02:27:52.421Z] [VERBOSE] /merge:   - Test (Rust on macos-26-intel): queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923412/job/162196518242
+[2026-12-29T02:27:52.422Z] [INFO] [VERBOSE] /merge:   - Test (Rust on ubuntu-26.04): queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923412/job/162196518236
+[2026-12-29T02:27:52.422Z] [VERBOSE] [2026-12-29T02:27:52.422Z] [VERBOSE] /merge:   - Test (Rust on ubuntu-26.04): queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923412/job/162196518236
+[2026-12-29T02:27:52.423Z] [INFO] [VERBOSE] /merge:   - Test (Node.js 24 on ubuntu-26.04): queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923306/job/162194413572
+[2026-12-29T02:27:52.423Z] [VERBOSE] [2026-12-29T02:27:52.423Z] [VERBOSE] /merge:   - Test (Node.js 24 on ubuntu-26.04): queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923306/job/162194413572
+[2026-12-29T02:27:52.424Z] [INFO] [VERBOSE] /merge:   - Test (Node.js 22.0.0 on ubuntu-26.04): queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923306/job/162194413527
+[2026-12-29T02:27:52.424Z] [VERBOSE] [2026-12-29T02:27:52.424Z] [VERBOSE] /merge:   - Test (Node.js 22.0.0 on ubuntu-26.04): queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923306/job/162194413527
+[2026-12-29T02:27:52.424Z] [INFO] [VERBOSE] /merge:   - Test (Node.js 26 on ubuntu-26.04): queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923306/job/162194413368
+[2026-12-29T02:27:52.425Z] [VERBOSE] [2026-12-29T02:27:52.425Z] [VERBOSE] /merge:   - Test (Node.js 26 on ubuntu-26.04): queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923306/job/162194413368
+[2026-12-29T02:27:52.425Z] [INFO] [VERBOSE] /merge:   - Packed install (Node.js 26, engine-strict): queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923306/job/162194413365
+[2026-12-29T02:27:52.425Z] [VERBOSE] [2026-12-29T02:27:52.425Z] [VERBOSE] /merge:   - Packed install (Node.js 26, engine-strict): queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923306/job/162194413365
+[2026-12-29T02:27:52.426Z] [INFO] [VERBOSE] /merge:   - Packed install (Node.js 22.0.0, engine-strict): queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923306/job/162194413364
+[2026-12-29T02:27:52.426Z] [VERBOSE] [2026-12-29T02:27:52.426Z] [VERBOSE] /merge:   - Packed install (Node.js 22.0.0, engine-strict): queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923306/job/162194413364
+[2026-12-29T02:27:52.426Z] [INFO] [VERBOSE] /merge:   - Test (.NET on ubuntu-26.04): queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923322/job/162194230153
+[2026-12-29T02:27:52.427Z] [VERBOSE] [2026-12-29T02:27:52.427Z] [VERBOSE] /merge:   - Test (.NET on ubuntu-26.04): queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923322/job/162194230153
+[2026-12-29T02:27:52.427Z] [INFO] [VERBOSE] /merge:   - Audit npm lock: queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923316/job/162193316213
+[2026-12-29T02:27:52.428Z] [VERBOSE] [2026-12-29T02:27:52.428Z] [VERBOSE] /merge:   - Audit npm lock: queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923316/job/162193316213
+[2026-12-29T02:27:52.428Z] [INFO] [VERBOSE] /merge:   - Audit Python dependencies: queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923316/job/162193316163
+[2026-12-29T02:27:52.428Z] [VERBOSE] [2026-12-29T02:27:52.428Z] [VERBOSE] /merge:   - Audit Python dependencies: queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923316/job/162193316163
+[2026-12-29T02:27:52.465Z] [INFO] [VERBOSE] /merge:   - Scan for Committed Secrets: queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923316/job/162193316103
+[2026-12-29T02:27:52.465Z] [VERBOSE] [2026-12-29T02:27:52.465Z] [VERBOSE] /merge:   - Scan for Committed Secrets: queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923316/job/162193316103
+[2026-12-29T02:27:52.466Z] [INFO] [VERBOSE] /merge:   - Audit Cargo lock: queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923316/job/162193316003
+[2026-12-29T02:27:52.466Z] [VERBOSE] [2026-12-29T02:27:52.466Z] [VERBOSE] /merge:   - Audit Cargo lock: queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923316/job/162193316003
+[2026-12-29T02:27:52.467Z] [INFO] [VERBOSE] /merge:   - CodeQL (javascript-typescript): queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923316/job/162193315851
+[2026-12-29T02:27:52.468Z] [VERBOSE] [2026-12-29T02:27:52.467Z] [VERBOSE] /merge:   - CodeQL (javascript-typescript): queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923316/job/162193315851
+[2026-12-29T02:27:55.324Z] [VERBOSE] [VERBOSE] /merge: PR #121 mergeable: true, state: UNSTABLE, isDraft: false
+[2026-12-29T02:27:55.327Z] [STDOUT] [HIVE-MIND SOLVE] {"phase":"watch","check":3,"blocker":"ci_pending","blockerLabel":"CI","detail":"CI/CD checks are still running or queued","since":"2026-12-29T02:19:28.933Z","deadline":"2026-12-30T02:19:28.933Z","at":"2026-12-29T02:27:55.326Z"}
+[2026-12-29T02:28:42.315Z] [INFO]   ⏳ Waiting for CI:         CI/CD checks are still running or queued
+[2026-12-29T02:28:42.317Z] [INFO]                            Test (Node.js 26 on macos-26-intel) [in_progress] — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923306/job/162194413534
+[2026-12-29T02:28:42.318Z] [INFO]                            Lint and Format Check [in_progress] — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923322/job/162194230138
+[2026-12-29T02:28:42.319Z] [INFO]                            Pipeline Status [queued] — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923311/job/162197404893
+[2026-12-29T02:28:42.321Z] [INFO]                            Pipeline Status [queued] — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923314/job/162197349923
+[2026-12-29T02:28:42.322Z] [INFO]                            Pipeline Status [queued] — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923348/job/162196848519
+[2026-12-29T02:28:42.323Z] [INFO]                            Test (Rust on macos-26-intel) [queued] — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923412/job/162196518242
+[2026-12-29T02:28:42.324Z] [INFO]                            Test (Rust on ubuntu-26.04) [queued] — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923412/job/162196518236
+[2026-12-29T02:28:42.326Z] [INFO]                            Test (Node.js 24 on ubuntu-26.04) [queued] — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923306/job/162194413572
+[2026-12-29T02:28:42.327Z] [INFO]                            Test (Node.js 22.0.0 on ubuntu-26.04) [queued] — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923306/job/162194413527
+[2026-12-29T02:28:42.329Z] [INFO]                            Test (Node.js 26 on ubuntu-26.04) [queued] — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923306/job/162194413368
+[2026-12-29T02:28:42.330Z] [INFO]                            Packed install (Node.js 26, engine-strict) [queued] — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923306/job/162194413365
+[2026-12-29T02:28:42.338Z] [INFO]                            Packed install (Node.js 22.0.0, engine-strict) [queued] — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923306/job/162194413364
+[2026-12-29T02:28:42.339Z] [INFO]                            Test (.NET on ubuntu-26.04) [queued] — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923322/job/162194230153
+[2026-12-29T02:28:42.340Z] [INFO]                            Audit npm lock [queued] — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923316/job/162193316213
+[2026-12-29T02:28:42.340Z] [INFO]                            Audit Python dependencies [queued] — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923316/job/162193316163
+[2026-12-29T02:28:42.341Z] [INFO]                            Scan for Committed Secrets [queued] — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923316/job/162193316103
+[2026-12-29T02:28:42.341Z] [INFO]                            Audit Cargo lock [queued] — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923316/job/162193316003
+[2026-12-29T02:28:42.342Z] [INFO]                            CodeQL (javascript-typescript) [queued] — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923316/job/162193315851
+[2026-12-29T02:28:42.343Z] [INFO]   ⏱️ Next check in:          120 seconds...
+[2026-12-29T02:28:42.343Z] [INFO] 
+[2026-12-29T02:30:42.422Z] [STDOUT] [HIVE-MIND SOLVE] {"phase":"watch","check":4,"blocker":"checking","blockerLabel":"the next GitHub check","detail":null,"since":"2026-12-29T02:19:28.933Z","deadline":"2026-12-30T02:19:28.933Z","at":"2026-12-29T02:30:42.394Z"}
+[2026-12-29T02:30:53.214Z] [INFO] 🔍 Check #4:                 2026-12-29T02:30:42.391Z
+[2026-12-29T02:30:59.592Z] [VERBOSE] [VERBOSE] /merge: PR #121 detailed CI status: pending
+[2026-12-29T02:30:59.619Z] [VERBOSE] [VERBOSE] /merge:   Total: 83, Passed: 80, Failed: 0, Approval required: 0, Cancelled: 0, Stale: 0, Pending: 1, Queued: 2
+[2026-12-29T02:30:59.623Z] [INFO] [VERBOSE] /merge: 3 check-run(s) still running/queued on PR #121 HEAD https://github.com/link-foundation/lino-objects-codec/pull/121/commits/5cfc8567fd9030526fdabdfd91e13f7e99461746:
+[2026-12-29T02:30:59.624Z] [VERBOSE] [2026-12-29T02:30:59.624Z] [VERBOSE] /merge: 3 check-run(s) still running/queued on PR #121 HEAD https://github.com/link-foundation/lino-objects-codec/pull/121/commits/5cfc8567fd9030526fdabdfd91e13f7e99461746:
+[2026-12-29T02:30:59.625Z] [INFO] [VERBOSE] /merge:   - Audit Cargo lock: in_progress (currently executing) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923316/job/162193316003
+[2026-12-29T02:30:59.625Z] [VERBOSE] [2026-12-29T02:30:59.625Z] [VERBOSE] /merge:   - Audit Cargo lock: in_progress (currently executing) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923316/job/162193316003
+[2026-12-29T02:30:59.626Z] [INFO] [VERBOSE] /merge:   - Build Package: queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923412/job/162199034472
+[2026-12-29T02:30:59.627Z] [VERBOSE] [2026-12-29T02:30:59.626Z] [VERBOSE] /merge:   - Build Package: queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923412/job/162199034472
+[2026-12-29T02:30:59.627Z] [INFO] [VERBOSE] /merge:   - Pipeline Status: queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923306/job/162198996036
+[2026-12-29T02:30:59.628Z] [VERBOSE] [2026-12-29T02:30:59.627Z] [VERBOSE] /merge:   - Pipeline Status: queued (waiting for a runner) — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923306/job/162198996036
+[2026-12-29T02:31:01.236Z] [VERBOSE] [VERBOSE] /merge: PR #121 mergeable: true, state: UNSTABLE, isDraft: false
+[2026-12-29T02:31:01.240Z] [STDOUT] [HIVE-MIND SOLVE] {"phase":"watch","check":4,"blocker":"ci_pending","blockerLabel":"CI","detail":"CI/CD checks are still running or queued","since":"2026-12-29T02:19:28.933Z","deadline":"2026-12-30T02:19:28.933Z","at":"2026-12-29T02:31:01.239Z"}
+[2026-12-29T02:32:14.976Z] [STDERR] [VERBOSE] $gh (gh pr diff) attempt=1 unexpected EOF
+[2026-12-29T02:32:14.983Z] [STDERR] ⚠️ $gh (gh pr diff): transient network error (attempt 1, network budget 86346s left), retrying in 2s... [transient=yes category=network pattern="unexpected eof"]
+[2026-12-29T02:32:51.600Z] [INFO]   ⏳ Waiting for CI:         CI/CD checks are still running or queued
+[2026-12-29T02:32:51.601Z] [INFO]                            Audit Cargo lock [in_progress] — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923316/job/162193316003
+[2026-12-29T02:32:51.603Z] [INFO]                            Build Package [queued] — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923412/job/162199034472
+[2026-12-29T02:32:51.604Z] [INFO]                            Pipeline Status [queued] — https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923306/job/162198996036
+[2026-12-29T02:32:51.606Z] [INFO]   ⏱️ Next check in:          120 seconds...
+[2026-12-29T02:32:51.607Z] [INFO] 
+[2026-12-29T02:34:51.690Z] [STDOUT] [HIVE-MIND SOLVE] {"phase":"watch","check":5,"blocker":"checking","blockerLabel":"the next GitHub check","detail":null,"since":"2026-12-29T02:19:28.933Z","deadline":"2026-12-30T02:19:28.933Z","at":"2026-12-29T02:34:51.667Z"}
+[2026-12-29T02:35:00.864Z] [INFO] 🔍 Check #5:                 2026-12-29T02:34:51.666Z
+[2026-12-29T02:35:07.520Z] [VERBOSE] [VERBOSE] /merge: PR #121 detailed CI status: success
+[2026-12-29T02:35:07.538Z] [VERBOSE] [VERBOSE] /merge:   Total: 88, Passed: 88, Failed: 0, Approval required: 0, Cancelled: 0, Stale: 0, Pending: 0, Queued: 0
+[2026-12-29T02:35:09.546Z] [VERBOSE] [VERBOSE] /merge: Found 10 workflow run(s) for https://github.com/link-foundation/lino-objects-codec/commit/5cfc8567fd9030526fdabdfd91e13f7e99461746
+[2026-12-29T02:35:09.548Z] [VERBOSE] [VERBOSE] /merge:   - Shared CI Scripts [completed/success]: https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923336
+[2026-12-29T02:35:09.551Z] [VERBOSE] [VERBOSE] /merge:   - Broken Link Checker [completed/success]: https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923343
+[2026-12-29T02:35:09.552Z] [VERBOSE] [VERBOSE] /merge:   - Workflows [completed/success]: https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923399
+[2026-12-29T02:35:09.553Z] [VERBOSE] [VERBOSE] /merge:   - Python CI/CD [completed/success]: https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923348
+[2026-12-29T02:35:09.555Z] [VERBOSE] [VERBOSE] /merge:   - Cross-Language Parity [completed/success]: https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923314
+[2026-12-29T02:35:09.555Z] [VERBOSE] [VERBOSE] /merge:   - Dependency Freshness [completed/success]: https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923311
+[2026-12-29T02:35:09.556Z] [VERBOSE] [VERBOSE] /merge:   - C# CI/CD [completed/success]: https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923322
+[2026-12-29T02:35:09.557Z] [VERBOSE] [VERBOSE] /merge:   - JavaScript CI/CD [completed/success]: https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923306
+[2026-12-29T02:35:09.558Z] [VERBOSE] [VERBOSE] /merge:   - Rust CI/CD [completed/success]: https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923412
+[2026-12-29T02:35:09.558Z] [VERBOSE] [VERBOSE] /merge:   - Security [completed/success]: https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923316
+[2026-12-29T02:35:12.828Z] [VERBOSE] [VERBOSE] /merge: PR #121 mergeable: true, state: CLEAN, isDraft: false
+[2026-12-29T02:35:12.831Z] [STDOUT] [HIVE-MIND SOLVE] {"phase":"watch","check":5,"blocker":"none","blockerLabel":"nothing (no merge blockers)","detail":null,"since":"2026-12-29T02:19:28.933Z","deadline":"2026-12-30T02:19:28.933Z","at":"2026-12-29T02:35:12.830Z"}
+[2026-12-29T02:36:12.297Z] [INFO]   🔍 Multi-mechanism CI consensus check: Waiting 10s then verifying...
+[2026-12-29T02:36:31.756Z] [VERBOSE] [VERBOSE] /merge: PR #121 detailed CI status: success
+[2026-12-29T02:36:31.779Z] [VERBOSE] [VERBOSE] /merge:   Total: 88, Passed: 88, Failed: 0, Approval required: 0, Cancelled: 0, Stale: 0, Pending: 0, Queued: 0
+[2026-12-29T02:36:33.947Z] [VERBOSE] [VERBOSE] /merge: Found 10 workflow run(s) for https://github.com/link-foundation/lino-objects-codec/commit/5cfc8567fd9030526fdabdfd91e13f7e99461746
+[2026-12-29T02:36:33.949Z] [VERBOSE] [VERBOSE] /merge:   - Shared CI Scripts [completed/success]: https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923336
+[2026-12-29T02:36:33.950Z] [VERBOSE] [VERBOSE] /merge:   - Broken Link Checker [completed/success]: https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923343
+[2026-12-29T02:36:33.951Z] [VERBOSE] [VERBOSE] /merge:   - Workflows [completed/success]: https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923399
+[2026-12-29T02:36:33.952Z] [VERBOSE] [VERBOSE] /merge:   - Python CI/CD [completed/success]: https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923348
+[2026-12-29T02:36:33.953Z] [VERBOSE] [VERBOSE] /merge:   - Cross-Language Parity [completed/success]: https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923314
+[2026-12-29T02:36:33.953Z] [VERBOSE] [VERBOSE] /merge:   - Dependency Freshness [completed/success]: https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923311
+[2026-12-29T02:36:33.954Z] [VERBOSE] [VERBOSE] /merge:   - C# CI/CD [completed/success]: https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923322
+[2026-12-29T02:36:33.955Z] [VERBOSE] [VERBOSE] /merge:   - JavaScript CI/CD [completed/success]: https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923306
+[2026-12-29T02:36:33.955Z] [VERBOSE] [VERBOSE] /merge:   - Rust CI/CD [completed/success]: https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923412
+[2026-12-29T02:36:33.956Z] [VERBOSE] [VERBOSE] /merge:   - Security [completed/success]: https://github.com/link-foundation/lino-objects-codec/actions/runs/52431923316
+[2026-12-29T02:36:33.961Z] [VERBOSE] [VERBOSE] consensus: CheckRuns=true(success), WorkflowRuns=true(10), AllCommits=skip, RepoActions=skip → AGREE
+[2026-12-29T02:36:33.962Z] [INFO]   ✅ All CI mechanisms agree: CheckRuns=success, WorkflowRuns=complete(10), RepoActions=skipped
+[2026-12-29T02:36:33.963Z] [INFO] ✅ PR IS MERGEABLE!          
+[2026-12-29T02:36:37.880Z] [INFO] 🔗 Ensuring PR #121 links issue #120 before merging...
+[2026-12-29T02:37:02.500Z] [INFO] Issue links verified for 1 issue(s) on PR #121
+[2026-12-29T02:37:02.504Z] [INFO] Requirements report check skipped: it is experimental and off by default (--requirements-report or HIVE_MIND_REQUIREMENTS_REPORT=true enables it)
+[2026-12-29T02:37:02.509Z] [INFO] 🔀 Auto-merging PR...        
+[2026-12-29T02:37:14.761Z] [STDOUT] Issue links verified for 1 issue(s) on PR #121
+[2026-12-29T02:37:14.763Z] [STDOUT] Requirements report check skipped: it is experimental and off by default (--requirements-report or HIVE_MIND_REQUIREMENTS_REPORT=true enables it)
+[2026-12-29T02:37:29.442Z] [STDOUT] 🔒 Closed by GitHub: link-foundation/lino-objects-codec#120
+[2026-12-29T02:37:29.443Z] [VERBOSE] [VERBOSE] /merge: Successfully merged PR #121
+[2026-12-29T02:37:29.446Z] [INFO] 🎉 PR MERGED SUCCESSFULLY!   
+[2026-12-29T02:37:29.450Z] [INFO]    Pull request:           #121 has been auto-merged
+[2026-12-29T02:37:29.452Z] [INFO]    Linked issues:          🔒 Closed by GitHub: link-foundation/lino-objects-codec#120
+[2026-12-29T02:37:31.806Z] [STDOUT] [HIVE-MIND SOLVE] {"phase":"finished","decision":"success","reason":"auto-merged","check":5,"since":"2026-12-29T02:19:28.933Z","at":"2026-12-29T02:37:31.805Z"}
+[2026-12-29T02:37:31.811Z] [INFO] 
+[2026-12-29T02:37:31.811Z] [INFO] 📁 Keeping directory (auto-cleanup is off by default for public repositories): /tmp/gh-issue-solver-1798507134659
+[2026-12-29T02:37:31.868Z] [INFO] 
+[2026-12-29T02:37:31.868Z] [INFO] 📁 Complete log file: /home/box/solve-2026-12-29T01-18-08-213Z.log
+[2026-12-29T02:37:31.869Z] [INFO] 
+[2026-12-29T02:37:31.869Z] [INFO] 🔍 Active Node.js handles at exit (2 handles, 1 requests):
+[2026-12-29T02:37:31.870Z] [INFO]    Handle: Socket (fd=2)
+[2026-12-29T02:37:31.870Z] [INFO]    Handle: Socket (fd=1)
+[2026-12-29T02:37:31.871Z] [INFO]    Request: FSReqPromise
+[2026-12-29T02:37:31.874Z] [INFO] 📈 Resource usage (solve exit 0):
+[2026-12-29T02:37:31.874Z] [INFO]    CPU load: 0.22 0.39 0.55 (12 CPUs)
+[2026-12-29T02:37:31.874Z] [INFO]    Memory: 3.6 GB available / 7.7 GB total (4.1 GB used)
+[2026-12-29T02:37:31.874Z] [INFO]    Process RSS: 233 MB, V8 heap: 68 MB used of 1.0 GB limit (6.5%)
+[2026-12-29T02:37:31.874Z] [INFO]    Disk (/): 364.9 GB available / 452.1 GB total (14.2% used)
+[2026-12-29T02:37:31.874Z] [INFO]    Container memory (cgroup v2): 461 MB used of 1.9 GB limit, peak 1.1 GB; processes killed by the OOM killer so far: 0
+[2026-12-29T02:37:31.874Z] [INFO] 📈 [RESOURCES] phase=solve_exit ts=2026-12-29T02%3A37%3A31.872Z load1=0.22 load5=0.39 load15=0.55 cpuCount=12 memTotalBytes=8319238144 memAvailableBytes=3880652800 memUsedBytes=4438585344 processRssBytes=243875840 processHeapUsedBytes=70817928 processHeapTotalBytes=73838592 processExternalBytes=6175126 processHeapLimitBytes=1090256896 processHeapUsedPercent=6.4955267203372955 diskPath=%2F diskTotalBytes=485473984512 diskAvailableBytes=391843704832 diskUsedBytes=68894322688 diskUsedPercent=14.191146155288381 mem=3.6%20GB%20available%20%2F%207.7%20GB%20total heap=68%20MB%20used%20of%201.0%20GB%20limit%20(6.5%25) disk=364.9%20GB%20available%20%2F%20452.1%20GB%20total cgroupVersion=2 cgroupMemLimitBytes=2079809536 cgroupMemCurrentBytes=483377152 cgroupMemPeakBytes=1162412032 cgroupOomEvents=0 cgroupOomKills=0
+[2026-12-29T02:37:31.876Z] [INFO] 
+[2026-12-29T02:37:31.876Z] [INFO] ✅ Process completed
+[2026-12-29T02:37:31.877Z] [INFO] 📁 Full log file: /home/box/solve-2026-12-29T01-18-08-213Z.log
+[2026-12-29T02:37:31.878Z] [INFO] 🔍 Development log finalize: issue #120, PR #121, branch issue-120-76e5a695186e, session 01a2bf63-236f-7181-901d-50a775c40f02, log slice from byte 0
