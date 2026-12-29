@@ -1,5 +1,11 @@
 # lino-objects-codec
 
+## 1.3.5
+
+### Patch Changes
+
+- fcf34a4: Run package checks on lockfile changes and reject skipped required checks.
+
 ## 1.3.4
 
 ### Patch Changes
