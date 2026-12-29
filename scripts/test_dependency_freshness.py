@@ -100,6 +100,13 @@ class DependencyFreshnessTests(unittest.TestCase):
         self.assertTrue(any(d.name == "setuptools" for d in deps))
         self.assertTrue(any(d.name == "xunit.v3" for d in deps))
         self.assertTrue(any(d.name == "eslint" for d in deps))
+        self.assertTrue(
+            any(
+                d.name == "actions/download-artifact"
+                and d.manifest == ".github/actions/download-artifact/action.yml"
+                for d in deps
+            )
+        )
 
     def test_root_tools_experiments_hooks_and_toolchains_are_checked(self):
         deps = declarations(ROOT)
