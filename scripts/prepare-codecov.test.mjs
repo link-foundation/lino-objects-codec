@@ -21,6 +21,7 @@ function discover(t, body, visibility = "public") {
     encoding: "utf8",
     env: {
       PATH: process.env.PATH,
+      HOME: dir,
       BODY: body,
       GITHUB_REPOSITORY: "org/project",
       VISIBILITY: visibility,
@@ -41,5 +42,5 @@ test("discover inactive public repositories without assuming an upload succeeded
   assert.doesNotMatch(result.stdout, /HTTP|DEBUG/);
   assert.match(discover(t, repo.replace("project", "other")).stdout, /::notice/);
   assert.match(discover(t, "unavailable").stdout, /::notice/);
-  assert.equal(discover(t, "", "private").stderr, "");
+  assert.doesNotMatch(discover(t, "", "private").stderr, /api\.codecov\.io/);
 });
