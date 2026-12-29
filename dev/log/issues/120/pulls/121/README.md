@@ -68,3 +68,7 @@ GITHUB_REPOSITORY=link-foundation/lino-objects-codec node scripts/check-dependab
 ```
 
 Run the last three commands independently with authenticated gh access where needed. They deliberately return failure while the documented external conditions persist.
+
+## Freshness change during verification
+
+All 21 runs on 3da4c44 (synchronization, description edit and ready-for-review) passed. At 01:50:32 UTC the [crates.io index](https://index.crates.io/bi/tf/bitflags) added bitflags 2.13.3. The next [freshness run](https://github.com/link-foundation/lino-objects-codec/actions/runs/52428459112) on 9bca223 resolved it at 01:54:21. Lines 911–928 show the one changed lock and its checksum, and lines 1205–06 show failure propagation. This was a real compatible update. Only rust/Cargo.lock contained bitflags. Run `cargo update --manifest-path rust/Cargo.toml -p bitflags --precise 2.13.3` and check `cargo update --manifest-path rust/Cargo.toml --dry-run`. The checksum matched bitflags.json and Cargo resolved zero further changes (cargo-update.log.gz). The regression gate remains enabled.
