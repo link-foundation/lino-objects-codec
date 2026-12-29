@@ -23,7 +23,7 @@ function fixture() {
       name,
       severity: name === "tar" ? "high" : "moderate",
       nodes: [path],
-      via: [...advisories].map((url) => ({ name, url })),
+      via: [...advisories].map((url) => ({ name, url, severity: name === "tar" ? "high" : "moderate" })),
     };
   }
   vulnerabilities.npm = {
@@ -123,6 +123,9 @@ test("new advisories, severities, bundle versions and nonbundled copies fail clo
     },
     ({ report }) => {
       report.vulnerabilities.tar.severity = "critical";
+    },
+    ({ report }) => {
+      report.vulnerabilities.tar.via[0].severity = "critical";
     },
     ({ report }) => {
       report.vulnerabilities.tar.via.pop();

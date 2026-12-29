@@ -153,7 +153,8 @@ export function isKnownNpmBundleReport(report, lock) {
       if (typeof via === "string") {
         if (!Object.hasOwn(report.vulnerabilities, via)) return false;
       } else {
-        if (!via || !BUNDLED.get(via.name)?.advisories.has(via.url))
+        if (!via || !DEFERRABLE_SEVERITIES.has(via.severity) ||
+            !BUNDLED.get(via.name)?.advisories.has(via.url))
           return false;
         const expected = `node_modules/npm/node_modules/${via.name}`;
         if (!finding.nodes.every((path) => path === expected)) return false;
