@@ -79,7 +79,22 @@ enabled=false
 [ "$state" = enabled ] && { echo "The dependency graph is enabled."; exit 0; }
 
 
-if [ "$state" = disabled ]; then
+if [ "$state" = denied ]; then
+  message="GitHub refused the dependency comparison for $REPO (HTTP 403). \
+An administrator must verify Dependency graph under Settings > Advanced Security ($SETTINGS), \
+allow repository contents read access for Actions and rerun Security. \
+Set the DEPENDENCY_GRAPH_DEBUG Actions variable to 1 for compare and SBOM diagnostics."
+  if [ "${DEPENDENCY_GRAPH_DEBUG:-0}" = 1 ]; then
+    # A readable SBOM distinguishes a working graph from a compare-only
+    # access issue. Never log the package list or a raw error body.
+    if count=$(gh api "repos/$REPO/dependency-graph/sbom" --jq '.sbom.packages | length' 2>&1) && [[ $count =~ ^[0-9]+$ ]]; then
+      debug "SBOM readable, $count packages"
+    else
+      http=$(grep -Eo 'HTTP [0-9]{3}' <<< "$count" | tail -1 || true)
+      debug "SBOM unavailable, ${http:-no HTTP error code}"
+    fi
+  fi
+elif [ "$state" = disabled ]; then
   message="The dependency graph of $REPO is disabled, so dependency review cannot run. \
 A repository administrator has to enable \"Dependency graph\" at $SETTINGS."
 else
