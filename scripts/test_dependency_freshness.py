@@ -127,6 +127,19 @@ class DependencyFreshnessTests(unittest.TestCase):
             <= {d.name for d in deps if d.ecosystem == "toolchain"}
         )
 
+    def test_release_overrides_and_hook_packages_are_checked(self):
+        declarations_by_file = {
+            (d.manifest, d.ecosystem, d.name): d.version for d in declarations(ROOT)
+        }
+        # These exact pins can drift independently of the dev dependencies.
+        for path, ecosystem, names in [
+            ("package.json", "npm", ["@peggyjs/from-mem", "source-map-generator"]),
+            ("python/.pre-commit-config.yaml", "pypi", ["pytest", "links-notation"]),
+        ]:
+            for name in names:
+                with self.subTest(name=name):
+                    self.assertTrue(declarations_by_file.get((path, ecosystem, name)))
+
     def test_dev_engines_are_the_toolchain_and_engines_is_the_consumer_floor(self):
         # Issues #97 and #98: the published `engines` range is an intentionally
         # old consumer floor, so only `devEngines` is held to the latest release.
