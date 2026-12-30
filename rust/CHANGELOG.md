@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.8] - 2026-12-30
+
+### Changed
+
+- Update serde_json to 1.0.158 and refresh the Rust and experiment lockfiles.
+
 ## [1.1.7] - 2026-12-29
 
 ### Fixed
