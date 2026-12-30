@@ -240,3 +240,14 @@ test("the December tar findings qualify only at their reviewed severity", () => 
   driveRoot.severity = "moderate";
   assert.equal(isKnownNpmBundleReport(report, lock), false);
 });
+
+test("the reviewed glob advisory must be present on the bundled glob copy", () => {
+  const { report, lock } = fixture();
+  const { via } = report.vulnerabilities.glob;
+  const index = via.findIndex(({ url }) => url.endsWith("/GHSA-ph72-6qx5-m2gq"));
+  assert.equal(via[index]?.severity, "moderate");
+  const [finding] = via.splice(index, 1);
+  assert.equal(isKnownNpmBundleReport(report, lock), false);
+  report.vulnerabilities.minimatch.via.push(finding);
+  assert.equal(isKnownNpmBundleReport(report, lock), false);
+});

@@ -43,6 +43,7 @@ export const BUNDLED = new Map([
       advisories: new Map([
         [advisory("GHSA-3g3m-2fjr-6pw4"), "moderate"],
         [advisory("GHSA-qxr8-q827-836c"), "moderate"],
+        [advisory("GHSA-ph72-6qx5-m2gq"), "moderate"],
       ]),
     },
   ],
