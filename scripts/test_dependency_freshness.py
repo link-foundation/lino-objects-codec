@@ -127,20 +127,7 @@ class DependencyFreshnessTests(unittest.TestCase):
             <= {d.name for d in deps if d.ecosystem == "toolchain"}
         )
 
-    def test_release_overrides_and_hook_packages_are_checked(self):
-        declarations_by_file = {
-            (d.manifest, d.ecosystem, d.name): d.version for d in declarations(ROOT)
-        }
-        # These exact pins can drift independently of the dev dependencies.
-        for path, ecosystem, names in [
-            ("package.json", "npm", ["@peggyjs/from-mem", "source-map-generator"]),
-            ("python/.pre-commit-config.yaml", "pypi", ["pytest", "links-notation"]),
-        ]:
-            for name in names:
-                with self.subTest(name=name):
-                    self.assertTrue(declarations_by_file.get((path, ecosystem, name)))
-
-    def test_dev_engines_are_the_toolchain_and_engines_is_the_consumer_floor(self):
+    def test_overrides_and_isolated_hooks_are_checked_alongside_dev_engines(self):
         # Issues #97 and #98: the published `engines` range is an intentionally
         # old consumer floor, so only `devEngines` is held to the latest release.
         with TemporaryDirectory() as directory:
@@ -160,10 +147,27 @@ class DependencyFreshnessTests(unittest.TestCase):
                 '"runtime": {"name": "node", "version": ">=26.14.0"}, '
                 '"packageManager": [{"name": "npm", "version": ">=12.2.3"}]}}'
             )
-            deps = [d for d in declarations(root) if d.manifest == "js/package.json"]
-            self.assertEqual(
-                [(d.ecosystem, d.name, d.version) for d in deps],
-                [("toolchain", "node", "26.14.0"), ("npm", "npm", "12.2.3")],
+            (root / "package.json").write_text(
+                '{"overrides": {"@scope/tool": "4.0.2", "helper": "2.0.8"}}'
+            )
+            (root / "python/.pre-commit-config.yaml").write_text(
+                "additional_dependencies: [pytest==9.2.0, links-notation==0.36.0]\n"
+            )
+            files = {"package.json", "js/package.json", "python/.pre-commit-config.yaml"}
+            self.assertCountEqual(
+                [
+                    (d.ecosystem, d.name, d.version)
+                    for d in declarations(root)
+                    if d.manifest in files
+                ],
+                [
+                    ("npm", "@scope/tool", "4.0.2"),
+                    ("npm", "helper", "2.0.8"),
+                    ("toolchain", "node", "26.14.0"),
+                    ("npm", "npm", "12.2.3"),
+                    ("pypi", "pytest", "9.2.0"),
+                    ("pypi", "links-notation", "0.36.0"),
+                ],
             )
 
     def test_published_engines_floor_is_not_a_freshness_target(self):
