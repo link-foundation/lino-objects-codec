@@ -20,10 +20,10 @@ import check_dependency_freshness as freshness  # noqa: E402
 OUT = ROOT / "dev/log/issues/86/pulls/87/research"
 
 
-def collect():
-    rows = [asdict(dep) for dep in freshness.declarations()]
+def collect_dependencies(root):
+    rows = [asdict(dep) for dep in freshness.declarations(root)]
     for relative in ["package-lock.json", "js/package-lock.json"]:
-        lock = json.loads((ROOT / relative).read_text())
+        lock = json.loads((root / relative).read_text())
         for path, info in lock["packages"].items():
             if path and "version" in info:
                 rows.append(
@@ -36,7 +36,7 @@ def collect():
                 )
     for name, version in re.findall(
         r"^([\w.-]+)==([^ \\]+)",
-        (ROOT / "python/requirements-dev.lock").read_text(),
+        (root / "python/requirements-dev.lock").read_text(),
         re.M,
     ):
         rows.append(
@@ -47,7 +47,7 @@ def collect():
                 "manifest": "python/requirements-dev.lock",
             }
         )
-    for path in sorted(ROOT.glob("**/Cargo.lock")):
+    for path in sorted(root.glob("**/Cargo.lock")):
         if "target" in path.parts:
             continue
         for info in tomllib.loads(path.read_text())["package"]:
@@ -57,9 +57,28 @@ def collect():
                         "ecosystem": "cargo",
                         "name": info["name"],
                         "version": info["version"],
-                        "manifest": str(path.relative_to(ROOT)),
+                        "manifest": str(path.relative_to(root)),
                     }
                 )
+    for path in root.glob("**/packages.lock.json"):
+        if "obj" in path.parts:
+            continue
+        for framework in json.loads(path.read_text())["dependencies"].values():
+            for name, info in framework.items():
+                if "resolved" in info:
+                    rows.append(
+                        {
+                            "ecosystem": "nuget",
+                            "name": name,
+                            "version": info["resolved"],
+                            "manifest": str(path.relative_to(root)),
+                        }
+                    )
+    return rows
+
+
+def collect():
+    rows = collect_dependencies(ROOT)
     # Installed update/bootstrap tools that have no lockfile entry of their own.
     for ecosystem, name, version in [
         ("pypi", "pip", "26.3"),
@@ -74,20 +93,6 @@ def collect():
                 "manifest": "workflow/update tools",
             }
         )
-    for path in ROOT.glob("**/packages.lock.json"):
-        if "obj" in path.parts:
-            continue
-        for framework in json.loads(path.read_text())["dependencies"].values():
-            for name, info in framework.items():
-                if "resolved" in info:
-                    rows.append(
-                        {
-                            "ecosystem": "nuget",
-                            "name": name,
-                            "version": info["resolved"],
-                            "manifest": str(path.relative_to(ROOT)),
-                        }
-                    )
     for line in (ROOT / "python/.pre-commit-config.yaml").read_text().splitlines():
         if "repo:" in line:
             repo = line.split("github.com/", 1)[-1].strip()
