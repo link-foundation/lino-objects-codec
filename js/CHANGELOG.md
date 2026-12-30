@@ -1,5 +1,11 @@
 # lino-objects-codec
 
+## 1.3.6
+
+### Patch Changes
+
+- 1dd5a23: Update the JavaScript development dependencies, including a security update for minimatch, and refresh the shared release tools.
+
 ## 1.3.5
 
 ### Patch Changes
