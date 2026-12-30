@@ -67,7 +67,8 @@
     "husky": "^9.1.7",
     "jscpd": "^5.5.0",
     "lint-staged": "^17.7.1",
-    "prettier": "^3.10.3"
+    "prettier": "^3.10.3",
+    "verkit": "^0.5.0"
   },
   "lint-staged": {
     "*.{js,mjs,cjs}": [

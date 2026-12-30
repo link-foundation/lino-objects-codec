@@ -160,6 +160,10 @@ def declarations(root: Path = ROOT) -> list[Dependency]:
         for section in ["dependencies", "devDependencies", "optionalDependencies"]:
             for name, spec in data.get(section, {}).items():
                 result.append(Dependency("npm", name, floor(spec), relative))
+        # Flat overrides also pin releases, even when every parent is current.
+        for name, spec in data.get("overrides", {}).items():
+            if isinstance(spec, str) and not spec.startswith("$"):
+                result.append(Dependency("npm", name, floor(spec), relative))
         # `devEngines` holds the contributor and release toolchain, which must
         # stay current. The published `engines` range is the consumer floor:
         # it is intentionally old and is tested on each line in js.yml instead
@@ -275,6 +279,13 @@ def declarations(root: Path = ROOT) -> list[Dependency]:
             match = re.search(r"repo: https://github.com/([\w.-]+/[\w.-]+)", line)
             if match:
                 repo = match[1]
+            # The mypy hook has its own isolated environment. Check its
+            # inline pins separately from both the hook tag and pyproject.
+            if line.strip().startswith("additional_dependencies:"):
+                for name, version in re.findall(r"([\w.-]+)==([\d.]+)", line):
+                    result.append(
+                        Dependency("pypi", name, version, str(path.relative_to(root)))
+                    )
             match = re.search(r"rev: v?([\d.]+)", line)
             if match and repo:
                 result.append(

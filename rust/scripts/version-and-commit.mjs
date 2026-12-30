@@ -14,6 +14,7 @@
 import { readFileSync, writeFileSync, appendFileSync, readdirSync, unlinkSync } from 'fs';
 import { join } from 'path';
 
+import { increment as bumpVersion } from 'verkit';
 import { makeConfig } from 'lino-arguments';
 
 // Parse CLI arguments using lino-arguments
@@ -51,31 +52,6 @@ function setOutput(key, value) {
   const outputFile = process.env.GITHUB_OUTPUT;
   if (outputFile) {
     appendFileSync(outputFile, `${key}=${value}\n`);
-  }
-}
-
-/**
- * Parse version string into components
- */
-function parseVersion(version) {
-  const [major, minor, patch] = version.split('.').map(Number);
-  return { major, minor, patch };
-}
-
-/**
- * Bump version based on type
- */
-function bumpVersion(version, type) {
-  const { major, minor, patch } = parseVersion(version);
-  switch (type) {
-    case 'major':
-      return `${major + 1}.0.0`;
-    case 'minor':
-      return `${major}.${minor + 1}.0`;
-    case 'patch':
-      return `${major}.${minor}.${patch + 1}`;
-    default:
-      throw new Error(`Invalid bump type: ${type}`);
   }
 }
 
