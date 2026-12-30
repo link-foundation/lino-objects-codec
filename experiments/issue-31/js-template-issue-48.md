@@ -14,7 +14,7 @@ https://docs.npmjs.com/trusted-publishers
 
 While fixing link-foundation/lino-objects-codec#31, the JavaScript release run showed the same setup path failing to upgrade npm on GitHub Actions:
 
-- Run: https://github.com/link-foundation/lino-objects-codec/actions/runs/25286485840
+- [Archived JavaScript release run 25286485840](../../docs/case-studies/issue-31/run-25286485840-js.json)
 - Log evidence: bundled npm 10.9.7 failed with `Cannot find module 'promise-retry'`, then setup printed `Updated npm version: 10.9.7` and continued to publish.
 - The publish later failed with npm E404/access/trusted-publisher symptoms.
 
