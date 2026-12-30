@@ -23,6 +23,7 @@
     <!-- Keep test infrastructure transitives current as well as the runners. -->
     <PackageReference Include="Microsoft.ApplicationInsights" Version="3.2.0" PrivateAssets="all" />
     <PackageReference Include="Microsoft.Bcl.AsyncInterfaces" Version="11.0.1" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="11.0.1" PrivateAssets="all" />
     <PackageReference Include="Microsoft.DiaSymReader" Version="3.0.1" PrivateAssets="all" />
     <PackageReference Include="Microsoft.Extensions.DependencyModel" Version="11.0.1" PrivateAssets="all" />
     <PackageReference Include="Microsoft.Testing.Extensions.Telemetry" Version="2.5.3" PrivateAssets="all" />
