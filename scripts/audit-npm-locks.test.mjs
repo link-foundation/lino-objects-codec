@@ -23,7 +23,7 @@ function fixture() {
       name,
       severity: name === "tar" ? "high" : "moderate",
       nodes: [path],
-      via: [...advisories].map((url) => ({ name, url, severity: name === "tar" ? "high" : "moderate" })),
+      via: [...advisories].map(([url, severity]) => ({ name, url, severity })),
     };
   }
   vulnerabilities.npm = {
@@ -228,4 +228,15 @@ test("an empty scan or inconsistent severity counts cannot certify a lockfile", 
     assert.equal(result.status, 1);
     assert.equal(result.calls, 2);
   }
+});
+
+test("the December tar findings qualify only at their reviewed severity", () => {
+  const { report, lock } = fixture();
+  const driveRoot = report.vulnerabilities.tar.via.find(
+    ({ url }) => url.endsWith("/GHSA-q375-c72j-q2hj"),
+  );
+  assert.equal(driveRoot?.severity, "low");
+  assert.equal(isKnownNpmBundleReport(report, lock), true);
+  driveRoot.severity = "moderate";
+  assert.equal(isKnownNpmBundleReport(report, lock), false);
 });
