@@ -1,3 +1,5 @@
+import { satisfies } from 'verkit';
+
 export function parseCratesVersionResponse({ status, body }) {
   if (status === 404) {
     return false;
@@ -205,14 +207,6 @@ export function compareDependencies(manifest, registry) {
   return problems;
 }
 
-function parseVersion(text) {
-  const match = text.trim().match(/^v?(\d+)(?:\.(\d+))?(?:\.(\d+))?/);
-  if (!match) {
-    throw new Error(`not a version: ${text}`);
-  }
-  return [Number(match[1]), Number(match[2] ?? 0), Number(match[3] ?? 0)];
-}
-
 /**
  * Whether a resolved version satisfies a caret requirement such as `^0.31.4`
  * (or the bare `0.31.4` cargo reads the same way). Only caret requirements
@@ -227,21 +221,7 @@ export function satisfiesCaret(version, req) {
   if (!normalized.startsWith('^')) {
     throw new Error(`unsupported version requirement: ${req}`);
   }
-  const floor = parseVersion(normalized.slice(1));
-  const actual = parseVersion(version);
-  // The leftmost non-zero component of the floor must match exactly.
-  const fixed = floor[0] !== 0 ? 1 : floor[1] !== 0 ? 2 : 3;
-  for (let i = 0; i < fixed; i += 1) {
-    if (actual[i] !== floor[i]) {
-      return false;
-    }
-  }
-  for (let i = 0; i < 3; i += 1) {
-    if (actual[i] !== floor[i]) {
-      return actual[i] > floor[i];
-    }
-  }
-  return true;
+  return satisfies(version, normalized);
 }
 
 /**

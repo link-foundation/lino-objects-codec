@@ -225,6 +225,7 @@ test('caret requirements follow cargo semantics for 0.x versions', () => {
   assert.equal(satisfiesCaret('1.9.0', '1.0.154'), true);
   assert.equal(satisfiesCaret('2.0.0', '1.0.154'), false);
   assert.equal(satisfiesCaret('0.0.4', '0.0.3'), false);
+  assert.equal(satisfiesCaret('1.2.3-rc.1', '^1.2.0'), false);
   assert.throws(() => satisfiesCaret('1.0.0', '>=1.0.0'), /unsupported/);
 });
 

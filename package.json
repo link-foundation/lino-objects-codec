@@ -12,7 +12,8 @@
   "devDependencies": {
     "command-stream": "4.1.0",
     "lino-arguments": "0.4.1",
-    "npm": "12.2.3"
+    "npm": "12.2.3",
+    "verkit": "0.5.0"
   },
   "overrides": {
     "links-notation": "0.36.0",
